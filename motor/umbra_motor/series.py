@@ -95,15 +95,13 @@ def _barras(n, rnd):
 
 
 def _ia(prompt):
-    base, key, modelo = os.environ.get("UMBRA_API_BASE"), os.environ.get("UMBRA_API_KEY"), os.environ.get("UMBRA_MODEL")
-    if not (base and key and modelo):
+    """Usa o cliente de IA do motor (Coarena por padrão, com rodízio de chaves, limites e cache)."""
+    from .ia import IAErro, chat
+    try:
+        return chat(prompt)
+    except IAErro as e:
+        print("IA:", e)
         return None
-    req = urllib.request.Request(base.rstrip("/") + "/chat/completions", method="POST",
-                                 headers={"Content-Type": "application/json", "Authorization": "Bearer " + key},
-                                 data=json.dumps({"model": modelo, "messages": [{"role": "user", "content": prompt}],
-                                                  "temperature": 0.8}).encode())
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.load(r)["choices"][0]["message"]["content"].strip()
 
 
 MODELO_FIXO = {

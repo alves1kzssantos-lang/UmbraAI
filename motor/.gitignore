@@ -2,3 +2,4 @@ vozes/
 __pycache__/
 *.mp4
 .env
+.cache/

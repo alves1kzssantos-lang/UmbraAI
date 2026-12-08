@@ -16,9 +16,32 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: fabrica
+  cancel-in-progress: false
+
 jobs:
-  produzir:
+  canais:
     runs-on: ubuntu-latest
+    outputs:
+      lista: ${{ steps.l.outputs.lista }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: |
+          if [ -n "${{ github.event.inputs.canal }}" ]; then L='["${{ github.event.inputs.canal }}"]'
+          else L=$(ls motor/canais/*.json | xargs -n1 basename | python3 -c "import sys,json;print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))"); fi
+          echo "lista=$L" >> "$GITHUB_OUTPUT"
+
+  produzir:
+    needs: canais
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        canal: ${{ fromJson(needs.canais.outputs.lista) }}
     defaults:
       run:
         working-directory: motor
@@ -31,39 +54,64 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: motor/requirements.txt
+      - name: Guardar vozes e cache da IA
+        uses: actions/cache@v4
+        with:
+          path: |
+            motor/vozes
+            motor/.cache
+          key: umbra-${{ matrix.canal }}-${{ github.run_id }}
+          restore-keys: umbra-${{ matrix.canal }}-
       - name: Instalar ferramentas
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-inter libcairo2-dev pkg-config
           pip install -q -r requirements.txt
+          python -m playwright install --with-deps chromium
           ./baixar_voz.sh pt en es
-      - name: Produzir episódios e Shorts
+      - name: Produzir o dia
         env:
           UMBRA_API_BASE: ${{ secrets.UMBRA_API_BASE }}
           UMBRA_API_KEY: ${{ secrets.UMBRA_API_KEY }}
           UMBRA_MODEL: ${{ secrets.UMBRA_MODEL }}
+          UMBRA_RESERVA: ${{ secrets.UMBRA_RESERVA }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
           PUB=""
           if [ "${{ github.event.inputs.publicar }}" = "true" ] && [ -n "$YT_REFRESH_TOKEN" ]; then PUB="--publicar"; fi
-          for c in canais/${{ github.event.inputs.canal || '*.json' }}; do
-            n=$(basename "$c" .json)
-            python -m umbra_motor.fabrica "$c" --saida "../saida/$n" $PUB --avancar
-          done
-      - name: Guardar progresso da série
+          n=$(basename "${{ matrix.canal }}" .json)
+          python -m umbra_motor.fabrica "canais/${{ matrix.canal }}" --saida "../saida/$n" $PUB
+      - name: Publicar arquivos em Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: fabrica-${{ github.run_number }}-${{ strategy.job-index }}
+          name: Fábrica ${{ github.run_number }} · ${{ matrix.canal }}
+          body: Shorts, vídeos, capas e roteiros do dia.
+          prerelease: true
+          files: saida/**/*
+
+  avancar:
+    needs: produzir
+    if: always() && needs.produzir.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Avançar o dia de cada canal
         run: |
+          cd motor
+          python3 - <<'PY'
+          import glob, json
+          for f in glob.glob("canais/*.json"):
+              c = json.load(open(f))
+              c["proximo_dia"] = c.get("proximo_dia", 1) + (len(c.get("horarios", [0, 0, 0])) if c.get("fase") == "longos" else 1)
+              json.dump(c, open(f, "w"), ensure_ascii=False, indent=2)
+          PY
           git config user.name "umbra-bot"
           git config user.email "umbra-bot@users.noreply.github.com"
           git add canais/*.json
           git commit -m "Fábrica: próximo dia" || true
           git push || true
-      - name: Publicar arquivos em Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: fabrica-${{ github.run_number }}
-          name: Fábrica ${{ github.run_number }}
-          body: Episódios, Shorts, capas e roteiros do dia.
-          prerelease: true
-          files: saida/**/*
