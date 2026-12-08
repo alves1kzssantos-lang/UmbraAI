@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartoon Noturno (história) | Template Canal Dark</title>
+<link rel="stylesheet" href="motor/motor.css">
+</head><body><div id="st"></div>
+<script src="motor/motor.js"></script><script src="motor/cenas1.js"></script><script src="motor/cenas2.js"></script>
+<script>
+/* ===================== EDITE AQUI =====================
+   Uma linha por cena: o texto da narração e as palavras que ficam coloridas.
+   Troque "SEU CANAL" pelo @ do seu canal. */
+var TEXTO = [
+  { narracao: "Três anos sem dormir direito por causa de uma partida.", destaque: ["três", "anos"] },
+  { narracao: "Até que, numa noite, ela grita gol mais alto que todo mundo.", destaque: ["gol"] },
+  { narracao: "E ele percebe que esqueceu o controle ligado.", destaque: ["controle"] }
+];
+var MARCA = "@seucanal";
+/* ====================================================== */
+var cfg = CENAS["04"]; cfg.marca = MARCA; play(cfg);
+</script></body></html>

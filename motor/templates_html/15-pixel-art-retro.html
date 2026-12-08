@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Art Retrô | Template Canal Dark</title>
+<link rel="stylesheet" href="motor/motor.css">
+</head><body><div id="st"></div>
+<script src="motor/motor.js"></script><script src="motor/cenas1.js"></script><script src="motor/cenas2.js"></script>
+<script>
+/* ===================== EDITE AQUI =====================
+   Uma linha por cena: o texto da narração e as palavras que ficam coloridas.
+   Troque "SEU CANAL" pelo @ do seu canal. */
+var TEXTO = [
+  { narracao: "Imagine acordar dentro do seu jogo favorito.", destaque: ["jogo"] },
+  { narracao: "Só que aqui, cada erro custa uma vida de verdade.", destaque: ["vida"] },
+  { narracao: "E pra sair, você precisa subir de nível.", destaque: ["nível"] }
+];
+var MARCA = "@seucanal";
+/* ====================================================== */
+var cfg = CENAS["15"]; cfg.marca = MARCA; play(cfg);
+</script></body></html>

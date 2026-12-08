@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explicador 2.5D (estilo documentário) | Template Canal Dark</title>
+<link rel="stylesheet" href="motor/motor.css">
+</head><body><div id="st"></div>
+<script src="motor/motor.js"></script><script src="motor/cenas1.js"></script><script src="motor/cenas2.js"></script>
+<script>
+/* ===================== EDITE AQUI =====================
+   Uma linha por cena: o texto da narração e as palavras que ficam coloridas.
+   Troque "SEU CANAL" pelo @ do seu canal. */
+var TEXTO = [
+  { narracao: "E, do nada, um ar-condicionado de trinta e cinco quilos despenca do décimo andar.", destaque: ["despenca"] },
+  { narracao: "Lá embaixo, ele chega a uns oitenta quilômetros por hora.", destaque: ["oitenta"] },
+  { narracao: "Muita gente acha que um capacete aguenta. Mas a conta é outra.", destaque: ["capacete"] }
+];
+var MARCA = "@seucanal";
+/* ====================================================== */
+var cfg = CENAS["03"]; cfg.marca = MARCA; play(cfg);
+</script></body></html>

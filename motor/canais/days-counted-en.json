@@ -1,0 +1,12 @@
+{
+  "nome": "Days Counted",
+  "tema": "100 days on a deserted island",
+  "slogan": "1 character · 100 days · survival",
+  "idioma": "en",
+  "total": 100,
+  "estilo": "cartoon",
+  "elenco": ["heroi", "amigo"],
+  "proximo_dia": 1,
+  "shorts_por_dia": 3,
+  "publicar": false
+}

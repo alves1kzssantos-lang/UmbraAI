@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linha do Tempo "Dia 1 → Ano 10" | Template Canal Dark</title>
+<link rel="stylesheet" href="motor/motor.css">
+</head><body><div id="st"></div>
+<script src="motor/motor.js"></script><script src="motor/cenas1.js"></script><script src="motor/cenas2.js"></script>
+<script>
+/* ===================== EDITE AQUI =====================
+   Uma linha por cena: o texto da narração e as palavras que ficam coloridas.
+   Troque "SEU CANAL" pelo @ do seu canal. */
+var TEXTO = [
+  { narracao: "E se todo mundo sumisse de uma vez? Isso é o que aconteceria.", destaque: ["sumisse"] },
+  { narracao: "Em poucos meses, as cidades já começam a ser engolidas.", destaque: ["engolidas"] },
+  { narracao: "Depois de dez anos, quase nada lembraria a gente.", destaque: ["dez", "anos"] }
+];
+var MARCA = "@seucanal";
+/* ====================================================== */
+var cfg = CENAS["08"]; cfg.marca = MARCA; play(cfg);
+</script></body></html>

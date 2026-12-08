@@ -1,0 +1,47 @@
+name: Kit do canal e e-book
+
+on:
+  workflow_dispatch:
+    inputs:
+      canal:
+        description: "Arquivo do canal em motor/canais"
+        default: "dias-contados.json"
+
+permissions:
+  contents: write
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restaurar fontes e imagens
+        working-directory: .
+        run: python3 tools/restaurar.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar ferramentas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-inter libcairo2-dev pkg-config
+          pip install -q -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Gerar avatar, banner, capas e e-book
+        run: |
+          C=canais/${{ github.event.inputs.canal }}
+          NOME=$(python -c "import json;print(json.load(open('$C'))['nome'])")
+          TEMA=$(python -c "import json;print(json.load(open('$C'))['tema'])")
+          SLOGAN=$(python -c "import json;print(json.load(open('$C')).get('slogan',''))")
+          python -m umbra_motor.kit --nome "$NOME" --slogan "$SLOGAN" --saida ../kit
+          python -m umbra_motor.ebook --nome "$NOME" --tema "$TEMA" --slogan "$SLOGAN" --saida ../kit/ebook.pdf
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kit-${{ github.run_number }}
+          name: Kit do canal ${{ github.run_number }}
+          prerelease: true
+          files: kit/*

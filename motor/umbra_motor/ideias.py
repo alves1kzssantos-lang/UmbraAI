@@ -1,0 +1,264 @@
+"""Sistema de ideias: de uma frase ("E se você fosse o maior estelionatário do Brasil?") sai o pacote completo:
+títulos, gancho, roteiro no tamanho certo (Shorts, 1, 2, 3, 5, 10 ou 20 min), descrição com link do produto,
+capítulos, tags, texto da capa e cortes para Shorts. Também caça ideias com alto desempenho (outliers) no YouTube.
+
+Sem chave de IA usa modelos prontos (até ~1 min). Com UMBRA_API_BASE/KEY/MODEL escreve roteiros longos por blocos.
+Caçador de outliers usa YT_API_KEY (YouTube Data API, só leitura).
+
+Uso:
+  python -m umbra_motor.ideias pacote "E se você fosse o maior estelionatário do Brasil?" --minutos 1 --link https://pay.kiwify.com.br/XXXX
+  python -m umbra_motor.ideias cacar "sobrevivência" --idioma pt
+  python -m umbra_motor.ideias sugerir --nicho "true crime"
+"""
+import argparse
+import json
+import os
+import random
+import re
+import urllib.parse
+import urllib.request
+
+from . import series
+
+PALAVRAS_POR_MIN = 150
+DURACOES = {"shorts": 0.75, "1": 1, "2": 2, "3": 3, "5": 5, "10": 10, "20": 20}
+
+FORMATOS = {
+    "e_se": {"padrao": r"^e se\b|^what if|^y si", "template": "10", "titulos": [
+        "{t}", "O que aconteceria se {x} (simulação)", "{X} por 30 dias: veja como termina", "Você duraria? Se {x}"]},
+    "voce_sabia": {"padrao": r"voc[eê] sabia|curiosidade|fatos", "template": "18", "titulos": [
+        "{t}", "{x}: 7 fatos que ninguém conta", "Você não sabia disso sobre {x}"]},
+    "ranking": {"padrao": r"\btop\b|\d+ (maiores|melhores|piores)|ranking", "template": "13", "titulos": [
+        "{t}", "O número 1 vai te surpreender: {x}", "{x}, do pior ao melhor"]},
+    "dias": {"padrao": r"\bdias?\b.*\b(ilha|zumbi|sobreviv|deserto|neve)|sobrevivi", "template": "01", "titulos": [
+        "{t}", "Sobrevivi {x}", "Dia 1 ao Dia 100: {x}"]},
+    "crime": {"padrao": r"golp|estelion|crime|assassin|roub|fraud|pris|policia|caso", "template": "10", "titulos": [
+        "{t}", "O golpe perfeito: {x}", "Ele enganou o Brasil inteiro: {x}", "Como {x} foi descoberto"]},
+    "a_ou_b": {"padrao": r"\bou\b.*\?|voc[eê] prefere|o que voc[eê] faria", "template": "19", "titulos": [
+        "{t}", "Você escolheria certo? {x}", "99% erram esta escolha: {x}"]},
+    "historia": {"padrao": r"hist[oó]ria|como (a|o) .* come[cç]ou|origem|imp[eé]rio", "template": "08", "titulos": [
+        "{t}", "A história real de {x}", "Ninguém te contou a origem de {x}"]},
+}
+
+GANCHO_FIXO = {
+    "e_se": "Imagine acordar amanhã e descobrir que {x}.",
+    "crime": "Em menos de um ano, um único homem fez o Brasil inteiro acreditar numa mentira.",
+    "dias": "Dia 1. Eu tinha uma garrafa de água e nenhuma ideia de onde estava.",
+    "ranking": "O número 1 desta lista parece mentira, mas é real.",
+    "voce_sabia": "Você usa isso todo dia e nunca soube a verdade.",
+    "a_ou_b": "Você tem 5 segundos para escolher. E só existe uma resposta certa.",
+    "historia": "Tudo começou com um erro que ninguém percebeu.",
+}
+
+IDEIAS_NICHO = {
+    "true crime": ["E se você fosse o maior estelionatário do Brasil?", "O golpe da pirâmide que enganou 1 milhão de pessoas",
+                   "Como um falso médico atendeu por 10 anos", "O assalto mais silencioso da história do Brasil"],
+    "sobrevivência": ["100 dias numa ilha deserta", "E se você ficasse preso num shopping por 30 dias?",
+                      "Sobrevivi 7 dias numa cidade zumbi", "E se a internet acabasse para sempre?"],
+    "dinheiro": ["E se você ganhasse 1 milhão hoje?", "Como a Nintendo começou vendendo baralho",
+                 "O homem que comprou uma ilha com 100 reais", "Por que o dólar não para de subir?"],
+    "curiosidades": ["Você sabia que o polvo tem 3 corações?", "Top 5 lugares proibidos do mundo",
+                     "E se a Lua sumisse?", "O que acontece se você não dormir por 11 dias?"],
+}
+
+
+def _ia(prompt, max_tokens=None):
+    return series._ia(prompt)
+
+
+def classificar(ideia):
+    b = ideia.lower()
+    for nome, f in FORMATOS.items():
+        if nome != "e_se" and re.search(f["padrao"], b):
+            if nome == "crime" or not re.search(FORMATOS["e_se"]["padrao"], b):
+                return nome
+    if re.search(FORMATOS["e_se"]["padrao"], b):
+        return "e_se"
+    return "historia"
+
+
+def _eu(x):
+    return re.sub(r"^voc[eê] fosse\b", "você é", x, flags=re.I)
+
+
+VAZIAS = set("você voce fosse seria esse essa este esta para pela pelo como mais quando onde sobre entre depois antes".split())
+
+
+def _miolo(ideia):
+    x = re.sub(r"^(e se|what if|y si)\s+", "", ideia.strip().rstrip("?").strip(), flags=re.I)
+    return x[0].lower() + x[1:] if x else ideia
+
+
+def titulos(ideia, fmt):
+    t = ideia.strip()
+    t = t[0].upper() + t[1:]
+    x = _miolo(ideia)
+    tf = "e_se" if re.search(FORMATOS["e_se"]["padrao"], ideia.lower()) else fmt
+    X = re.sub(r"^voc[eê] fosse ", "ser ", x, flags=re.I)
+    X = X[0].upper() + X[1:]
+    out = [m.format(t=t, x=x, X=X) for m in FORMATOS[tf]["titulos"]]
+    return [o[0].upper() + o[1:] for o in out][:4]
+
+
+def roteiro(ideia, minutos=1.0, idioma="pt", fmt=None):
+    fmt = fmt or classificar(ideia)
+    palavras = int(PALAVRAS_POR_MIN * minutos)
+    hip = bool(re.search(FORMATOS["e_se"]["padrao"], ideia.lower()))
+    gancho = (GANCHO_FIXO["e_se"] if hip else GANCHO_FIXO.get(fmt, "")).format(x=_eu(_miolo(ideia)))
+    if minutos <= 1.0:
+        txt = _ia(f"""Escreva a narração de um vídeo de {int(minutos * 60)} segundos ({palavras} palavras), idioma {idioma}, sobre: "{ideia}".
+A primeira frase é o gancho e prende nos 3 primeiros segundos (ex.: "{gancho}"). Frases curtas, concretas, com números e reviravolta.
+Termine com uma pergunta que faça comentar. Só a narração, sem títulos.""")
+        return txt or _roteiro_fixo(ideia, "e_se_" + fmt if hip else fmt, gancho)
+    blocos = max(2, round(minutos / 1.5))
+    partes = []
+    plano = _ia(f"""Monte a estrutura de um vídeo de {minutos} minutos sobre "{ideia}" ({idioma}) em {blocos} blocos.
+Responda só com uma lista numerada, um título de bloco por linha, do gancho ao final com reviravolta.""") or ""
+    secoes = [re.sub(r"^\s*\d+[.)-]\s*", "", l).strip() for l in plano.splitlines() if l.strip()][:blocos]
+    if not secoes:
+        raise SystemExit("Vídeos de 2 a 20 minutos precisam de uma IA configurada (UMBRA_API_BASE, UMBRA_API_KEY, UMBRA_MODEL).")
+    for i, s in enumerate(secoes):
+        partes.append(_ia(f"""Vídeo "{ideia}" ({idioma}), bloco {i + 1} de {len(secoes)}: "{s}".
+Escreva cerca de {palavras // len(secoes)} palavras de narração, frases curtas, fatos verificáveis, sem repetir os blocos anteriores.
+{"Comece com o gancho mais forte do vídeo." if i == 0 else "Continue de onde o bloco anterior parou."}
+{"Termine com uma reviravolta e uma pergunta para os comentários." if i == len(secoes) - 1 else "Termine deixando curiosidade para o próximo bloco."}
+Só a narração.""") or "")
+    return "\n\n".join(p for p in partes if p)
+
+
+def _roteiro_fixo(ideia, fmt, gancho):
+    x = _miolo(ideia)
+    corpo = {
+        "crime": f"Tudo começou com uma promessa simples. Lucro rápido, sem risco nenhum. Em poucos meses, mais de 300 pessoas entregaram as economias da vida. O dinheiro sumia em dias, mas os relatórios mostravam lucro. Ninguém desconfiava. Até que um detalhe estranho chamou a atenção da polícia. Uma assinatura igual em centenas de contratos. Quando a verdade apareceu, já era tarde demais.",
+        "e_se_crime": "No primeiro mês, tudo funciona. Você promete lucro rápido, sem risco nenhum. Mais de 300 pessoas entregam as economias da vida. O dinheiro entra todo dia, e você paga os primeiros com o dinheiro dos últimos. Mas uma conta nunca fecha. Um cliente desconfia. Depois outro. E então a polícia encontra a sua assinatura em centenas de contratos. No Brasil, estelionato dá de um a cinco anos de prisão, e cada vítima conta.",
+        "e_se": f"No primeiro dia, tudo parece um sonho. No segundo, os problemas começam. As pessoas percebem. O dinheiro some. E cada decisão errada custa caro. Em uma semana, você teria que escolher entre fugir ou contar a verdade. A maioria escolheria errado.",
+    }.get(fmt, f"Pouca gente sabe, mas {x} esconde uma história maior. Os números parecem impossíveis. Os detalhes mudam tudo. E o final ninguém espera.")
+    return f"{gancho} {corpo} E você, o que teria feito no lugar dele? Comenta aqui."
+
+
+def descricao(ideia, titulo, link=None, produto=None, capitulos=None, idioma="pt", hashtags=None):
+    linhas = [titulo, "", f"{_miolo(ideia).capitalize()}: a história completa, do começo à reviravolta final."]
+    if link:
+        linhas += ["", f"📘 {produto or 'Guia completo'}: {link}"]
+    if capitulos:
+        linhas += ["", "Capítulos:"] + [f"{c[0]} {c[1]}" for c in capitulos]
+    linhas += ["", "Inscreva-se e ative o sininho para a próxima parte.", "",
+               " ".join("#" + h for h in (hashtags or []))]
+    return "\n".join(linhas).strip()
+
+
+def _tags(ideia, fmt):
+    base = {"crime": ["true crime", "golpe", "história real", "crime brasil"], "e_se": ["e se", "simulação", "curiosidades"],
+            "dias": ["sobrevivência", "100 dias", "série"], "ranking": ["top 5", "ranking"], "voce_sabia": ["você sabia", "fatos"],
+            "a_ou_b": ["você prefere", "escolha"], "historia": ["história", "documentário"]}[fmt]
+    palavras = [w for w in re.findall(r"\w{5,}", ideia.lower()) if w not in VAZIAS][:6]
+    return list(dict.fromkeys(base + palavras + ["canal dark", "animação"]))[:15]
+
+
+def _capitulos(texto, minutos):
+    if minutos < 2:
+        return None
+    blocos = [b for b in texto.split("\n\n") if b.strip()]
+    seg, out, t = minutos * 60 / max(1, len(blocos)), [], 0
+    for b in blocos:
+        nome = re.split(r"[.!?]", b.strip())[0][:48]
+        out.append((f"{int(t // 60)}:{int(t % 60):02d}", nome))
+        t += seg
+    return out
+
+
+# modelos irmãos: mesmo clima, formato nativo vertical (Shorts) ou horizontal (vídeo longo)
+PARES = {"01": "02", "07": "09", "08": "03", "10": "11", "15": "05", "17": "18", "20": "04"}
+
+
+def par_no_formato(mod, formato):
+    from . import html_render
+    if html_render.formato_do_template(mod) == formato:
+        return mod
+    inv = {v: k for k, v in PARES.items()}
+    return (PARES if formato == "vertical" else inv).get(mod, mod)
+
+
+def pacote(ideia, minutos=1.0, idioma="pt", link=None, produto=None):
+    fmt = classificar(ideia)
+    texto = roteiro(ideia, minutos, idioma, fmt)
+    tit = titulos(ideia, fmt)
+    tags = _tags(ideia, fmt)
+    hashtags = [t.replace(" ", "") for t in tags[:3]] + (["shorts"] if minutos < 1 else [])
+    caps = _capitulos(texto, minutos)
+    frases = [f for f in re.split(r"(?<=[.!?])\s+", texto) if f]
+    chave = [w for w in re.findall(r"\w+", _miolo(ideia)) if w.lower() not in VAZIAS and len(w) > 2]
+    capa = " ".join(chave[-3:] if len(chave) > 3 else chave).upper()
+    return {
+        "ideia": ideia, "formato": fmt, "template_sugerido": FORMATOS[fmt]["template"], "duracao_min": minutos,
+        "titulos": tit, "gancho": frases[0] if frases else "", "roteiro": texto,
+        "descricao": descricao(ideia, tit[0], link, produto, caps, idioma, hashtags),
+        "tags": tags, "capa_texto": capa, "capitulos": caps,
+        "shorts": series.shorts_do_episodio(texto, 3) if minutos >= 1 else [],
+        "fixar_comentario": f"Qual parte mais te chocou? 👇 {('Material completo: ' + link) if link else ''}".strip(),
+    }
+
+
+# ---------- caçador de outliers (YouTube Data API, só leitura) ----------
+def _yt(caminho, **p):
+    p["key"] = os.environ["YT_API_KEY"]
+    with urllib.request.urlopen("https://www.googleapis.com/youtube/v3/" + caminho + "?" + urllib.parse.urlencode(p), timeout=30) as r:
+        return json.load(r)
+
+
+def cacar(assunto, idioma="pt", regiao="BR", n=25, dias=60):
+    """Vídeos recentes do assunto com visualizações muito acima do tamanho do canal (views / inscritos)."""
+    import datetime as dt
+    depois = (dt.datetime.utcnow() - dt.timedelta(days=dias)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    busca = _yt("search", part="snippet", q=assunto, type="video", maxResults=min(50, n * 2), order="viewCount",
+                publishedAfter=depois, relevanceLanguage=idioma, regionCode=regiao)
+    ids = [i["id"]["videoId"] for i in busca.get("items", [])]
+    if not ids:
+        return []
+    vids = _yt("videos", part="statistics,snippet,contentDetails", id=",".join(ids))["items"]
+    canais = {c["id"]: c for c in _yt("channels", part="statistics", id=",".join({v["snippet"]["channelId"] for v in vids}))["items"]}
+    out = []
+    for v in vids:
+        insc = int(canais.get(v["snippet"]["channelId"], {}).get("statistics", {}).get("subscriberCount", 0) or 0)
+        views = int(v["statistics"].get("viewCount", 0))
+        out.append({"titulo": v["snippet"]["title"], "canal": v["snippet"]["channelTitle"], "views": views,
+                    "inscritos": insc, "outlier": round(views / max(insc, 100), 1),
+                    "url": "https://youtu.be/" + v["id"], "duracao": v["contentDetails"]["duration"]})
+    return sorted(out, key=lambda x: -x["outlier"])[:n]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="umbra_motor.ideias")
+    ap.add_argument("acao", choices=["pacote", "cacar", "sugerir"])
+    ap.add_argument("texto", nargs="?", default="")
+    ap.add_argument("--minutos", default="1", help="shorts, 1, 2, 3, 5, 10 ou 20")
+    ap.add_argument("--idioma", default="pt")
+    ap.add_argument("--link")
+    ap.add_argument("--produto")
+    ap.add_argument("--nicho", default="true crime")
+    ap.add_argument("-o", "--saida")
+    ap.add_argument("--render", help="também gera o MP4 com o modelo animado sugerido (ex.: video.mp4)")
+    ap.add_argument("--modelo", help="força um modelo animado (01 a 20)")
+    a = ap.parse_args(argv)
+    if a.acao == "pacote":
+        out = pacote(a.texto, (DURACOES[a.minutos] if a.minutos in DURACOES else float(a.minutos)), a.idioma, a.link, a.produto)
+    elif a.acao == "cacar":
+        out = cacar(a.texto, a.idioma)
+    else:
+        out = IDEIAS_NICHO.get(a.nicho, sum(IDEIAS_NICHO.values(), []))
+    s = json.dumps(out, ensure_ascii=False, indent=1)
+    if a.saida:
+        open(a.saida, "w", encoding="utf-8").write(s)
+    print(s)
+    if a.acao == "pacote" and a.render:
+        from . import html_render, voz
+        fmt = "vertical" if out["duracao_min"] < 1 else "horizontal"
+        mod = a.modelo or par_no_formato(out["template_sugerido"], fmt)
+        modelo = voz.achar_modelo()
+        modelo = modelo if modelo and voz.piper_disponivel() else None
+        html_render.renderizar(mod, out["roteiro"], a.render, fmt, 30, modelo)
+        print("Vídeo:", a.render)
+
+
+if __name__ == "__main__":
+    main()

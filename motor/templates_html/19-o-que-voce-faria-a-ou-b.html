@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O Que Você Faria? (escolha A ou B) | Template Canal Dark</title>
+<link rel="stylesheet" href="motor/motor.css">
+</head><body><div id="st"></div>
+<script src="motor/motor.js"></script><script src="motor/cenas1.js"></script><script src="motor/cenas2.js"></script>
+<script>
+/* ===================== EDITE AQUI =====================
+   Uma linha por cena: o texto da narração e as palavras que ficam coloridas.
+   Troque "SEU CANAL" pelo @ do seu canal. */
+var TEXTO = [
+  { narracao: "Um milhão hoje ou dez mil por mês pra sempre?", destaque: ["milhão", "sempre"] },
+  { narracao: "Pensa bem antes de responder.", destaque: ["pensa"] },
+  { narracao: "A maioria escolheu a opção B. E você?", destaque: ["B"] }
+];
+var MARCA = "@seucanal";
+/* ====================================================== */
+var cfg = CENAS["19"]; cfg.marca = MARCA; play(cfg);
+</script></body></html>

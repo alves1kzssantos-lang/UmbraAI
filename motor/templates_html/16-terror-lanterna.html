@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terror com Lanterna | Template Canal Dark</title>
+<link rel="stylesheet" href="motor/motor.css">
+</head><body><div id="st"></div>
+<script src="motor/motor.js"></script><script src="motor/cenas1.js"></script><script src="motor/cenas2.js"></script>
+<script>
+/* ===================== EDITE AQUI =====================
+   Uma linha por cena: o texto da narração e as palavras que ficam coloridas.
+   Troque "SEU CANAL" pelo @ do seu canal. */
+var TEXTO = [
+  { narracao: "A lanterna só iluminava o fim do corredor.", destaque: ["corredor"] },
+  { narracao: "Foi quando ele percebeu que não estava sozinho.", destaque: ["sozinho"] },
+  { narracao: "E a luz começou a falhar.", destaque: ["falhar"] }
+];
+var MARCA = "@seucanal";
+/* ====================================================== */
+var cfg = CENAS["16"]; cfg.marca = MARCA; play(cfg);
+</script></body></html>

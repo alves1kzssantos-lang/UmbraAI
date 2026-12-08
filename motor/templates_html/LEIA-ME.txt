@@ -1,0 +1,20 @@
+TEMPLATES CANAL DARK - 20 estilos
+
+COMO USAR
+1. Descompacte o ZIP (no celular: app Arquivos/Files > tocar no ZIP > Extrair).
+2. Abra qualquer arquivo .html (ex.: 05-sticker-noir.html) no navegador (Chrome/Safari).
+3. Toque em "Assistir". A animação roda com legenda palavra por palavra.
+4. Para virar vídeo: use o gravador de tela do celular e depois corte no CapCut,
+   colocando sua narração por cima.
+
+COMO EDITAR O TEXTO
+Abra o .html num editor de texto e procure o bloco "EDITE AQUI":
+  narracao  = o que aparece na legenda daquela cena
+  destaque  = palavras que ficam coloridas
+  MARCA     = troque "@seucanal" pelo @ do seu canal
+Não mexa nas pastas "motor" e "fonts": todos os templates usam elas.
+
+PASTAS
+  previas/  imagens de prévia de cada template
+  motor/    animações (não precisa mexer)
+  fonts/    fontes livres (licença OFL)

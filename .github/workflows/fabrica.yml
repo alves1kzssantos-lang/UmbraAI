@@ -1,0 +1,69 @@
+name: Fábrica diária
+
+on:
+  schedule:
+    - cron: "17 9 * * *"   # todo dia às 06:17 de Brasília
+  workflow_dispatch:
+    inputs:
+      canal:
+        description: "Arquivo do canal em motor/canais (vazio = todos)"
+        default: ""
+      publicar:
+        description: "Agendar no YouTube"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  produzir:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restaurar fontes e imagens
+        working-directory: .
+        run: python3 tools/restaurar.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar ferramentas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-inter libcairo2-dev pkg-config
+          pip install -q -r requirements.txt
+          ./baixar_voz.sh pt en es
+      - name: Produzir episódios e Shorts
+        env:
+          UMBRA_API_BASE: ${{ secrets.UMBRA_API_BASE }}
+          UMBRA_API_KEY: ${{ secrets.UMBRA_API_KEY }}
+          UMBRA_MODEL: ${{ secrets.UMBRA_MODEL }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          PUB=""
+          if [ "${{ github.event.inputs.publicar }}" = "true" ] && [ -n "$YT_REFRESH_TOKEN" ]; then PUB="--publicar"; fi
+          for c in canais/${{ github.event.inputs.canal || '*.json' }}; do
+            n=$(basename "$c" .json)
+            python -m umbra_motor.fabrica "$c" --saida "../saida/$n" $PUB --avancar
+          done
+      - name: Guardar progresso da série
+        run: |
+          git config user.name "umbra-bot"
+          git config user.email "umbra-bot@users.noreply.github.com"
+          git add canais/*.json
+          git commit -m "Fábrica: próximo dia" || true
+          git push || true
+      - name: Publicar arquivos em Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: fabrica-${{ github.run_number }}
+          name: Fábrica ${{ github.run_number }}
+          body: Episódios, Shorts, capas e roteiros do dia.
+          prerelease: true
+          files: saida/**/*

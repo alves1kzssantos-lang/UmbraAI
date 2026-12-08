@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>"E se" Sobrevivência | Template Canal Dark</title>
+<link rel="stylesheet" href="motor/motor.css">
+</head><body><div id="st"></div>
+<script src="motor/motor.js"></script><script src="motor/cenas1.js"></script><script src="motor/cenas2.js"></script>
+<script>
+/* ===================== EDITE AQUI =====================
+   Uma linha por cena: o texto da narração e as palavras que ficam coloridas.
+   Troque "SEU CANAL" pelo @ do seu canal. */
+var TEXTO = [
+  { narracao: "Você precisa pegar só o essencial e largar o resto.", destaque: ["essencial"] },
+  { narracao: "Arroz, feijão, sardinha, sal... porque a fome vai chegar rápido.", destaque: ["fome"] },
+  { narracao: "No caixa, um senhor está comprando o último botijão de gás.", destaque: ["último"] }
+];
+var MARCA = "@seucanal";
+/* ====================================================== */
+var cfg = CENAS["01"]; cfg.marca = MARCA; play(cfg);
+</script></body></html>

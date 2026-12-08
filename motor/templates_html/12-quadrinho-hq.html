@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quadrinho (HQ) | Template Canal Dark</title>
+<link rel="stylesheet" href="motor/motor.css">
+</head><body><div id="st"></div>
+<script src="motor/motor.js"></script><script src="motor/cenas1.js"></script><script src="motor/cenas2.js"></script>
+<script>
+/* ===================== EDITE AQUI =====================
+   Uma linha por cena: o texto da narração e as palavras que ficam coloridas.
+   Troque "SEU CANAL" pelo @ do seu canal. */
+var TEXTO = [
+  { narracao: "Ele achou que era só mais um dia normal.", destaque: ["normal"] },
+  { narracao: "Até que tudo explodiu na frente dele.", destaque: ["explodiu"] },
+  { narracao: "E ela disse a frase que mudou tudo.", destaque: ["tudo"] }
+];
+var MARCA = "@seucanal";
+/* ====================================================== */
+var cfg = CENAS["12"]; cfg.marca = MARCA; play(cfg);
+</script></body></html>

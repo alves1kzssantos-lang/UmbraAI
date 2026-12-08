@@ -1,0 +1,7 @@
+node_modules/
+android/
+*.apk
+assets/logo.png
+package-lock.json
+motor/templates_html/previas/*.png
+motor/templates_html/previas/*.jpg

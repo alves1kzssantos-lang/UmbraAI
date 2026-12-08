@@ -1,0 +1,73 @@
+@font-face{font-family:Anton;src:url(../fonts/anton.woff2)}
+@font-face{font-family:Bangers;src:url(../fonts/bangers.woff2)}
+@font-face{font-family:Pixel;src:url(../fonts/pixel.woff2)}
+@font-face{font-family:Typewriter;src:url(../fonts/typewriter.woff2)}
+@font-face{font-family:Mont;font-weight:400;src:url(../fonts/mont400.woff2)}
+@font-face{font-family:Mont;font-weight:800;src:url(../fonts/mont800.woff2)}
+@font-face{font-family:Mont;font-weight:900;src:url(../fonts/mont900.woff2)}
+@font-face{font-family:Kalam;font-weight:700;src:url(../fonts/kalam.ttf)}
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#0b0b10;display:grid;place-items:center;overflow:hidden}
+#st{position:relative;overflow:hidden;background:#000;container-type:inline-size}
+#st.vertical{aspect-ratio:9/16;height:100vh;max-width:100vw}
+#st.horizontal{aspect-ratio:16/9;width:100vw;max-height:100vh}
+#cam,#v{position:absolute;inset:0}
+#v svg{width:100%;height:100%;display:block}
+.cam-push{animation:push linear forwards}.cam-pull{animation:pull linear forwards}.cam-panl{animation:panl linear forwards}.cam-panr{animation:panr linear forwards}.cam-shake{animation:shake .14s linear infinite}.cam-tilt{animation:tilt linear forwards}.cam-none{}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.1)}}
+@keyframes pull{from{transform:scale(1.14)}to{transform:scale(1)}}
+@keyframes panl{from{transform:scale(1.12) translateX(3%)}to{transform:scale(1.12) translateX(-3%)}}
+@keyframes panr{from{transform:scale(1.12) translateX(-3%)}to{transform:scale(1.12) translateX(3%)}}
+@keyframes tilt{from{transform:scale(1.12) translateY(-3%)}to{transform:scale(1.12) translateY(3%)}}
+@keyframes shake{0%{transform:scale(1.06) translate(-.6%,0)}50%{transform:scale(1.06) translate(.6%,-.4%)}100%{transform:scale(1.06) translate(-.6%,0)}}
+.breathe{animation:br 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes br{to{transform:scaleY(1.025)}}
+.bob{animation:bob 1.1s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-8px)}}
+.float{animation:fl 3s ease-in-out infinite alternate}@keyframes fl{to{transform:translateY(-14px) rotate(2deg)}}
+.tw{animation:tw 1.6s ease-in-out infinite alternate}@keyframes tw{from{opacity:.15}to{opacity:1}}
+.drip{animation:dr 1.2s ease-in infinite}@keyframes dr{from{transform:translateY(0);opacity:1}to{transform:translateY(22px);opacity:0}}
+.rain{animation:rn .55s linear infinite}@keyframes rn{from{transform:translate(0,-80px)}to{transform:translate(-20px,80px)}}
+.fallc{animation:fc 2.4s linear infinite}@keyframes fc{to{transform:translateY(1100px) rotate(400deg)}}
+.spin{animation:sp 12s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes sp{to{transform:rotate(360deg)}}
+.flick{animation:fk 2.6s steps(1) infinite}@keyframes fk{0%,100%{opacity:1}43%{opacity:.35}47%{opacity:1}71%{opacity:.6}73%{opacity:1}}
+.glow{animation:gl 1s ease-in-out infinite alternate}@keyframes gl{to{opacity:.55}}
+.pulse{animation:pu .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes pu{to{transform:scale(1.08)}}
+.ev{opacity:0}
+.ev.in{opacity:1}
+.ev.pop.in{animation:pop .4s cubic-bezier(.2,1.7,.4,1) both;transform-box:fill-box;transform-origin:center}
+.ev.slide.in{animation:sl .45s cubic-bezier(.2,1.2,.4,1) both}
+.ev.drop.in{animation:dp .5s cubic-bezier(.3,1.5,.5,1) both}
+.ev.fade.in{animation:fd .6s ease both}
+@keyframes pop{from{transform:scale(.2) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes sl{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes dp{from{transform:translateY(-260px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+.still *,.still .ev.in{animation:none!important}
+.still .cam-push,.still .cam-pull,.still .cam-panl,.still .cam-panr,.still .cam-tilt,.still .cam-shake{animation:none!important;transform:scale(1.05)}
+#cap{position:absolute;left:5%;right:5%;text-align:center;pointer-events:none;z-index:3;line-height:1.12}
+#cap span{display:inline-block}
+#cap span.pp{animation:cpop .22s cubic-bezier(.2,1.8,.4,1)}
+@keyframes cpop{from{transform:scale(.7);opacity:.2}to{transform:none;opacity:1}}
+#marca{position:absolute;right:4%;top:45%;font:800 2.6cqw Mont,sans-serif;color:#fff;opacity:.85;text-shadow:0 .3cqw .6cqw #000;z-index:3}
+#prog{position:absolute;left:0;right:0;bottom:0;height:.7cqw;background:rgba(255,255,255,.15);z-index:3}
+#prog i{display:block;height:100%;width:0;background:#ffd21f}
+.still #prog{display:none}
+#ov{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;gap:3cqw;align-items:center;justify-content:center;background:rgba(8,8,12,.82);color:#fff;font-family:Mont,sans-serif;text-align:center;padding:6cqw}
+#ov b{font:900 7cqw Mont,sans-serif;line-height:1.05}
+#st.horizontal #ov b{font-size:4.4cqw}
+#ov small{font-size:3.4cqw;opacity:.8}#st.horizontal #ov small{font-size:2cqw}
+#ov button{font:900 5cqw Mont,sans-serif;padding:2cqw 7cqw;border:0;border-radius:99px;background:#ffd21f;color:#111;cursor:pointer}
+#st.horizontal #ov button{font-size:3cqw}
+#ov button:focus-visible{outline:.6cqw solid #fff;outline-offset:.6cqw}
+@media (prefers-reduced-motion:reduce){[class^=cam-],.breathe,.bob,.float,.rain,.fallc,.spin{animation:none!important}}
+.fallg{animation:fallg 2.4s cubic-bezier(.5,0,1,1) infinite}@keyframes fallg{from{transform:translateY(-160px)}to{transform:translateY(420px)}}
+.fallw{animation:fallw 1.2s cubic-bezier(.5,0,1,1) infinite}@keyframes fallw{from{transform:translateY(-40px)}to{transform:translateY(120px)}}
+.drain{animation:drain 4s ease-in forwards;transform-box:fill-box;transform-origin:50% 100%}@keyframes drain{to{transform:scaleY(.12)}}
+.still .drain{transform:scaleY(.12)}
+.flood{animation:flood 3s ease-in-out infinite alternate}@keyframes flood{from{opacity:.15}to{opacity:.55}}
+.drawl{animation:drawl 2.6s ease-out forwards}@keyframes drawl{to{stroke-dashoffset:0}}
+.still .drawl,.still .drawl line{stroke-dashoffset:0!important}
+.drawl line{animation:drawl 2.6s ease-out forwards}
+.wob{animation:wob 2.6s ease-in-out infinite alternate}@keyframes wob{to{transform:translate(18px,-12px)}}
+.blink{animation:blink 2.2s steps(1) infinite;transform-box:fill-box;transform-origin:center}@keyframes blink{0%,92%{transform:scaleY(1)}93%,97%{transform:scaleY(.1)}}
+.growx{animation:growx 1.6s cubic-bezier(.2,1,.4,1) both;transform-box:fill-box;transform-origin:0 50%}@keyframes growx{from{transform:scaleX(0)}}

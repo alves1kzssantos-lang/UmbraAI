@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: umbra-servidor
+    runtime: python
+    rootDir: servidor
+    buildCommand: "echo ok"
+    startCommand: "python servidor.py"
+    envVars:
+      - key: UMBRA_DEV_USER
+        value: alves1kzs
+      - key: UMBRA_DEV_PASS
+        sync: false
+      - key: KIWIFY_CLIENT_ID
+        sync: false
+      - key: KIWIFY_CLIENT_SECRET
+        sync: false
+      - key: KIWIFY_ACCOUNT_ID
+        sync: false
+      - key: KIWIFY_WEBHOOK_TOKEN
+        generateValue: true
+      - key: UMBRA_SESSION_SECRET
+        generateValue: true
+      - key: UMBRA_TESTE_DIAS
+        value: "3"
