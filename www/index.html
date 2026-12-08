@@ -166,7 +166,17 @@ textarea{resize:vertical;min-height:90px}
 .pill.ok{background:rgba(48,209,88,.15);color:#30d158}.pill.no{background:rgba(255,69,58,.15);color:#ff453a}.pill.tst{background:rgba(255,214,10,.15);color:#ffd60a}
 .acc .bar{margin-top:12px}.acc .btn{min-height:36px;padding:6px 11px;font-size:13px}
 .btn.del{color:#ff453a}
-.integ{display:grid;gap:10px}
+.integ{display:grid;gap:12px}
+.ih{margin:0 0 2px;font-size:17px;letter-spacing:-.02em}
+.ic-row{display:flex;align-items:center;gap:12px}
+.ic-tile{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
+.ic-tile svg{width:24px;height:24px}
+.ic-tile.yt{background:linear-gradient(145deg,#ff4d4d,#c4161c);color:#fff}
+.ic-tile.kw{background:linear-gradient(145deg,#3ddc84,#12a05c);color:#fff}
+.ic-tx{flex:1;min-width:0}.ic-tx b{display:block;font-size:15px}.ic-tx span{font-size:12.5px;color:var(--mute)}
+.ic-btn{width:100%;justify-content:center;display:flex;align-items:center;list-style:none}
+.ic-det summary::-webkit-details-marker{display:none}
+.ic-sep{height:1px;background:var(--line);margin:4px 0}
 /* ideias */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--p2);border-radius:99px;padding:8px 14px;font-size:13.5px;color:#c7c7cc;white-space:nowrap}
@@ -400,15 +410,26 @@ textarea{resize:vertical;min-height:90px}
    <p class="note" id="s-msg">Suas chaves ficam salvas só neste aparelho.</p>
   </form>
   <div class="card integ">
-   <label style="margin:0">Integrações da sua conta</label>
-   <button class="btn" type="button" id="int-yt">Conectar meu canal do YouTube</button>
-   <details><summary class="btn" style="list-style:none;display:flex;align-items:center">Conectar minha Kiwify</summary>
+   <h3 class="ih">Integrações</h3>
+   <div class="ic-row">
+    <span class="ic-tile yt"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 9.6v4.8l4-2.4z" fill="currentColor"/></svg></span>
+    <div class="ic-tx"><b>YouTube</b><span>Agende e publique os vídeos no seu canal</span></div>
+    <span class="pill no" id="yt-st">Desconectado</span>
+   </div>
+   <button class="btn ic-btn" type="button" id="int-yt">Conectar canal</button>
+   <div class="ic-sep"></div>
+   <div class="ic-row">
+    <span class="ic-tile kw"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1.2 10.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8V7a3 3 0 0 1 6 0v1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+    <div class="ic-tx"><b>Kiwify</b><span>Venda produtos e libere acessos automaticamente</span></div>
+    <span class="pill no" id="kw-st">Desconectado</span>
+   </div>
+   <details class="ic-det"><summary class="btn ic-btn">Conectar Kiwify</summary>
     <label for="k-id">Client ID</label><input id="k-id" autocomplete="off">
     <label for="k-sec">Client Secret</label><input id="k-sec" type="password" autocomplete="off">
     <label for="k-acc">Account ID</label><input id="k-acc" autocomplete="off">
     <button class="go" type="button" id="k-go">Salvar Kiwify</button>
    </details>
-   <p class="note" id="int-st">Conecte o canal para agendar vídeos e a Kiwify para acompanhar suas vendas.</p>
+   <p class="note" id="int-st">As credenciais ficam guardadas no servidor UMBRA, nunca no aparelho.</p>
   </div>
   <div class="card">
    <label for="s-lang">Idioma do app</label>
@@ -661,8 +682,14 @@ document.querySelector('#nav [data-v=admin]').addEventListener('click',carregarC
 $('int-yt').onclick=()=>{const se=store.get('sessao',null);
  if(!srvUrl()||!se||!se.token){$('int-st').textContent='Para conectar o YouTube, entre com uma conta do servidor UMBRA.';return}
  window.open(srvUrl()+'/oauth/youtube?sessao='+encodeURIComponent(se.token),'_blank')};
+async function statusInteg(){
+ try{const e=await api('/api/eu');
+  $('yt-st').className='pill '+(e.youtube?'ok':'no');$('yt-st').textContent=e.youtube?'Conectado':'Desconectado';
+  $('kw-st').className='pill '+(e.kiwify?'ok':'no');$('kw-st').textContent=e.kiwify?'Conectado':'Desconectado';
+ }catch(err){}}
+document.querySelector('#nav [data-v=settings]').addEventListener('click',statusInteg);
 $('k-go').onclick=async()=>{$('int-st').textContent='Conferindo com a Kiwify…';
- try{await api('/api/integracoes/kiwify',{client_id:$('k-id').value.trim(),client_secret:$('k-sec').value.trim(),account_id:$('k-acc').value.trim()});$('int-st').textContent='Kiwify conectada.';$('k-sec').value=''}
+ try{await api('/api/integracoes/kiwify',{client_id:$('k-id').value.trim(),client_secret:$('k-sec').value.trim(),account_id:$('k-acc').value.trim()});$('int-st').textContent='Kiwify conectada.';$('k-sec').value='';statusInteg()}
  catch(err){$('int-st').textContent=String(err)}};
 
 /* ---------- ideias ---------- */
