@@ -89,7 +89,11 @@
       cena.destaque = kw && kw.length > 3 ? kw : null;
       break;
     }
-    if (cena.pose === 'andando' || cena.pose === 'correndo') cena.layout = 'travessia';
+    const vs = frase.match(/^(.{2,40}?)\s+(?:vs\.?|versus|contra|x)\s+(.{2,40}?)[.!?]*$/i);
+    const rank = frase.match(/^(?:n[uú]mero|top|#)\s*(\d{1,2})\b|^(\d{1,2})[º°.)]\s/i);
+    if (vs && !cena.numero) { cena.layout = 'vs'; cena.vs = [vs[1].trim(), vs[2].trim()]; }
+    else if (rank) { cena.layout = 'lista'; cena.rank = +(rank[1] || rank[2]); }
+    else if (cena.pose === 'andando' || cena.pose === 'correndo') cena.layout = 'travessia';
     else if (cena.numero && cena.layout !== 'conversa') { cena.layout = 'numero'; cena.efeito = 'count-up'; }
     else if (!cena.objeto && cena.layout === 'boneco_objeto') cena.layout = 'titulo';
     if (indice === 0) cena.gancho = true;
@@ -106,5 +110,5 @@
     frases.forEach((f, i) => { const c = planejarCena(f, i, ant); cenas.push(c); ant = c; });
     return cenas;
   }
-  U.cerebro = { planejar, dividirFrases, detectarCenario, semAcento };
+  U.cerebro = { planejar, dividirFrases, detectarCenario, semAcento, REGRAS, CENARIOS, planejarCena };
 })(window.UMBRA = window.UMBRA || {});

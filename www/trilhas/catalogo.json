@@ -1,0 +1,122 @@
+[
+ {
+  "id": "suspense",
+  "nome": "Suspense",
+  "clima": "Mistério e crime",
+  "bpm": 84
+ },
+ {
+  "id": "misterio",
+  "nome": "Mistério",
+  "clima": "Mistério e crime",
+  "bpm": 72
+ },
+ {
+  "id": "aventura",
+  "nome": "Aventura",
+  "clima": "Sobrevivência",
+  "bpm": 112
+ },
+ {
+  "id": "epico",
+  "nome": "Épico",
+  "clima": "História",
+  "bpm": 96
+ },
+ {
+  "id": "curioso",
+  "nome": "Curioso",
+  "clima": "Curiosidades",
+  "bpm": 104
+ },
+ {
+  "id": "tensao",
+  "nome": "Tensão",
+  "clima": "Mistério e crime",
+  "bpm": 90
+ },
+ {
+  "id": "investigacao",
+  "nome": "Investigação",
+  "clima": "Mistério e crime",
+  "bpm": 88
+ },
+ {
+  "id": "noir",
+  "nome": "Noir",
+  "clima": "Mistério e crime",
+  "bpm": 76
+ },
+ {
+  "id": "sombrio",
+  "nome": "Sombrio",
+  "clima": "Terror",
+  "bpm": 68
+ },
+ {
+  "id": "sobrevivencia",
+  "nome": "Sobrevivência",
+  "clima": "Sobrevivência",
+  "bpm": 100
+ },
+ {
+  "id": "conquista",
+  "nome": "Conquista",
+  "clima": "Dinheiro",
+  "bpm": 118
+ },
+ {
+  "id": "motivacional",
+  "nome": "Motivacional",
+  "clima": "Dinheiro",
+  "bpm": 122
+ },
+ {
+  "id": "lofi",
+  "nome": "Lo-fi",
+  "clima": "Curiosidades",
+  "bpm": 80
+ },
+ {
+  "id": "documentario",
+  "nome": "Documentário",
+  "clima": "História",
+  "bpm": 92
+ },
+ {
+  "id": "espacial",
+  "nome": "Espacial",
+  "clima": "Ciência",
+  "bpm": 74
+ },
+ {
+  "id": "dinheiro",
+  "nome": "Dinheiro",
+  "clima": "Dinheiro",
+  "bpm": 98
+ },
+ {
+  "id": "historia",
+  "nome": "História",
+  "clima": "História",
+  "bpm": 86
+ },
+ {
+  "id": "emocao",
+  "nome": "Emoção",
+  "clima": "Histórias",
+  "bpm": 70
+ },
+ {
+  "id": "acao",
+  "nome": "Ação",
+  "clima": "Sobrevivência",
+  "bpm": 132
+ },
+ {
+  "id": "vitoria",
+  "nome": "Vitória",
+  "clima": "Esportes",
+  "bpm": 110
+ }
+]

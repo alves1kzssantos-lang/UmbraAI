@@ -319,6 +319,11 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
 .seg button{border:0;border-radius:10px;padding:10px;background:none;color:var(--mute);font-weight:600}.seg button.on{background:var(--p3);color:var(--ink)}
 .gv-ok{font-size:22px;font-weight:700;margin:0 0 4px;color:var(--ok)}
 .btn.yt{background:#ff0033;border-color:#ff0033;color:#fff}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.presets button{border:1px solid var(--line);background:var(--p2);border-radius:14px;padding:10px 12px;text-align:left;font-weight:600;font-size:13px;line-height:1.25;color:var(--ink);position:relative;overflow:hidden}
+.presets button small{display:block;color:var(--mute);font-weight:500;font-size:11px;margin-top:2px}
+.presets button.on{border-color:var(--v);background:color-mix(in srgb,var(--v) 18%,var(--p2));box-shadow:0 0 0 3px rgba(124,108,240,.22)}
+.chk{display:grid;gap:8px;margin-top:12px}.chk label{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink)}.chk input{width:20px;height:20px;accent-color:var(--v)}
 /* conexões */
 .cx{display:grid;gap:10px}
 .cx-it{border:1px solid var(--line);border-radius:18px;background:var(--p2);overflow:hidden}
@@ -411,13 +416,17 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
    <div class="gv-prog" id="gv-prog" hidden><div class="gv-barra"><i id="gv-bar"></i></div><b id="gv-etapa">Preparando…</b><span id="gv-resta"></span></div>
    <video id="gv-vid" controls playsinline hidden></video></div>
   <div class="gv-op" id="gv-op">
-   <div class="seg" id="gv-fmt"><button type="button" data-f="shorts" class="on">Shorts 9:16</button><button type="button" data-f="longo">Longo 16:9</button></div>
+   <label style="margin-top:0">Estilo pronto</label>
+   <div class="presets" id="gv-pre"></div>
+   <div class="seg" id="gv-fmt" style="margin-top:12px"><button type="button" data-f="shorts" class="on">Shorts 9:16</button><button type="button" data-f="longo">Longo 16:9</button></div>
    <label for="gv-est">Estilo</label><select id="gv-est"><option value="cartoon">Personagens cartoon com cenário</option><option value="palito">Bonecos palito (papel)</option></select>
    <label for="gv-cen">Cenário</label><select id="gv-cen"><option value="">Automático (lê o roteiro)</option></select>
-   <label for="gv-tri">Trilha</label><select id="gv-tri"><option value="suspense">Suspense</option><option value="misterio">Mistério</option><option value="aventura">Aventura</option><option value="epico">Épico</option><option value="curioso">Curioso</option><option value="">Sem trilha</option></select>
+   <label for="gv-leg">Legenda</label><select id="gv-leg"><option value="contorno">Contorno (estilo canais grandes)</option><option value="caixa">Caixa colorida</option><option value="karaoke">Karaokê</option><option value="neon">Neon</option><option value="minimal">Minimal</option></select>
+   <label for="gv-tri">Trilha</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><select id="gv-tri"></select><button class="btn" type="button" id="gv-ouvir" aria-label="Ouvir trilha">▶</button></div>
    <label for="gv-voz">Narração (ElevenLabs)</label><select id="gv-voz"><option value="">Sem narração</option></select>
    <p class="note" id="gv-voz-n"></p>
    <label for="gv-q">Qualidade</label><select id="gv-q"><option value="1080">Full HD 1080p</option><option value="720">HD 720p (mais rápido)</option></select>
+   <div class="chk"><label><input type="checkbox" id="gv-cta" checked> Cartão final "Inscreva-se"</label><label><input type="checkbox" id="gv-grao"> Grão de filme</label></div>
    <button class="go" type="button" id="gv-go" style="margin-top:16px">Gerar vídeo</button>
   </div>
   <div class="gv-op" id="gv-fim" hidden>
@@ -729,7 +738,7 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
 <script src="lib/jszip.min.js"></script><script src="lib/mp4-muxer.js"></script>
 <script src="motor/tela.js"></script><script src="motor/efeitos.js"></script><script src="motor/boneco.js"></script><script src="motor/personagem.js"></script>
 <script src="motor/cenarios.js"></script><script src="motor/objetos.js"></script><script src="motor/cerebro.js"></script><script src="motor/cena.js"></script>
-<script src="motor/som.js"></script><script src="motor/voz.js"></script><script src="motor/exportar.js"></script><script src="motor/estudio.js"></script><script src="lib/nacl.min.js"></script><script src="lib/blake2b.js"></script>
+<script src="motor/som.js"></script><script src="motor/voz.js"></script><script src="motor/exportar.js"></script><script src="motor/extras.js"></script><script src="motor/estudio.js"></script><script src="lib/nacl.min.js"></script><script src="lib/blake2b.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1046,7 +1055,8 @@ for(const [k,n] of Object.entries(UMBRA.cenarios.NOMES))$('gv-cen').insertAdjace
 const TRI_CAT={'Mistério e crime':'misterio','Sobrevivência':'aventura','Dinheiro':'epico','Curiosidades':'curioso','Ciência':'curioso','História':'epico'};
 function gvPrevia(){const c=$('gv-pv'),f=GV.fmt;$('gv-pv').parentElement.classList.toggle('h',f==='longo');
  c.width=f==='longo'?960:540;c.height=f==='longo'?540:960;
- UMBRA.previa(c,{roteiro:scenes.map(x=>x.nar).join(' '),formato:f,estilo:$('gv-est').value,cenario:$('gv-cen').value||null,marca:CX.ytCanal||''},1.4).catch(()=>{})}
+ const p=UMBRA.extras.PRESETS[gvPreset]||{};
+ UMBRA.previa(c,{roteiro:scenes.map(x=>x.nar).join(' '),formato:f,estilo:$('gv-est').value,tema:p.tema,cenario:p.cenario||null,cenarioFixo:$('gv-cen').value||null,legenda:$('gv-leg').value,vinheta:p.vinheta,grao:$('gv-grao').checked,serie:p.serie,marca:CX.ytCanal||''},1.4).catch(()=>{})}
 async function gvVozes(){const sel=$('gv-voz'),n=$('gv-voz-n');
  if(!CX.el){sel.innerHTML='<option value="">Sem narração</option>';n.innerHTML='Conecte a ElevenLabs em Configurações › Conexões para o vídeo sair narrado.';return}
  n.textContent='';const salva=store.get('vozEl',UMBRA.voz.VOZ_PADRAO);
@@ -1058,17 +1068,38 @@ $('b-gerar').onclick=()=>{if(!scenes.length)return;
  if(!UMBRA.exportar.suportado()){toast('Este aparelho não gera vídeo. Atualize o "Android System WebView" na Play Store.','err');return}
  const m=modeloAtual();GV.fmt=m.f==='shorts'?'shorts':'longo';
  document.querySelectorAll('#gv-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.f===GV.fmt));
- $('gv-tri').value=TRI_CAT[m.c]||'suspense';$('gv-t').textContent='Gerar vídeo · '+scenes.length+' cenas';
- gvModo('op');$('gv').classList.add('on');gvVozes();gvPrevia()};
+ $('gv-t').textContent='Gerar vídeo · '+scenes.length+' cenas';
+ gvModo('op');$('gv').classList.add('on');gvVozes();aplicarPreset({'Mistério e crime':'dark','Dinheiro':'grana','Sobrevivência':'serie','História':'doc','Curiosidades':'rapido','Ciência':'rapido'}[m.c]||'ese')};
 $('gv-x').onclick=()=>{if(!$('gv-prog').hidden){toast('Cancele a geração antes de fechar.','err');return}$('gv').classList.remove('on');$('gv-vid').pause()};
 $('gv-fmt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;GV.fmt=b.dataset.f;document.querySelectorAll('#gv-fmt button').forEach(x=>x.classList.toggle('on',x===b));gvPrevia()};
 ['gv-est','gv-cen'].forEach(id=>$(id).onchange=gvPrevia);
 $('gv-voz').onchange=()=>{if($('gv-voz').value)store.set('vozEl',$('gv-voz').value)};
+
+/* estilos prontos, legendas e trilhas da biblioteca */
+let gvPreset='ese';const TRILHAS_NOME={};
+fetch('trilhas/catalogo.json').then(r=>r.json()).then(l=>{l.forEach(t=>TRILHAS_NOME[t.id]=t);
+ $('gv-tri').innerHTML=l.map(t=>`<option value="${t.id}">${esc(t.nome)} · ${esc(t.clima)}</option>`).join('')+'<option value="">Sem trilha</option>'}).catch(()=>{
+ $('gv-tri').innerHTML=UMBRA.TRILHAS.map(t=>`<option value="${t}">${t}</option>`).join('')+'<option value="">Sem trilha</option>'});
+const DESC_PRE={ese:'Cartoon, legenda forte',dark:'Noite, vinheta e grão',doc:'Sóbrio, legenda limpa',lousa:'Giz e quadro verde',papel:'Palito no papel',neon:'Noturno com brilho',serie:'Com HUD de dias',grana:'Cidade, karaokê',rapido:'Ritmo e confete',terror:'Tempestade e sombra'};
+$('gv-pre').innerHTML=Object.entries(UMBRA.extras.PRESETS).map(([k,p])=>`<button type="button" data-pre="${k}">${esc(p.nome)}<small>${DESC_PRE[k]||''}</small></button>`).join('');
+function aplicarPreset(k){gvPreset=k;const p=UMBRA.extras.PRESETS[k];
+ document.querySelectorAll('#gv-pre button').forEach(b=>b.classList.toggle('on',b.dataset.pre===k));
+ $('gv-est').value=p.estilo;$('gv-leg').value=p.legenda==='caixa'?'caixa':p.legenda;$('gv-cen').value='';if(p.trilha)$('gv-tri').value=p.trilha;$('gv-grao').checked=!!p.grao;gvPrevia()}
+$('gv-pre').onclick=e=>{const b=e.target.closest('[data-pre]');if(b)aplicarPreset(b.dataset.pre)};
+['gv-leg','gv-grao'].forEach(id=>$(id).addEventListener('change',gvPrevia));
+const ouvir=new Audio();
+$('gv-ouvir').onclick=()=>{const v=$('gv-tri').value;if(!v){ouvir.pause();return}
+ if(!ouvir.paused&&ouvir.src.endsWith(v+'.m4a')){ouvir.pause();$('gv-ouvir').textContent='▶';return}
+ ouvir.src='trilhas/'+v+'.m4a';ouvir.volume=.6;ouvir.currentTime=20;ouvir.play().catch(()=>{});$('gv-ouvir').textContent='❚❚'};
+ouvir.onpause=()=>$('gv-ouvir').textContent='▶';
+
 $('gv-cancel').onclick=()=>{GV.cancel=true;$('gv-etapa').textContent='Cancelando…'};
 $('gv-novo').onclick=()=>gvModo('op');
 $('gv-go').onclick=async()=>{GV.cancel=false;gvModo('prog');$('gv-bar').style.width='0';$('gv-resta').textContent='';
  const tema=($('c-topic').value||modeloAtual().n).trim();
- try{const r=await UMBRA.gerarVideo({roteiro:scenes.map(x=>x.nar).join(' '),formato:GV.fmt,estilo:$('gv-est').value,cenario:$('gv-cen').value||null,
+ const pre=UMBRA.extras.PRESETS[gvPreset]||{};ouvir.pause();
+ try{const r=await UMBRA.gerarVideo({roteiro:scenes.map(x=>x.nar).join(' '),formato:GV.fmt,estilo:$('gv-est').value,tema:pre.tema,cenario:pre.cenario||null,cenarioFixo:$('gv-cen').value||null,
+   legenda:$('gv-leg').value,vinheta:pre.vinheta,grao:$('gv-grao').checked,serie:pre.serie,cta:$('gv-cta').checked,particulas:pre.particulas===false?false:true,
    trilha:$('gv-tri').value||null,qualidade:$('gv-q').value,eleven:$('gv-voz').value&&CX.el?{chave:CX.el,vozId:$('gv-voz').value}:null,
    marca:CX.ytCanal||'',previa:$('gv-pv'),cancelado:()=>GV.cancel},(etapa,k,resta)=>{
    $('gv-etapa').textContent=etapa+(k>0&&k<1?' · '+Math.round(k*100)+'%':'');$('gv-bar').style.width=Math.round(k*100)+'%';

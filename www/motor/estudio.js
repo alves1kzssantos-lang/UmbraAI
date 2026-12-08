@@ -9,7 +9,7 @@
  */
 (function (U) {
   'use strict';
-  const TRILHAS = ['suspense', 'misterio', 'aventura', 'epico', 'curioso'];
+  const TRILHAS = ['suspense', 'misterio', 'aventura', 'epico', 'curioso', 'tensao', 'investigacao', 'noir', 'sombrio', 'sobrevivencia', 'conquista', 'motivacional', 'lofi', 'documentario', 'espacial', 'dinheiro', 'historia', 'emocao', 'acao', 'vitoria'];
 
   async function garantirFontes() {
     if (!document.fonts) return;
@@ -32,6 +32,7 @@
    * @param {(etapa:string, pct:number)=>void} [progresso]
    */
   async function gerarVideo(o, progresso = () => {}) {
+    if (o.preset && U.extras && U.extras.PRESETS[o.preset]) o = { ...U.extras.PRESETS[o.preset], ...Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== '')) };
     const formato = o.formato === 'longo' ? 'longo' : 'shorts', shorts = formato === 'shorts';
     const [W, H] = U.cena.FORMATOS[formato];
     const escala = o.qualidade === '720' ? 720 / Math.min(W, H) : 1;
@@ -41,6 +42,9 @@
     progresso('Lendo o roteiro', 0);
     const cenas = U.cerebro.planejar(o.roteiro || '');
     if (!cenas.length) throw new Error('Escreva o roteiro primeiro.');
+    if (o.cta !== false) { // cartão final "Inscreva-se"
+      cenas.push({ texto: o.textoCta || 'Gostou? Se inscreva!', layout: 'cta', pose: 'em_pe', objeto: null, efeito: 'pop in', duracao: 3.2, lado: 1, marca: o.marca || '', _semVoz: true, _semLegenda: true });
+    }
     if (cenas.length > 400) throw new Error('Roteiro grande demais para o celular (máx. ~400 frases). Divida em partes.');
 
     const audioCfg = await U.exportar.escolherAudio();
@@ -48,11 +52,13 @@
     let voz = null;
     if (o.eleven && o.eleven.chave) {
       progresso('Gravando a narração', 0);
-      const r = await U.voz.narrar(cenas.map(c => c.texto), { chave: o.eleven.chave, vozId: o.eleven.vozId || U.voz.VOZ_PADRAO, sr, progresso: k => progresso('Gravando a narração', k) });
-      r.duracoes.forEach((d, i) => { cenas[i].duracao = Math.max(1.2, d); });
+      const faladas = cenas.filter(c => !c._semVoz);
+      const r = await U.voz.narrar(faladas.map(c => c.texto), { chave: o.eleven.chave, vozId: o.eleven.vozId || U.voz.VOZ_PADRAO, sr, progresso: k => progresso('Gravando a narração', k) });
+      r.duracoes.forEach((d, i) => { faladas[i].duracao = Math.max(1.2, d); });
       voz = r.buffer;
     }
-    U.cena.aplicarEstilo(cenas, { estilo: o.estilo || 'cartoon', cenario: o.cenario || null, elenco: o.elenco || ['heroi', 'amigo'], dia: o.serie && o.serie.dia, totalDias: o.serie && o.serie.total, barras: o.serie && o.serie.barras });
+    const serie = o.serie === true ? { dia: 1, total: 100, barras: { fome: 0.62, sede: 0.35, energia: 0.8 } } : o.serie;
+    U.cena.aplicarEstilo(cenas, { estilo: o.estilo || 'cartoon', cenario: o.cenarioFixo || null, cenarioPadrao: o.cenario || null, elenco: o.elenco || ['heroi', 'amigo'], dia: serie && serie.dia, totalDias: serie && serie.total, barras: serie && serie.barras });
     const duracao = cenas.reduce((a, c) => a + c.duracao, 0);
 
     let audio = null;
@@ -68,12 +74,21 @@
     const pv = o.previa && o.previa.getContext('2d');
     // índice de quadros: cada quadro sabe sua cena e o tempo dentro dela
     const mapa = []; cenas.forEach((c, i) => { const n = Math.round(c.duracao * fps); for (let f = 0; f < n; f++) mapa.push([i, f / fps]); });
+    // boca sincronizada com a voz: volume da narração em cada quadro
+    let boca = null;
+    if (voz) {
+      const d = voz.getChannelData(0), passo = voz.sampleRate / fps; boca = new Float32Array(mapa.length); let max = 1e-6;
+      for (let i = 0; i < mapa.length; i++) { let soma = 0; const a = Math.floor(i * passo), b = Math.min(d.length, Math.floor((i + 1) * passo)); for (let j = a; j < b; j += 4) soma += d[j] * d[j]; boca[i] = Math.sqrt(soma / Math.max(1, (b - a) / 4)); max = Math.max(max, boca[i]); }
+      for (let i = 0; i < boca.length; i++) boca[i] = Math.min(1, boca[i] / (max * 0.6));
+    }
+    const opQuadro = { marca: o.marca || '', legenda: o.legenda || 'caixa', particulas: o.particulas === false ? false : o.particulas === 'poeira' ? 'poeira' : true, vinheta: o.vinheta == null ? true : o.vinheta, grao: !!o.grao, tremor: o.tremor !== false };
     const t0 = performance.now();
     const blob = await U.exportar.exportar({
       canvas, fps, quadros: mapa.length, audio, audioCfg, cancelado: o.cancelado,
       desenhar: i => {
         const [ci, t] = mapa[i];
-        U.cena.quadro(ctx, tema, cenas[ci], t, W, H, shorts, { marca: o.marca || '' });
+        U._falaAgora = boca ? boca[i] : null;
+        U.cena.quadro(ctx, tema, cenas[ci], t, W, H, shorts, cenas[ci]._semLegenda ? { ...opQuadro, legenda: false, marca: '' } : opQuadro);
         if (pv && i % 3 === 0) { pv.setTransform(1, 0, 0, 1, 0, 0); pv.globalAlpha = 1; pv.drawImage(canvas, 0, 0, o.previa.width, o.previa.height); }
       },
       progresso: k => {
@@ -81,8 +96,9 @@
         progresso('Montando o vídeo', k, resta);
       },
     });
+    U._falaAgora = null;
     progresso('Pronto', 1);
-    return { blob, duracao, cenas: cenas.length, largura: canvas.width, altura: canvas.height, comVoz: !!voz };
+    return { blob, duracao, cenas: cenas.length, plano: cenas.map(c => ({ cenario: c._cenario, layout: c.layout || null, objeto: c.objeto || null, texto: c.nar || c.texto || '' })), largura: canvas.width, altura: canvas.height, comVoz: !!voz };
   }
 
   /** Desenha um quadro de prévia (sem gerar vídeo), para mostrar o estilo escolhido na hora. */
@@ -90,10 +106,11 @@
     await garantirFontes();
     const formato = o.formato === 'longo' ? 'longo' : 'shorts', [W, H] = U.cena.FORMATOS[formato];
     const cenas = U.cerebro.planejar(o.roteiro || 'E se você ganhasse 1 milhão de reais hoje?');
-    U.cena.aplicarEstilo(cenas, { estilo: o.estilo || 'cartoon', cenario: o.cenario || null });
+    if (o.preset && U.extras && U.extras.PRESETS[o.preset]) o = { ...U.extras.PRESETS[o.preset], ...Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== '')) };
+    U.cena.aplicarEstilo(cenas, { estilo: o.estilo || 'cartoon', cenario: o.cenarioFixo || null, cenarioPadrao: o.cenario || null, dia: o.serie ? 1 : null, barras: o.serie ? { fome: 0.62, sede: 0.35, energia: 0.8 } : null });
     const c = cenas[Math.min(cenas.length - 1, o.cena || 0)];
     const ctx = new U.Tela(canvas, canvas.width / W);
-    U.cena.quadro(ctx, U.cena.TEMAS[o.tema || 'papel'], c, Math.min(tempo, c.duracao - 0.1), W, H, formato === 'shorts', { marca: o.marca || '' });
+    U.cena.quadro(ctx, U.cena.TEMAS[o.tema || 'papel'], c, Math.min(tempo, c.duracao - 0.1), W, H, formato === 'shorts', { marca: o.marca || '', legenda: o.legenda || 'caixa', vinheta: o.vinheta == null ? true : o.vinheta, grao: !!o.grao, particulas: true, tremor: false });
   }
   U.gerarVideo = gerarVideo;
   U.previa = previa;

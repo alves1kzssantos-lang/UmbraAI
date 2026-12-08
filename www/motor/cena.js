@@ -63,7 +63,7 @@
     const pernas = traje ? U.personagem.COXA + U.personagem.CANELA : U.boneco.COXA + U.boneco.CANELA;
     const y = chao - pernas * s * 0.97 + U.boneco.pulo(poseNome, tempo) * s;
     if (emocao == null) emocao = U.boneco.EMOCAO_POR_POSE[poseNome] || 'neutro';
-    const fala = falando ? Math.abs(Math.sin(tempo * 13)) * Math.abs(Math.sin(tempo * 3.1)) : 0;
+    const fala = !falando ? 0 : U._falaAgora != null ? U._falaAgora : Math.abs(Math.sin(tempo * 13)) * Math.abs(Math.sin(tempo * 3.1));
     ctx.save();
     ctx.set_source_rgba(...(traje ? [0, 0, 0] : tema.tinta), traje ? 0.18 : 0.12);
     ctx.save(); ctx.translate(x, chao + 6 * s); ctx.scale(1, 0.18); ctx.arc(0, 0, 70 * s, 0, 2 * PI); ctx.restore(); ctx.fill();
@@ -129,6 +129,7 @@
       ctx.set_source_rgb(...tema.suave); ctx.set_line_width(4); ctx.move_to(W * 0.06, chao + 4); ctx.line_to(W * 0.94, chao + 4); ctx.stroke();
     }
     const entrada = fx.ease_out(tempo / 0.35), lay = cena.layout;
+    if (U.extras && U.extras.layouts[lay]) { U.extras.layouts[lay](ctx, tema, cena, tempo, W, H, shorts, chao, s, boneco); return; }
     let bx, ox, oy;
     if (shorts) { bx = W * 0.5; ox = W * 0.5; oy = H * (cena._cenario ? 0.23 : 0.3); }
     else { bx = W * (lado === 1 ? 0.3 : 0.7); ox = W * (lado === 1 ? 0.68 : 0.32); oy = H * 0.42; }
@@ -202,10 +203,16 @@
     let z = 1 + 0.045 * fx.ease_in_out(tempo / Math.max(1, cena.duracao));
     if (cena.gancho || cena.efeito === 'punch zoom') z *= fx.punch_zoom(tempo - 0.05, 0.08);
     ctx.save(); ctx.translate(W / 2, H * 0.45); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.45);
+    if (U.extras) U.extras.tremor(ctx, cena, tempo, opcoes);
     desenharCena(ctx, tema, cena, tempo, W, H, shorts);
+    if (U.extras) U.extras.particulas(ctx, cena, tempo, W, H, opcoes);
     ctx.restore(); ctx.alpha(1);
+    if (U.extras) U.extras.pos(ctx, cena, tempo, W, H, opcoes);
     if (cena._dia != null || cena._barras) U.cenarios.hud(ctx, W, H, cena._dia, cena._total_dias || 100, cena._barras, shorts ? 1.9 : 1, tempo + (cena._indice ? 1 : 0));
-    if (opcoes.legenda !== false) legenda(ctx, tema, cena, tempo, W, H, shorts);
+    if (opcoes.legenda !== false) {
+      const est = U.extras && U.extras.legendas[opcoes.legenda];
+      if (est) est(ctx, tema, cena, tempo, W, H, shorts); else legenda(ctx, tema, cena, tempo, W, H, shorts);
+    }
     if (opcoes.marca) {
       ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(shorts ? 34 : 26);
       const cor = cena._cenario ? [1, 1, 1] : tema.tinta, w = ctx.text_extents(opcoes.marca).x_advance;
@@ -218,13 +225,13 @@
   }
 
   /** Prepara as cenas: estilo cartoon (personagens + cenários) ou palito, cenário fixo e HUD de série. */
-  function aplicarEstilo(cenas, { estilo = 'cartoon', cenario = null, elenco = ['heroi', 'amigo'], dia = null, totalDias = 100, barras = null } = {}) {
+  function aplicarEstilo(cenas, { estilo = 'cartoon', cenario = null, cenarioPadrao = null, elenco = ['heroi', 'amigo'], dia = null, totalDias = 100, barras = null } = {}) {
     let t0 = 0;
     cenas.forEach((c, i) => {
       if (estilo === 'cartoon') {
         c._traje = U.personagem.ELENCO[elenco[0]] || U.personagem.ELENCO.heroi;
         c._traje2 = U.personagem.ELENCO[elenco[1]] || U.personagem.ELENCO.amigo;
-        c._cenario = cenario || c.cenario || 'cidade';
+        c._cenario = cenario || c.cenario || cenarioPadrao || 'cidade';
       } else if (cenario) c._cenario = cenario;
       if (dia != null) { c._dia = dia; c._total_dias = totalDias; }
       if (barras) c._barras = barras;
@@ -233,5 +240,5 @@
     });
     return cenas;
   }
-  U.cena = { TEMAS, FORMATOS, quadro, aplicarEstilo, temposPalavras };
+  U.cena = { TEMAS, FORMATOS, quadro, aplicarEstilo, temposPalavras, texto, caber, rotulo, objeto };
 })(window.UMBRA = window.UMBRA || {});
