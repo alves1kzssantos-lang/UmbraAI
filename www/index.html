@@ -295,9 +295,59 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
 .vid video{width:100%;display:block;background:#000;aspect-ratio:16/9}
 .vid .vb{padding:10px 12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
 .vid .vb b{font-size:14px}.vid .vb span{color:var(--mute);font-size:12px;display:block}
+
+/* abertura */
+#intro{position:fixed;inset:0;z-index:300;background:#000;display:grid;place-items:center;transition:opacity .6s .1s,visibility .6s .1s}
+#intro.sai{opacity:0;visibility:hidden}
+#intro .lg{width:96px;height:96px;filter:drop-shadow(0 0 30px rgba(124,108,240,.55));animation:lua 1.3s cubic-bezier(.2,.8,.2,1) both}
+#intro .anel{position:absolute;width:96px;height:96px;border-radius:50%;border:1.5px solid rgba(124,108,240,.6);animation:anel 1.5s .25s cubic-bezier(.2,.8,.2,1) both}
+#intro b{position:absolute;top:calc(50% + 70px);left:0;right:0;text-align:center;font-size:30px;font-weight:700;letter-spacing:-.04em;animation:nome .9s .45s cubic-bezier(.2,.8,.2,1) both}
+#intro small{position:absolute;top:calc(50% + 112px);left:0;right:0;text-align:center;color:var(--mute);font-size:13px;letter-spacing:.24em;animation:nome .9s .65s both}
+@keyframes lua{from{opacity:0;transform:scale(.6) rotate(-40deg)}to{opacity:1;transform:none}}
+@keyframes anel{0%{opacity:0;transform:scale(.8)}40%{opacity:1}100%{opacity:0;transform:scale(3.2)}}
+@keyframes nome{from{opacity:0;transform:translateY(12px);letter-spacing:.1em}to{opacity:1;transform:none}}
+/* boas-vindas depois do login */
+#bv{position:fixed;inset:0;z-index:250;background:radial-gradient(circle at 50% 45%,rgba(124,108,240,.28),#000 60%) #000;display:grid;place-items:center;text-align:center;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+#bv.on{opacity:1;visibility:visible}
+#bv .avg{width:92px;height:92px;font-size:36px;margin:0 auto 16px;box-shadow:0 0 0 4px #000,0 0 0 6px var(--v),0 20px 60px rgba(124,108,240,.5)}
+#bv.on .avg{animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+#bv h2{margin:0;font-size:28px;letter-spacing:-.03em}#bv p{margin:6px 0 0;color:var(--mute)}
+#bv.on h2,#bv.on p{animation:nome .7s .2s both}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.login .lbox{animation:sobe .7s cubic-bezier(.2,.8,.2,1) both}
+/* avatar */
+.av{background-size:cover!important;background-position:center!important;cursor:pointer;overflow:hidden}
+.av.foto{color:transparent!important}
+.avs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+.avs button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;padding:0;display:grid;place-items:center;font-size:26px}
+.avs button.on{border-color:var(--v);box-shadow:0 0 0 3px rgba(124,108,240,.3)}
+/* guia em vídeo (animado) */
+.guia{margin:4px 0 12px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b0b0d}
+.guia .nav-b{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#18181b;border-bottom:1px solid var(--line)}
+.guia .nav-b i{width:8px;height:8px;border-radius:50%;background:#3a3a3e}
+.guia .url{flex:1;margin-left:6px;background:#0e0e10;border-radius:8px;padding:4px 10px;font-size:11.5px;color:#c7c7cc;white-space:nowrap;overflow:hidden;font-family:ui-monospace,Menlo,monospace}
+.guia .tela-g{position:relative;height:150px;display:grid;place-items:center;padding:14px;text-align:center}
+.guia .passo{position:absolute;inset:14px;display:grid;place-content:center;gap:10px;opacity:0;transform:translateX(20px);transition:.45s cubic-bezier(.2,.8,.2,1)}
+.guia .passo.on{opacity:1;transform:none}
+.guia .passo .n{width:30px;height:30px;border-radius:50%;background:var(--v);margin:0 auto;display:grid;place-items:center;font-weight:700;font-size:14px}
+.guia .passo p{margin:0;font-size:14px;line-height:1.45}
+.guia .passo kbd{font:600 12px ui-monospace,Menlo,monospace;background:#26262a;border:1px solid #3a3a3e;border-radius:6px;padding:2px 6px}
+.guia .cursor{position:absolute;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 6px rgba(255,255,255,.15);transition:left .9s cubic-bezier(.2,.8,.2,1),top .9s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.guia .cursor.clica{animation:clique .5s}
+@keyframes clique{50%{transform:scale(.6);box-shadow:0 0 0 14px rgba(255,255,255,.05)}}
+.guia .barra{display:flex;gap:4px;padding:8px 10px;align-items:center}
+.guia .barra i{flex:1;height:3px;border-radius:3px;background:#2a2a2e;overflow:hidden}
+.guia .barra i b{display:block;height:100%;width:0;background:var(--v)}
+.guia .barra i.feito b{width:100%}
+.guia .barra i.agora b{animation:enche var(--d,3.4s) linear forwards}
+.guia.pausado .barra i.agora b{animation-play-state:paused}
+.guia .barra button{background:none;border:0;color:var(--mute);font-size:13px;padding:0 4px}
+@keyframes enche{to{width:100%}}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><span class="anel"></span><svg class="lg" viewBox="0 0 100 100"><use href="#mark"/></svg><b>umbra</b><small>AI STUDIO</small></div>
+<div id="bv" aria-hidden="true"><div><span class="av avg" id="bv-av">U</span><h2 id="bv-t">Bem-vindo</h2><p>Preparando seu estúdio…</p></div></div>
 <div id="pl" aria-hidden="true"><button class="x" type="button" id="pl-x" aria-label="Fechar">×</button>
  <div class="tt"><b id="pl-n">Modelo</b><span id="pl-f"></span></div>
  <div class="tela v" id="pl-tela"><iframe id="pl-if" title="Prévia animada" allow="autoplay"></iframe></div>
@@ -543,20 +593,20 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
    <p class="note" style="margin:2px 0 12px">Cada chave é testada na hora. Verde = funcionando.</p>
    <div class="cx">
     <details class="cx-it" id="cx-gh"><summary><span class="cx-logo" style="background:#fff;color:#000">GH</span><div class="cx-tx"><b>Motor de vídeo (GitHub)</b><span>Gera os MP4, as capas e publica</span></div><span class="cx-st" id="st-gh">Não conectado</span></summary>
-     <div class="cx-corpo"><label for="gh-repo">Repositório</label><input id="gh-repo" placeholder="usuario/UmbraAI" autocapitalize="none" spellcheck="false">
+     <div class="cx-corpo"><div class="guia" data-guia="gh"><div class="nav-b"><i></i><i></i><i></i><span class="url">github.com/settings/personal-access-tokens/new</span></div><div class="tela-g"><div class="passo"><span class="n">1</span><p>Abra o GitHub logado e vá em <kbd>Settings › Developer settings › Tokens</kbd></p></div><div class="passo"><span class="n">2</span><p>Toque em <kbd>Generate new token</kbd>, dê o nome <b>UMBRA</b> e validade de 1 ano</p></div><div class="passo"><span class="n">3</span><p>Em <kbd>Repository access</kbd> escolha <b>Only select</b> e marque <b>UmbraAI</b></p></div><div class="passo"><span class="n">4</span><p>Em <kbd>Permissions</kbd>: <b>Actions</b> e <b>Contents</b> em <b>Read and write</b></p></div><div class="passo"><span class="n">5</span><p>Toque em <kbd>Generate token</kbd>, copie o código <b>github_pat_…</b> e cole aqui</p></div><span class="cursor"></span></div><div class="barra"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><button type="button" data-g="pausa">❚❚</button></div></div><p class="note" style="margin:0 0 6px"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Abrir o site ›</a></p><label for="gh-repo">Repositório</label><input id="gh-repo" placeholder="usuario/UmbraAI" autocapitalize="none" spellcheck="false">
       <label for="gh-tok">Token do GitHub</label><input id="gh-tok" type="password" placeholder="github_pat_..." autocomplete="off">
       <p class="note">Crie em <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com › Tokens</a> com acesso ao repositório e permissão <b>Actions</b> e <b>Contents</b> (ler e escrever).</p>
       <button class="go" type="button" data-cx="gh">Testar e salvar</button></div></details>
     <details class="cx-it" id="cx-yt"><summary><span class="cx-logo" style="background:#ff0033;color:#fff">▶</span><div class="cx-tx"><b>YouTube</b><span>Caçar ideias virais e ver o seu canal</span></div><span class="cx-st" id="st-yt">Não conectado</span></summary>
-     <div class="cx-corpo"><label for="yt-key">Chave da API do YouTube</label><input id="yt-key" type="password" placeholder="AIza..." autocomplete="off">
+     <div class="cx-corpo"><div class="guia" data-guia="yt"><div class="nav-b"><i></i><i></i><i></i><span class="url">console.cloud.google.com/apis/library/youtube.googleapis.com</span></div><div class="tela-g"><div class="passo"><span class="n">1</span><p>Entre no <b>Google Cloud Console</b> com a conta do seu canal</p></div><div class="passo"><span class="n">2</span><p>Crie um projeto (ex.: <b>UMBRA</b>) no menu do topo</p></div><div class="passo"><span class="n">3</span><p>Abra <kbd>YouTube Data API v3</kbd> e toque em <b>Ativar</b></p></div><div class="passo"><span class="n">4</span><p>Vá em <kbd>Credenciais › Criar credenciais › Chave de API</kbd></p></div><div class="passo"><span class="n">5</span><p>Copie a chave que começa com <b>AIza…</b> e cole aqui</p></div><span class="cursor"></span></div><div class="barra"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><button type="button" data-g="pausa">❚❚</button></div></div><p class="note" style="margin:0 0 6px"><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Abrir o site ›</a></p><label for="yt-key">Chave da API do YouTube</label><input id="yt-key" type="password" placeholder="AIza..." autocomplete="off">
       <label for="yt-canal">Seu canal (@)</label><input id="yt-canal" placeholder="@seucanal" autocapitalize="none">
       <p class="note">A publicação automática usa as chaves cadastradas no GitHub (Settings › Secrets › Actions).</p>
       <button class="go" type="button" data-cx="yt">Testar e salvar</button></div></details>
     <details class="cx-it" id="cx-el"><summary><span class="cx-logo" style="background:#f2f2f2;color:#000">11</span><div class="cx-tx"><b>ElevenLabs</b><span>Narração natural nos vídeos</span></div><span class="cx-st" id="st-el">Não conectado</span></summary>
-     <div class="cx-corpo"><label for="el-key">Chave da ElevenLabs</label><input id="el-key" type="password" placeholder="sk_..." autocomplete="off">
+     <div class="cx-corpo"><div class="guia" data-guia="el"><div class="nav-b"><i></i><i></i><i></i><span class="url">elevenlabs.io/app/settings/api-keys</span></div><div class="tela-g"><div class="passo"><span class="n">1</span><p>Entre na sua conta da <b>ElevenLabs</b></p></div><div class="passo"><span class="n">2</span><p>Toque no seu perfil e abra <kbd>API Keys</kbd></p></div><div class="passo"><span class="n">3</span><p>Toque em <kbd>Create API Key</kbd> e dê o nome <b>UMBRA</b></p></div><div class="passo"><span class="n">4</span><p>Copie a chave que começa com <b>sk_…</b> e cole aqui</p></div><span class="cursor"></span></div><div class="barra"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><button type="button" data-g="pausa">❚❚</button></div></div><p class="note" style="margin:0 0 6px"><a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener">Abrir o site ›</a></p><label for="el-key">Chave da ElevenLabs</label><input id="el-key" type="password" placeholder="sk_..." autocomplete="off">
       <button class="go" type="button" data-cx="el">Testar e salvar</button></div></details>
     <details class="cx-it" id="cx-kw"><summary><span class="cx-logo" style="background:#00c46a;color:#fff">K</span><div class="cx-tx"><b>Kiwify</b><span>Vendas e produtos da sua conta</span></div><span class="cx-st" id="st-kw">Não conectado</span></summary>
-     <div class="cx-corpo"><label for="k-id">Client ID</label><input id="k-id" autocomplete="off">
+     <div class="cx-corpo"><div class="guia" data-guia="kw"><div class="nav-b"><i></i><i></i><i></i><span class="url">dashboard.kiwify.com.br</span></div><div class="tela-g"><div class="passo"><span class="n">1</span><p>Entre no painel da <b>Kiwify</b></p></div><div class="passo"><span class="n">2</span><p>Abra <kbd>Apps › API</kbd> no menu</p></div><div class="passo"><span class="n">3</span><p>Toque em <kbd>Criar API Key</kbd> e dê o nome <b>UMBRA</b></p></div><div class="passo"><span class="n">4</span><p>Copie o <b>Client ID</b>, o <b>Client Secret</b> e o <b>Account ID</b> e cole aqui</p></div><span class="cursor"></span></div><div class="barra"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><button type="button" data-g="pausa">❚❚</button></div></div><p class="note" style="margin:0 0 6px"><a href="https://dashboard.kiwify.com.br" target="_blank" rel="noopener">Abrir o site ›</a></p><label for="k-id">Client ID</label><input id="k-id" autocomplete="off">
       <label for="k-sec">Client Secret</label><input id="k-sec" type="password" autocomplete="off">
       <label for="k-acc">Account ID</label><input id="k-acc" autocomplete="off">
       <button class="go" type="button" data-cx="kw">Testar e salvar</button></div></details>
@@ -566,7 +616,8 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
    <label for="s-lang">Idioma do app</label>
    <select id="s-lang"><option>Português (Brasil)</option><option>English</option><option>Español</option></select>
    <label>Conta</label>
-   <div class="list"><div class="li"><span class="av" id="s-av">U</span><div class="gr" id="s-user">Usuário<div>Plano Pro</div></div></div><div class="li"><div class="gr">Versão<div>UMBRA AI 1.1</div></div></div><div class="li"><button class="btn" type="button" id="s-out">Sair da conta</button></div></div>
+   <div class="list"><div class="li"><span class="av" id="s-av">U</span><div class="gr" id="s-user">Usuário<div>Plano Pro</div></div><button class="btn" type="button" id="av-ed">Trocar foto</button></div>
+    <div id="av-box" hidden><div class="avs" id="avs"></div><label class="btn" for="av-up" style="display:inline-flex;align-items:center;gap:8px">📷 Usar foto da galeria</label><input type="file" id="av-up" accept="image/*" hidden></div><div class="li"><div class="gr">Versão<div>UMBRA AI 1.2</div></div></div><div class="li"><button class="btn" type="button" id="s-out">Sair da conta</button></div></div>
   </div>
  </div>
 </section>
@@ -754,13 +805,12 @@ function aplicarSessao(se){
  $('login').hidden=!!se;
  $('nav-admin').hidden=!(se&&se.papel==='dev');
  if(!se)return;
- const ini=(se.usuario||'U')[0].toUpperCase();
- document.querySelectorAll('.av').forEach(a=>a.textContent=ini);
+ if(typeof pintarAvatar==='function')pintarAvatar();else{const ini=(se.usuario||'U')[0].toUpperCase();document.querySelectorAll('.av').forEach(a=>a.textContent=ini)}
  document.querySelector('.me div').innerHTML=`<b>${esc(se.usuario)}</b><br><span>${se.papel==='dev'?'Desenvolvedor':'Plano '+esc(se.plano||'Pro')}</span>`;
  $('s-user').innerHTML=`${esc(se.usuario)}<div>${se.papel==='dev'?'Desenvolvedor · acesso total':'Plano '+esc(se.plano||'Pro')}</div>`;
 }
 $('lf').onsubmit=async e=>{e.preventDefault();$('l-err').textContent='';$('l-go').disabled=true;const rot=$('l-go').textContent;$('l-go').textContent=modoReg?'Criando…':'Entrando…';
- try{const se=await entrar($('l-user').value,$('l-pass').value,modoReg,$('l-email').value.trim());se.exp=Date.now()+7*864e5;store.set('sessao',se);aplicarSessao(se);$('l-pass').value=''}
+ try{const se=await entrar($('l-user').value,$('l-pass').value,modoReg,$('l-email').value.trim());se.exp=Date.now()+7*864e5;store.set('sessao',se);aplicarSessao(se);$('l-pass').value='';boasVindas(se)}
  catch(err){$('l-err').textContent=String(err)}
  $('l-go').disabled=false;$('l-go').textContent=rot};
 $('s-out').onclick=()=>{store.set('sessao',null);if(modoReg)$('l-troca').click();$('l-user').value='';$('l-pass').value='';$('l-email').value='';aplicarSessao(null);show('home')};
@@ -888,6 +938,36 @@ $('acc').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;con
  }catch(err){$('a-st').className='status err';$('a-st').textContent=String(err)}};
 $('a-rec').onclick=carregarContas;
 document.querySelector('#nav [data-v=admin]').addEventListener('click',carregarContas);
+
+
+/* ---------- abertura, boas-vindas e avatar ---------- */
+setTimeout(()=>$('intro').classList.add('sai'),1500);
+const AVS=[['🌙','linear-gradient(135deg,#9179f7,#4f3fd2)'],['🦊','linear-gradient(135deg,#ff9a3d,#e1306c)'],['🐺','linear-gradient(135deg,#5b6b8c,#1d2433)'],['🦁','linear-gradient(135deg,#ffd166,#f77f00)'],['👾','linear-gradient(135deg,#00e0a4,#0077b6)'],['🐉','linear-gradient(135deg,#ff4d6d,#590d22)'],['🦅','linear-gradient(135deg,#a8dadc,#1d3557)'],['⚡','linear-gradient(135deg,#f9f871,#ff6f91)']];
+function pintarAvatar(){const a=store.get('avatar',null),se=store.get('sessao',null),ini=((se&&se.usuario)||'U')[0].toUpperCase();
+ document.querySelectorAll('.av').forEach(el=>{el.classList.toggle('foto',!!(a&&a.foto));
+  if(a&&a.foto){el.style.background=`url(${a.foto})`;el.textContent=ini}
+  else if(a&&a.emoji!=null){el.style.background=AVS[a.emoji][1];el.textContent=AVS[a.emoji][0]}
+  else{el.style.background='';el.textContent=ini}})}
+$('av-ed').onclick=()=>{$('av-box').hidden=!$('av-box').hidden;const a=store.get('avatar',{});
+ $('avs').innerHTML=AVS.map((x,i)=>`<button type="button" data-av="${i}" class="${a.emoji===i?'on':''}" style="background:${x[1]}">${x[0]}</button>`).join('')};
+$('avs').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;store.set('avatar',{emoji:+b.dataset.av});pintarAvatar();
+ $('avs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));toast('✓ Avatar atualizado','ok')};
+$('av-up').onchange=()=>{const f=$('av-up').files[0];if(!f)return;const im=new Image();
+ im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
+  x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);store.set('avatar',{foto:c.toDataURL('image/jpeg',.85)});pintarAvatar();toast('✓ Foto de perfil salva','ok');URL.revokeObjectURL(im.src)};
+ im.src=URL.createObjectURL(f)};
+function boasVindas(se){const h=new Date().getHours();$('bv-t').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+', '+se.usuario;
+ pintarAvatar();$('bv').classList.add('on');setTimeout(()=>{$('bv').classList.remove('on');show(store.get('v','home'))},1500)}
+pintarAvatar();
+
+/* ---------- guias animados de como pegar cada chave ---------- */
+function tocarGuia(g){if(g.__t)return;const ps=[...g.querySelectorAll('.passo')],bs=[...g.querySelectorAll('.barra i')],cur=g.querySelector('.cursor');let i=0;
+ const passo=()=>{ps.forEach((p,k)=>p.classList.toggle('on',k===i));bs.forEach((b,k)=>{b.className=k<i?'feito':k===i?'agora':'';});
+  cur.style.left=(20+Math.random()*60)+'%';cur.style.top=(60+Math.random()*25)+'%';setTimeout(()=>{cur.classList.remove('clica');void cur.offsetWidth;cur.classList.add('clica')},950);
+  i=(i+1)%ps.length};
+ passo();g.__t=setInterval(()=>{if(!g.__p)passo()},3400)}
+document.querySelectorAll('.cx-it').forEach(d=>d.addEventListener('toggle',()=>{const g=d.querySelector('.guia');if(d.open&&g)tocarGuia(g);else if(g&&g.__t){clearInterval(g.__t);g.__t=0}}));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-g=pausa]');if(!b)return;const g=b.closest('.guia');g.__p=!g.__p;b.textContent=g.__p?'▶':'❚❚';g.classList.toggle('pausado',g.__p)});
 
 /* ---------- conexões (testadas direto, sem servidor) ---------- */
 const CX=store.get('cx',{});
