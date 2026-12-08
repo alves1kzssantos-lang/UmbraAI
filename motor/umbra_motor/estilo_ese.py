@@ -351,7 +351,7 @@ def texto_gigante(ctx, txt, cx, y, larg_max, tam=230, fonte=None, cor=(1, 1, 1))
 
 
 def capa(caminho, texto="150 KM/H", cenario="cidade", moletom="amarelo", expressao="confiante", pose="em_pe",
-         efeito="raios", W=1280, H=720, aura=None):
+         efeito="raios", W=1280, H=720, aura=None, cor_texto=(1, 1, 1), escuro=False):
     """Capa estilo "E se?": fundo desfocado, raios, personagem grande no centro e texto gigante no topo."""
     bg, _ = fundo(W, H, cenario)
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
@@ -363,21 +363,24 @@ def capa(caminho, texto="150 KM/H", cenario="cidade", moletom="amarelo", express
     v.add_color_stop_rgba(1, 0, 0, 0, 0.45)
     ctx.set_source(v)
     ctx.paint()
+    if escuro:
+        ctx.set_source_rgba(0.02, 0.02, 0.05, 0.5)
+        ctx.paint()
     if efeito == "raios":
-        raios_velocidade(ctx, W, H, W / 2, H * 0.62)
+        raios_velocidade(ctx, W, H, W / 2, H * 0.62, alfa=0.45 if escuro else 0.85)
     if aura:
         for k in range(10, 0, -1):
             ctx.arc(W * 0.33, H * 0.62, 18 * k, 0, 2 * math.pi)
             ctx.set_source_rgba(*aura, 0.05)
             ctx.fill()
     personagem(ctx, W / 2, H * 1.38, H / 400, pose, moletom, expressao, -1)
-    texto_gigante(ctx, texto.upper(), W / 2, H * 0.26, W * 0.86, 190)
+    texto_gigante(ctx, texto.upper(), W / 2, H * 0.26, W * 0.86, 190, cor=cor_texto)
     s.write_to_png(caminho)
     return caminho
 
 
 def capa_dividida(caminho, esquerda="QI 50", direita="QI 12.800", cen_e="casa", cen_d="espaco", moletom="amarelo",
-                  W=1280, H=720):
+                  W=1280, H=720, cor_texto=(1, 1, 1), escuro=False):
     """Capa antes x depois: duas cenas, o mesmo personagem com expressões opostas."""
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     ctx = cairo.Context(s)
@@ -397,7 +400,10 @@ def capa_dividida(caminho, esquerda="QI 50", direita="QI 12.800", cen_e="casa", 
             ctx.set_source(g)
             ctx.paint()
         personagem(ctx, x0 + W * 0.25, H * 1.36, H / 420, pose, moletom, expr, 1 if lado == 0 else -1)
-        texto_gigante(ctx, txt.upper(), x0 + W * 0.25, H * 0.25, W * 0.44, 170)
+        if escuro:
+            ctx.set_source_rgba(0.02, 0.02, 0.05, 0.45)
+            ctx.paint()
+        texto_gigante(ctx, txt.upper(), x0 + W * 0.25, H * 0.25, W * 0.44, 170, cor=cor_texto if lado else (1, 1, 1))
         ctx.restore()
     ctx.rectangle(W / 2 - 4, 0, 8, H)
     ctx.set_source_rgb(1, 1, 1)
@@ -421,35 +427,111 @@ def avatar(caminho, moletom="amarelo", cor_fundo=(0.98, 0.78, 0.15), expressao="
     return caminho
 
 
-def banner(caminho, nome, slogan="", moletom="amarelo", cenario="cidade", W=2560, H=1440):
-    """Banner 2560x1440 com tudo importante dentro da área segura do YouTube (1546x423 no centro)."""
-    bg, _ = fundo(W, H, cenario, 12)
+def _pilula(ctx, W, y, txt, cor, tinta=TINTA, tam=54):
+    ctx.select_font_face("Inter", 0, 1)
+    ctx.set_font_size(tam)
+    e = ctx.text_extents(txt)
+    px, r = W / 2 - e.width / 2 - 34, tam * 0.74
+    ctx.new_path()
+    ctx.arc(px + r, y + r, r, math.pi / 2, 3 * math.pi / 2)
+    ctx.arc(px + e.width + 68 - r, y + r, r, -math.pi / 2, math.pi / 2)
+    ctx.close_path()
+    ctx.set_source_rgb(*cor)
+    ctx.fill()
+    ctx.move_to(W / 2 - e.width / 2 - e.x_bearing, y + r + tam * 0.36)
+    ctx.set_source_rgb(*tinta)
+    ctx.show_text(txt)
+
+
+ESTILOS_BANNER = ("raios", "faixa", "noite", "dividido")
+
+
+def banner(caminho, nome, slogan="", moletom="amarelo", cenario="cidade", W=2560, H=1440, estilo="raios",
+           cenario2="espaco", cor_texto=(1, 1, 1)):
+    """Banner 2560x1440 com tudo importante dentro da área segura do YouTube (1546x423 no centro).
+    Estilos: raios (cena desfocada + raios), faixa (cor chapada + elenco colorido), noite (escuro, título
+    com brilho, para mistério/terror) e dividido (duas cenas, antes x depois)."""
+    cor = MOLETONS.get(moletom, moletom) if isinstance(moletom, str) else moletom
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     ctx = cairo.Context(s)
-    ctx.set_source_surface(bg, 0, 0)
-    ctx.paint()
-    ctx.set_source_rgba(0, 0, 0, 0.28)
-    ctx.paint()
-    raios_velocidade(ctx, W, H, W / 2, H / 2, 70, 11, 0.5)
     y0, y1 = (H - 423) / 2, (H + 423) / 2
-    # personagens nas pontas da área segura: o "antes" e o "depois"
-    personagem(ctx, W / 2 - 620, y1 + 250, 423 / 300, "surpreso", moletom, "bobo", 1)
-    personagem(ctx, W / 2 + 620, y1 + 250, 423 / 300, "bracos_cruzados", moletom, "confiante", -1)
-    texto_gigante(ctx, nome.upper(), W / 2, y0 + 270, 900, 280)
-    if slogan:
-        ctx.select_font_face("Inter", 0, 1)
-        ctx.set_font_size(54)
-        e = ctx.text_extents(slogan)
-        px, py = W / 2 - e.width / 2 - 34, y0 + 315
-        ctx.new_path()
-        r = 40
-        ctx.arc(px + r, py + r, r, math.pi / 2, 3 * math.pi / 2)
-        ctx.arc(px + e.width + 68 - r, py + r, r, -math.pi / 2, math.pi / 2)
+    esq, dir_ = ("surpreso", "bobo"), ("bracos_cruzados", "confiante")
+    if estilo == "faixa":
+        g = cairo.LinearGradient(0, 0, W, H)
+        g.add_color_stop_rgb(0, *_clareia(cor, 0.15))
+        g.add_color_stop_rgb(1, *_escurece(cor, 0.25))
+        ctx.set_source(g)
+        ctx.paint()
+        for k in range(0, W + H, 90):  # listras diagonais sutis
+            ctx.move_to(k, 0)
+            ctx.line_to(k - H, H)
+            ctx.line_to(k - H + 34, H)
+            ctx.line_to(k + 34, 0)
+            ctx.set_source_rgba(1, 1, 1, 0.06)
+            ctx.fill()
+        elenco = [("vermelho", "bravo", "em_pe"), ("azul", "feliz", "comemorando"), ("verde", "surpreso", "surpreso"),
+                  ("roxo", "pensando", "pensando")]
+        for k, (c2, ex, po) in enumerate(elenco):
+            lado = -1 if k < 2 else 1
+            x = W / 2 + lado * (650 + (k % 2) * 190)
+            personagem(ctx, x, y1 + 320, 423 / 340, po, c2 if c2 != moletom else "preto", ex, -lado)
+        texto_gigante(ctx, nome.upper(), W / 2, y0 + 262, 860, 270)
+        if slogan:
+            _pilula(ctx, W, y0 + 300, slogan, (0.06, 0.06, 0.07), (1, 1, 1))
+    elif estilo == "noite":
+        bg, _ = fundo(W, H, cenario, 10)
+        ctx.set_source_surface(bg, 0, 0)
+        ctx.paint()
+        ctx.set_source_rgba(0.02, 0.02, 0.05, 0.62)
+        ctx.paint()
+        v = cairo.RadialGradient(W / 2, H / 2, 80, W / 2, H / 2, W * 0.55)
+        v.add_color_stop_rgba(0, *cor, 0.32)
+        v.add_color_stop_rgba(1, 0, 0, 0, 0)
+        ctx.set_source(v)
+        ctx.paint()
+        personagem(ctx, W / 2 - 620, y1 + 250, 423 / 300, "pensando", "preto", "pensando", 1)
+        personagem(ctx, W / 2 + 620, y1 + 250, 423 / 300, "surpreso", "preto", "surpreso", -1)
+        for k in range(6, 0, -1):  # brilho atrás do título
+            ctx.save()
+            ctx.translate(W / 2, y0 + 190)
+            ctx.scale(1, 0.32)
+            ctx.arc(0, 0, 90 * k, 0, 2 * math.pi)
+            ctx.restore()
+            ctx.set_source_rgba(*cor, 0.05)
+            ctx.fill()
+        texto_gigante(ctx, nome.upper(), W / 2, y0 + 262, 900, 270, cor=cor_texto)
+        if slogan:
+            _pilula(ctx, W, y0 + 300, slogan, (0.95, 0.95, 0.96))
+    elif estilo == "dividido":
+        for lado, cen in enumerate((cenario, cenario2)):
+            bg, _ = fundo(W // 2, H, cen, 10)
+            ctx.set_source_surface(bg, lado * W / 2, 0)
+            ctx.paint()
+        ctx.set_source_rgba(0, 0, 0, 0.22)
+        ctx.paint()
+        ctx.move_to(W / 2 - 60, 0)
+        ctx.line_to(W / 2 + 60, 0)
+        ctx.line_to(W / 2 - 20, H)
+        ctx.line_to(W / 2 - 140, H)
         ctx.close_path()
-        ctx.set_source_rgb(*MOLETONS.get(moletom, MOLETONS["amarelo"]))
+        ctx.set_source_rgb(*cor)
         ctx.fill()
-        ctx.move_to(W / 2 - e.width / 2 - e.x_bearing, py + 58)
-        ctx.set_source_rgb(*TINTA)
-        ctx.show_text(slogan)
+        personagem(ctx, W / 2 - 620, y1 + 250, 423 / 300, *esq[:1], moletom, esq[1], 1)
+        personagem(ctx, W / 2 + 620, y1 + 250, 423 / 300, *dir_[:1], moletom, dir_[1], -1)
+        texto_gigante(ctx, nome.upper(), W / 2, y0 + 262, 900, 270, cor=cor_texto)
+        if slogan:
+            _pilula(ctx, W, y0 + 300, slogan, cor)
+    else:
+        bg, _ = fundo(W, H, cenario, 12)
+        ctx.set_source_surface(bg, 0, 0)
+        ctx.paint()
+        ctx.set_source_rgba(0, 0, 0, 0.28)
+        ctx.paint()
+        raios_velocidade(ctx, W, H, W / 2, H / 2, 70, 11, 0.5)
+        personagem(ctx, W / 2 - 620, y1 + 250, 423 / 300, esq[0], moletom, esq[1], 1)
+        personagem(ctx, W / 2 + 620, y1 + 250, 423 / 300, dir_[0], moletom, dir_[1], -1)
+        texto_gigante(ctx, nome.upper(), W / 2, y0 + 270, 900, 280, cor=cor_texto)
+        if slogan:
+            _pilula(ctx, W, y0 + 315, slogan, cor)
     s.write_to_png(caminho)
     return caminho

@@ -293,6 +293,11 @@ def par_no_formato(mod, formato):
     return (PARES if formato == "vertical" else inv).get(mod, mod)
 
 
+def _prompt_narr(texto, idioma):
+    from . import narracao
+    return narracao.prompt_narracao(texto, idioma)["completo"]
+
+
 def pacote(ideia, minutos=1.0, idioma="pt", link=None, produto=None):
     fmt = classificar(ideia)
     texto = roteiro(ideia, minutos, idioma, fmt)
@@ -309,6 +314,7 @@ def pacote(ideia, minutos=1.0, idioma="pt", link=None, produto=None):
         "descricao": descricao(ideia, tit[0], link, produto, caps, idioma, hashtags),
         "tags": tags, "capa_texto": capa, "capitulos": caps,
         "shorts": series.shorts_do_episodio(texto, 3) if minutos >= 1 else [],
+        "prompt_narracao": _prompt_narr(texto, idioma),
         "fixar_comentario": f"Qual parte mais te chocou? 👇 {('Material completo: ' + link) if link else ''}".strip(),
     }
 

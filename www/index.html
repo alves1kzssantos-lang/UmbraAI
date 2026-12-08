@@ -398,7 +398,9 @@ main{overflow-x:hidden}
   <div class="card">
    <h3 class="ih">Criar canal completo</h3>
    <p class="note" style="margin:4px 0 6px">Nome, @, descrição com SEO, playlists, 10 vídeos com título e capa no estilo dos canais "E se" gringos, avatar e banner. Sai pronto em Releases no GitHub.</p>
-   <label for="cn-nicho">Nicho</label><select id="cn-nicho"><option value="e se">E se... (vidas alternativas)</option><option value="dinheiro">Dinheiro e riqueza</option><option value="sobrevivencia">Sobrevivência</option></select>
+   <label for="cn-nicho">Nicho</label><select id="cn-nicho"><option value="e se">E se... (vidas alternativas)</option><option value="dinheiro">Dinheiro e riqueza</option><option value="sobrevivencia">Sobrevivência</option><option value="misterio">Mistério e casos sem solução</option><option value="historia">História (e se você vivesse em...)</option><option value="ciencia">Ciência e curiosidades</option></select>
+   <p class="note" style="margin:12px 0 6px">Prévia de como o canal fica (banner, avatar, capas e descrição mudam com o nicho):</p>
+   <img id="cn-prev" src="canais/e-se.jpg" alt="Prévia da página do canal" style="width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.08);display:block">
    <label for="cn-idioma">Idioma do canal</label><select id="cn-idioma"><option value="pt">Português</option><option value="en">Inglês (gringa)</option><option value="es">Espanhol</option></select>
    <button class="go" type="button" id="cn-go">Criar canal</button>
    <p class="status" id="cn-st"></p>
@@ -815,6 +817,7 @@ $('pa-go').onclick=async()=>{
   else{const j=await r.json().catch(()=>({}));throw r.status===401?'Token inválido.':r.status===404?'Repositório ou fábrica não encontrados.':(j.message||'Erro '+r.status)}
  }catch(err){$('pa-st').className='status err';$('pa-st').textContent=typeof err==='string'?err:'Sem conexão com o GitHub.'}
  $('pa-go').disabled=false};
+$('cn-nicho').onchange=()=>{$('cn-prev').src='canais/'+$('cn-nicho').value.replace(' ','-')+'.jpg'};
 $('cn-go').onclick=async()=>{
  const pa=store.get('piloto',{}),repo=pa.repo,tok=pa.tok,st=$('cn-st');
  if(!repo||!tok){st.className='status err';st.textContent='Preencha antes o repositório e o token no Piloto automático e toque nele uma vez.';return}
@@ -850,7 +853,9 @@ async function pacoteIdeia(ideia,min,link,prod){
  const desc=[tit[0],'',`${x[0].toUpperCase()+x.slice(1)}: a história completa, do começo à reviravolta final.`,...(link?['',`📘 ${prod||'Material completo'}: ${link}`]:[]),'','Inscreva-se e ative o sininho para a próxima parte.','',hs].join('\n');
  const fr=rot.split(/(?<=[.!?])\s+/).filter(Boolean),k=Math.max(3,Math.ceil(fr.length/3));
  const shorts=[0,1,2].map(i=>fr.slice(i*k,i*k+k).join(' ')).filter(Boolean);
- return{f,mod:pr?(min<1?pr.s:pr.l):FMT[f].mod,est:pr?pr.e:null,tit,gancho:fr[0]||g,rot,desc,tags,capa,shorts,aviso,fix:`Qual parte mais te chocou? 👇${link?' Material completo: '+link:''}`};
+ const falas=rot.split(/(?<=[.!?])\s+/).filter(Boolean);
+ const narr=`Narrador de canal de animação no YouTube: voz masculina grave, firme e envolvente, ritmo médio-rápido, tom de quem conta um segredo. Suba a energia nos números e nas viradas, faça suspense antes das revelações. Sem música, sem efeitos. Leia cada linha numerada como uma frase separada e faça uma PAUSA DE 1 SEGUNDO entre as linhas (não leia os números).\n\nVoz sugerida: ElevenLabs Adam ou Antoni, Multilingual v2 (estabilidade 45%, similaridade 80%, estilo 25%)\n\n`+falas.map((x,i)=>`${i+1}. ${x}`).join('\n');
+ return{narr,f,mod:pr?(min<1?pr.s:pr.l):FMT[f].mod,est:pr?pr.e:null,tit,gancho:fr[0]||g,rot,desc,tags,capa,shorts,aviso,fix:`Qual parte mais te chocou? 👇${link?' Material completo: '+link:''}`};
 }
 const copiar=t=>{try{navigator.clipboard.writeText(t)}catch(e){}};
 let ultimo=null;
@@ -865,6 +870,11 @@ $('if').onsubmit=async e=>{e.preventDefault();const t=$('i-txt').value.trim();if
   <div class="card"><h4>Títulos <button type="button" data-c="tit">Copiar</button></h4>${p.tit.map(x=>`<div class="tit">${esc(x)}</div>`).join('')}</div>
   <div class="card"><h4>Gancho dos 3 primeiros segundos</h4><div class="pre">${esc(p.gancho)}</div></div>
   <div class="card"><h4>Roteiro · ${esc(durTxt)} <button type="button" data-c="rot">Copiar</button></h4><div class="pre">${esc(p.rot)}</div>${p.aviso?`<p class="note">${esc(p.aviso)}</p>`:''}<button class="go" type="button" id="i-anim">Animar no Creative Studio</button></div>
+  <div class="card"><h4>Prompt de narração <button type="button" data-c="narr">Copiar</button></h4><div class="pre">${esc(p.narr)}</div><p class="note">Cole no ElevenLabs (ou grave você mesmo), baixe o áudio e importe abaixo. A pausa entre as linhas é o que a ferramenta usa para cortar cada fala no lugar certo.</p></div>
+  <div class="card"><h4>Montar com a minha narração</h4><p class="note" style="margin:0 0 8px">Envie o MP3, MP4, M4A ou WAV da narração. A ferramenta tira os silêncios, corta cada fala, sincroniza as cenas, coloca legenda, efeitos e trilha e devolve o MP4 pronto.</p>
+   <input type="file" id="n-arq" accept="audio/*,video/mp4,.mp3,.mp4,.m4a,.wav">
+   <label for="n-mod">Visual</label><select id="n-mod"><option value="">Personagens (motor de cenas)</option>${Object.keys(ARQ).map(k=>`<option value="${k}" ${k===p.mod?'selected':''}>Modelo ${k}</option>`).join('')}</select>
+   <button class="go" type="button" id="n-go">Montar vídeo com a narração</button><p class="status" id="n-st"></p></div>
   <div class="card"><h4>Descrição <button type="button" data-c="desc">Copiar</button></h4><div class="pre">${esc(p.desc)}</div></div>
   <div class="card"><h4>Tags <button type="button" data-c="tags">Copiar</button></h4><div class="tags">${p.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>
   <div class="card"><h4>3 Shorts cortados do vídeo</h4>${p.shorts.map((x,i)=>`<div class="tit">#${i+1} · <span style="font-weight:400">${esc(x)}</span></div>`).join('')}</div>
@@ -873,7 +883,28 @@ $('if').onsubmit=async e=>{e.preventDefault();const t=$('i-txt').value.trim();if
   addProject('c',t);
  }catch(err){$('i-st').className='status err';$('i-st').textContent=err.message||String(err)}
  $('i-go').disabled=false};
+async function montarNarr(){
+ const st=$('n-st'),f=$('n-arq').files[0],pa=store.get('piloto',{});
+ const erro=m=>{st.className='status err';st.textContent=m};
+ if(!f)return erro('Escolha o arquivo da narração.');
+ if(f.size>45e6)return erro('Arquivo grande demais (máx. 45 MB). Exporte só o áudio em MP3.');
+ if(!pa.repo||!pa.tok)return erro('Preencha o repositório e o token em Crescimento > Piloto automático.');
+ $('n-go').disabled=true;st.className='status busy';st.textContent='Enviando a narração…';
+ try{
+  const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+  const id=Date.now().toString(36),ext=(f.name.split('.').pop()||'mp3').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const H={Authorization:'Bearer '+pa.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
+  const put=async(cam,conteudo)=>{const r=await fetch(`https://api.github.com/repos/${pa.repo}/contents/${cam}`,{method:'PUT',headers:H,body:JSON.stringify({message:'Narração '+id,content:conteudo})});if(!r.ok)throw r.status===401?'Token inválido.':r.status===404?'Repositório não encontrado.':'Erro '+r.status+' ao enviar.'};
+  await put(`motor/narracoes/${id}.${ext}`,b64);
+  await put(`motor/narracoes/${id}.txt`,btoa(unescape(encodeURIComponent(ultimo.rot))));
+  st.textContent='Montando o vídeo…';
+  const r=await fetch(`https://api.github.com/repos/${pa.repo}/actions/workflows/montar-narracao.yml/dispatches`,{method:'POST',headers:H,body:JSON.stringify({ref:'main',inputs:{audio:`narracoes/${id}.${ext}`,roteiro:`narracoes/${id}.txt`,template:$('n-mod').value,formato:durIdeia<1?'vertical':'horizontal'}})});
+  if(r.status!==204)throw 'Erro '+r.status+' ao iniciar a montagem.';
+  st.className='status ok';st.textContent='Pronto. Em alguns minutos o MP4 aparece em Releases no GitHub.';
+ }catch(err){erro(typeof err==='string'?err:'Sem conexão com o GitHub.')}
+ $('n-go').disabled=false}
 $('pk').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&ultimo){const v=ultimo[b.dataset.c];copiar(Array.isArray(v)?v.join(b.dataset.c==='tags'?', ':'\n'):v);b.textContent='Copiado'}
+ if(e.target.id==='n-go'&&ultimo)montarNarr();
  if(e.target.id==='i-anim'&&ultimo){$('c-topic').value=$('i-txt').value;$('c-dur').value=durIdeia<1?'45 segundos':durIdeia+' min';show('creative')}};
 
 renderMods();

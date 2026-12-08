@@ -108,12 +108,18 @@ def formato_do_template(tid):
 
 
 def renderizar(tid, roteiro, saida, formato=None, fps=30, modelo_voz=None, marca="", aviso=print, efeitos=True,
-               trilha_fundo="sombrio", musica=None, legenda="auto"):
+               trilha_fundo="sombrio", musica=None, legenda="auto", audio_importado=None):
     linhas = _linhas(roteiro)
     tmp = tempfile.mkdtemp(prefix="umbra_html_")
     audios = []
     voz_unica = None
-    if vozmod.eleven_ativo():
+    if audio_importado:
+        from . import narracao
+        voz_unica, durs = narracao.preparar(audio_importado, [l["narracao"] for l in linhas], tmp)
+        for l, d in zip(linhas, durs):
+            l["dur"] = d
+        modelo_voz = None
+    elif vozmod.eleven_ativo():
         try:
             voz_unica, durs = vozmod.narrar_cenas([l["narracao"] for l in linhas], tmp)
             for l, d in zip(linhas, durs):

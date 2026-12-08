@@ -359,14 +359,21 @@ def aplicar_estilo(cenas, estilo="palito", cenario=None, elenco=("heroi", "amigo
 
 
 def renderizar(cenas, saida, formato="longo", tema="papel", fps=30, modelo_voz=None, musica=None, marca=True, aviso=print,
-               efeitos=True, trilha_fundo="sombrio"):
+               efeitos=True, trilha_fundo="sombrio", audio_importado=None):
     W, H = FORMATOS[formato]
     shorts = formato == "shorts"
     tm = TEMAS[tema]
     tmp = tempfile.mkdtemp(prefix="umbra_")
     audios = []
     voz_unica = None
-    if vozmod.eleven_ativo():
+    if audio_importado:
+        from . import narracao
+        aviso("Usando a sua narração: cortando as falas e sincronizando as cenas…")
+        voz_unica, durs = narracao.preparar(audio_importado, [c["texto"] for c in cenas], tmp)
+        for c, d in zip(cenas, durs):
+            c["duracao"] = d
+        modelo_voz = None
+    elif vozmod.eleven_ativo():
         aviso("Gerando narração com ElevenLabs (uma tomada contínua)…")
         try:
             voz_unica, durs = vozmod.narrar_cenas([c["texto"] for c in cenas], tmp)

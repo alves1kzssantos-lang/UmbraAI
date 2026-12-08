@@ -25,6 +25,8 @@ FORMATOS = {
     "dias": {"pt": "Sobrevivi 100 dias {x}", "en": "I Survived 100 Days {x}", "es": "Sobreviví 100 días {x}", "capa": "dividida"},
     "dinheiro": {"pt": "R$1 vs R$1.000.000 {x}", "en": "$1 vs $1,000,000 {x}", "es": "$1 vs $1.000.000 {x}", "capa": "dividida"},
     "porque": {"pt": "Por que ninguém {x}?", "en": "Why Nobody {x}?", "es": "¿Por qué nadie {x}?", "capa": "unica"},
+    "misterio": {"pt": "O mistério {x}", "en": "The Mystery of {x}", "es": "El misterio {x}", "capa": "unica"},
+    "acontece": {"pt": "O que acontece se {x}?", "en": "What Happens If {x}?", "es": "¿Qué pasa si {x}?", "capa": "unica"},
 }
 
 # cada ideia: formato, recheio por idioma, texto da capa (curto, 1 a 3 palavras ou número), cenários e humor
@@ -65,9 +67,47 @@ IDEIAS = {
         ("sobreviver", {"pt": "7 dias no deserto", "en": "7 Days in the Desert", "es": "7 días en el desierto"}, "50 °C", "deserto", None, "triste"),
         ("porque", {"pt": "atravessa esse deserto", "en": "Crosses This Desert", "es": "cruza este desierto"}, "PROIBIDO", "deserto", None, "pensando"),
     ],
+    "misterio": [
+        ("misterio", {"pt": "do navio que voltou sem ninguém", "en": "the Ship That Came Back Empty", "es": "del barco que volvió vacío"}, "0 PESSOAS", "praia", None, "pensando"),
+        ("misterio", {"pt": "da cidade que sumiu do mapa", "en": "the Town That Vanished", "es": "del pueblo que desapareció"}, "SUMIU", "noite", None, "surpreso"),
+        ("e_se", {"pt": "ouvisse uma batida na porta às 3h", "en": "Heard a Knock at 3 AM", "es": "escucharas un golpe a las 3 AM"}, "3:00", "casa", None, "surpreso"),
+        ("porque", {"pt": "volta dessa floresta", "en": "Comes Back From This Forest", "es": "vuelve de este bosque"}, "NÃO ENTRE", "floresta", None, "pensando"),
+        ("vs", {"pt": ("DIA", "NOITE"), "en": ("DAY", "NIGHT"), "es": ("DÍA", "NOCHE")}, None, "cidade", "noite", None),
+        ("misterio", {"pt": "da carta escrita 100 anos antes", "en": "the Letter Written 100 Years Early", "es": "de la carta escrita 100 años antes"}, "1925", "escritorio", None, "pensando"),
+        ("sobreviver", {"pt": "uma noite na cidade abandonada", "en": "One Night in an Abandoned Town", "es": "una noche en el pueblo abandonado"}, "1 NOITE", "cidade_zumbi", None, "triste"),
+        ("niveis", {"pt": "mistérios sem solução", "en": "Unsolved Mysteries", "es": "misterios sin resolver"}, "NÍVEL 10", "noite", None, "pensando"),
+        ("acontece", {"pt": "você atender esse número", "en": "You Answer This Number", "es": "contestas este número"}, "NÃO ATENDA", "casa", None, "surpreso"),
+        ("misterio", {"pt": "do sinal que veio do espaço", "en": "the Signal From Space", "es": "de la señal del espacio"}, "WOW!", "espaco", None, "surpreso"),
+    ],
+    "historia": [
+        ("e_se", {"pt": "nascesse na Idade Média", "en": "Were Born in the Middle Ages", "es": "nacieras en la Edad Media"}, "ANO 1200", "floresta", None, "triste"),
+        ("vs", {"pt": ("ANO 1500", "ANO 2026"), "en": ("YEAR 1500", "YEAR 2026"), "es": ("AÑO 1500", "AÑO 2026")}, None, "floresta", "cidade", None),
+        ("sobreviver", {"pt": "um dia como soldado romano", "en": "One Day as a Roman Soldier", "es": "un día como soldado romano"}, "ROMA", "deserto", None, "bravo"),
+        ("e_se", {"pt": "fosse faraó por um dia", "en": "Were Pharaoh for a Day", "es": "fueras faraón por un día"}, "FARAÓ", "deserto", None, "confiante"),
+        ("niveis", {"pt": "riqueza na história", "en": "Wealth in History", "es": "riqueza en la historia"}, "NÍVEL 10", "cidade", None, "comemorando"),
+        ("porque", {"pt": "conseguiu invadir essa cidade", "en": "Could Invade This City", "es": "pudo invadir esta ciudad"}, "1000 ANOS", "cidade", None, "pensando"),
+        ("dias", {"pt": "num navio pirata", "en": "on a Pirate Ship", "es": "en un barco pirata"}, ("DIA 1", "DIA 100"), "praia", "ilha", None),
+        ("e_se", {"pt": "viajasse para o ano 3000", "en": "Traveled to the Year 3000", "es": "viajaras al año 3000"}, "ANO 3000", "espaco", None, "surpreso"),
+        ("vs", {"pt": ("REI", "CAMPONÊS"), "en": ("KING", "PEASANT"), "es": ("REY", "CAMPESINO")}, None, "cidade", "floresta", None),
+        ("acontece", {"pt": "você voltar 2.000 anos no tempo", "en": "You Go Back 2,000 Years", "es": "vuelves 2.000 años atrás"}, "-2.000", "deserto", None, "surpreso"),
+    ],
+    "ciencia": [
+        ("acontece", {"pt": "a Lua sumir", "en": "the Moon Disappears", "es": "la Luna desaparece"}, "SEM LUA", "noite", None, "surpreso"),
+        ("acontece", {"pt": "você parar de beber água", "en": "You Stop Drinking Water", "es": "dejas de beber agua"}, "3 DIAS", "deserto", None, "triste"),
+        ("e_se", {"pt": "caísse num buraco que atravessa a Terra", "en": "Fell Through a Hole in the Earth", "es": "cayeras por un agujero que cruza la Tierra"}, "42 MIN", "espaco", None, "surpreso"),
+        ("vs", {"pt": ("TERRA", "MARTE"), "en": ("EARTH", "MARS"), "es": ("TIERRA", "MARTE")}, None, "cidade", "deserto", None),
+        ("niveis", {"pt": "calor do universo", "en": "Heat in the Universe", "es": "calor del universo"}, "1 BI °C", "espaco", None, "surpreso"),
+        ("acontece", {"pt": "você ficar 1 ano sem dormir", "en": "You Don't Sleep for a Year", "es": "no duermes en un año"}, "365", "noite", None, "triste"),
+        ("sobreviver", {"pt": "no fundo do oceano", "en": "at the Bottom of the Ocean", "es": "en el fondo del océano"}, "11 KM", "praia", None, "surpreso"),
+        ("e_se", {"pt": "tivesse o tamanho de uma formiga", "en": "Were the Size of an Ant", "es": "tuvieras el tamaño de una hormiga"}, "2 MM", "floresta", None, "surpreso"),
+        ("porque", {"pt": "consegue ver o vento", "en": "Can See the Wind", "es": "puede ver el viento"}, "INVISÍVEL", "praia", None, "pensando"),
+        ("acontece", {"pt": "o Sol apagar agora", "en": "the Sun Turns Off", "es": "el Sol se apaga"}, "8 MIN", "espaco", None, "triste"),
+    ],
 }
 SINONIMOS = {"what if": "e se", "y si": "e se", "money": "dinheiro", "dinero": "dinheiro", "rico": "dinheiro",
-             "survival": "sobrevivencia", "sobrevivência": "sobrevivencia", "supervivencia": "sobrevivencia"}
+             "survival": "sobrevivencia", "mistério": "misterio", "mystery": "misterio", "terror": "misterio",
+             "true crime": "misterio", "história": "historia", "history": "historia", "ciência": "ciencia",
+             "science": "ciencia", "curiosidades": "ciencia", "ciencia": "ciencia", "sobrevivência": "sobrevivencia", "supervivencia": "sobrevivencia"}
 
 NOMES = {
     "e se": {"pt": ["E se?", "Mundo do E se", "E se Fosse Você", "Vida Alternativa"],
@@ -79,15 +119,52 @@ NOMES = {
     "sobrevivencia": {"pt": ["Dia 100", "Sobreviveria?", "Último a Sair", "Modo Sobrevivência"],
                       "en": ["Day 100", "Could You Survive", "Last One Out", "Survival Mode"],
                       "es": ["Día 100", "¿Sobrevivirías?", "Modo Supervivencia", "Último en Salir"]},
+    "misterio": {"pt": ["Arquivo Sombrio", "Caso Arquivado", "3 da Manhã", "Sem Explicação"],
+                 "en": ["Dark Archive", "Case Closed?", "3 AM Files", "No Explanation"],
+                 "es": ["Archivo Oscuro", "Caso Cerrado", "Las 3 AM", "Sin Explicación"]},
+    "historia": {"pt": ["Máquina do Tempo", "Se Fosse Hoje", "História em 1 Minuto", "Era Uma Vez Real"],
+                 "en": ["Time Machine Kid", "History in Minutes", "Back Then", "Born in the Wrong Era"],
+                 "es": ["Máquina del Tiempo", "Historia en Minutos", "Si Fuera Hoy", "Nacido en Otra Época"]},
+    "ciencia": {"pt": ["O Que Acontece Se", "Ciência Absurda", "Curioso Demais", "Física Maluca"],
+                "en": ["What Happens If", "Absurd Science", "Too Curious", "Crazy Physics"],
+                "es": ["Qué Pasa Si", "Ciencia Absurda", "Demasiado Curioso", "Física Loca"]},
 }
 SLOGANS = {"e se": {"pt": "Toda semana uma vida diferente", "en": "A different life every week", "es": "Cada semana una vida distinta"},
            "dinheiro": {"pt": "Do zero ao bilhão, em desenho", "en": "From zero to billions, animated", "es": "De cero al millón, animado"},
-           "sobrevivencia": {"pt": "Você duraria quanto tempo?", "en": "How long would you last?", "es": "¿Cuánto durarías?"}}
+           "sobrevivencia": {"pt": "Você duraria quanto tempo?", "en": "How long would you last?", "es": "¿Cuánto durarías?"},
+           "misterio": {"pt": "Casos que ninguém conseguiu explicar", "en": "Cases nobody could explain", "es": "Casos que nadie pudo explicar"},
+           "historia": {"pt": "E se você tivesse nascido lá?", "en": "What if you were born back then?", "es": "¿Y si hubieras nacido allí?"},
+           "ciencia": {"pt": "A ciência do impossível, em desenho", "en": "The science of the impossible, animated", "es": "La ciencia de lo imposible, animada"}}
 CORES = {"e se": ("amarelo", (0.98, 0.78, 0.15)), "dinheiro": ("verde", (0.25, 0.78, 0.45)),
-         "sobrevivencia": ("vermelho", (0.92, 0.32, 0.25))}
+         "sobrevivencia": ("vermelho", (0.92, 0.32, 0.25)), "misterio": ("preto", (0.86, 0.15, 0.18)),
+         "historia": ("vermelho", (0.85, 0.62, 0.25)), "ciencia": ("azul", (0.25, 0.6, 1.0))}
+# identidade visual de cada nicho: estilo do banner, cenários, cor do texto das capas e modo escuro
+VISUAL = {"e se": dict(banner="raios", cen="cidade", cen2="espaco", texto=(1, 1, 1), escuro=False),
+          "dinheiro": dict(banner="dividido", cen="casa", cen2="cidade", texto=(1, 1, 1), escuro=False),
+          "sobrevivencia": dict(banner="raios", cen="floresta", cen2="neve", texto=(1, 1, 1), escuro=False),
+          "misterio": dict(banner="noite", cen="noite", cen2="cidade_zumbi", texto=(1, 0.86, 0.2), escuro=True),
+          "historia": dict(banner="dividido", cen="floresta", cen2="cidade", texto=(1, 0.93, 0.75), escuro=False),
+          "ciencia": dict(banner="faixa", cen="espaco", cen2="cidade", texto=(1, 1, 1), escuro=False)}
 PLAYLISTS = {"pt": ["Shorts que viralizaram", "E se... (vídeos longos)", "Comparações: X vs Y", "Desafios de 100 dias"],
              "en": ["Viral Shorts", "What If... (full videos)", "X vs Y Comparisons", "100 Days Challenges"],
              "es": ["Shorts virales", "¿Y si...? (videos largos)", "Comparaciones: X vs Y", "Retos de 100 días"]}
+PLAYLISTS_NICHO = {
+    "misterio": {"pt": ["Shorts de mistério", "Casos sem solução", "Histórias das 3h da manhã", "Lugares proibidos"],
+                 "en": ["Mystery Shorts", "Unsolved Cases", "3 AM Stories", "Forbidden Places"],
+                 "es": ["Shorts de misterio", "Casos sin resolver", "Historias de las 3 AM", "Lugares prohibidos"]},
+    "historia": {"pt": ["Shorts de história", "E se você vivesse em...", "Antes vs agora", "Impérios em minutos"],
+                 "en": ["History Shorts", "What If You Lived In...", "Then vs Now", "Empires in Minutes"],
+                 "es": ["Shorts de historia", "¿Y si vivieras en...?", "Antes vs ahora", "Imperios en minutos"]},
+    "ciencia": {"pt": ["Shorts de ciência", "O que acontece se...", "Espaço", "Corpo humano"],
+                "en": ["Science Shorts", "What Happens If...", "Space", "Human Body"],
+                "es": ["Shorts de ciencia", "¿Qué pasa si...?", "Espacio", "Cuerpo humano"]},
+    "dinheiro": {"pt": ["Shorts de dinheiro", "R$1 vs R$1 milhão", "Níveis de riqueza", "Golpes explicados"],
+                 "en": ["Money Shorts", "$1 vs $1 Million", "Levels of Wealth", "Scams Explained"],
+                 "es": ["Shorts de dinero", "$1 vs $1 millón", "Niveles de riqueza", "Estafas explicadas"]},
+    "sobrevivencia": {"pt": ["Shorts de sobrevivência", "Você sobreviveria?", "Desafios de 100 dias", "Lugares extremos"],
+                      "en": ["Survival Shorts", "Could You Survive?", "100 Days Challenges", "Extreme Places"],
+                      "es": ["Shorts de supervivencia", "¿Sobrevivirías?", "Retos de 100 días", "Lugares extremos"]},
+}
 DESC = {
     "pt": ("{nome} {sobre}. {slogan}.\n\n"
            "Toda semana: vídeos de \"E se...?\", comparações (X vs Y), desafios de 100 dias e Shorts diários às 12h, 15h e 19h.\n\n"
@@ -111,7 +188,11 @@ CAPA_TRAD = {  # texto da capa em inglês / espanhol
     "30 DIAS": ("30 DAYS", "30 DÍAS"), "FALIU": ("BANKRUPT", "QUIEBRA"), "SELVA": ("JUNGLE", "SELVA"),
     "NÍVEL 99": ("LEVEL 99", "NIVEL 99"), "PROIBIDO": ("FORBIDDEN", "PROHIBIDO"), "R$ 1 BI": ("$1 BILLION", "$1 MIL MILLONES"),
     "R$1": ("$1", "$1"), "R$1 MI": ("$1M", "$1M"), "R$1.000/s": ("$1,000/SEC", "$1.000/s"), "R$0": ("$0", "$0"),
-    "R$100 MIL": ("$100K", "$100 MIL"),
+    "R$100 MIL": ("$100K", "$100 MIL"), "0 PESSOAS": ("0 PEOPLE", "0 PERSONAS"), "SUMIU": ("GONE", "DESAPARECIÓ"),
+    "NÃO ENTRE": ("DON'T ENTER", "NO ENTRES"), "1 NOITE": ("1 NIGHT", "1 NOCHE"), "NÃO ATENDA": ("DON'T ANSWER", "NO CONTESTES"),
+    "ANO 1200": ("YEAR 1200", "AÑO 1200"), "FARAÓ": ("PHARAOH", "FARAÓN"), "1000 ANOS": ("1000 YEARS", "1000 AÑOS"),
+    "ANO 3000": ("YEAR 3000", "AÑO 3000"), "SEM LUA": ("NO MOON", "SIN LUNA"), "3 DIAS": ("3 DAYS", "3 DÍAS"),
+    "INVISÍVEL": ("INVISIBLE", "INVISIBLE"), "ROMA": ("ROME", "ROMA"),
 }
 SOBRE = {  # primeira frase da descrição, por nicho
     "e se": {"pt": "mostra, em animação, o que aconteceria se a sua vida mudasse de um jeito impossível",
@@ -123,6 +204,27 @@ SOBRE = {  # primeira frase da descrição, por nicho
     "sobrevivencia": {"pt": "coloca você nos lugares mais perigosos do planeta e conta quanto tempo você duraria",
                       "en": "drops you into the most dangerous places on Earth and shows how long you would last",
                       "es": "te lleva a los lugares más peligrosos del planeta y muestra cuánto durarías"},
+    "misterio": {"pt": "conta, em animação, os casos mais estranhos e sem explicação do mundo, do jeito que ninguém te contou",
+                 "en": "tells, in animation, the strangest unexplained cases in the world, the way nobody told you",
+                 "es": "cuenta, en animación, los casos más extraños y sin explicación del mundo"},
+    "historia": {"pt": "te coloca dentro da história: como seria a sua vida em Roma, no Egito, na Idade Média ou no futuro",
+                 "en": "puts you inside history: what your life would be like in Rome, Egypt, the Middle Ages or the future",
+                 "es": "te mete dentro de la historia: cómo sería tu vida en Roma, Egipto, la Edad Media o el futuro"},
+    "ciencia": {"pt": "responde, em animação, as perguntas mais absurdas da ciência, com fatos de verdade",
+                "en": "answers science's most absurd questions in animation, with real facts",
+                "es": "responde, en animación, las preguntas más absurdas de la ciencia, con datos reales"},
+}
+
+
+NICHO_TAGS = {
+    "misterio": {"pt": ["mistério", "casos sem solução", "histórias assustadoras"], "en": ["mystery", "unsolved", "creepy stories"],
+                 "es": ["misterio", "casos sin resolver", "historias de miedo"]},
+    "historia": {"pt": ["história", "idade média", "roma antiga"], "en": ["history", "middle ages", "ancient rome"],
+                 "es": ["historia", "edad media", "roma antigua"]},
+    "ciencia": {"pt": ["ciência", "espaço", "física"], "en": ["science", "space", "physics"], "es": ["ciencia", "espacio", "física"]},
+    "dinheiro": {"pt": ["dinheiro", "finanças", "ficar rico"], "en": ["money", "finance", "get rich"], "es": ["dinero", "finanzas", "hacerse rico"]},
+    "sobrevivencia": {"pt": ["sobrevivência", "100 dias", "desafio"], "en": ["survival", "100 days", "challenge"],
+                      "es": ["supervivencia", "100 días", "reto"]},
 }
 
 
@@ -130,6 +232,131 @@ def _tr(txt, idioma):
     if idioma == "pt" or txt not in CAPA_TRAD:
         return txt
     return CAPA_TRAD[txt][0 if idioma == "en" else 1]
+
+
+# roteiro de 1 minuto por formato (sem IA); {t} = título, {a}/{b} = lados da comparação
+ROTEIROS = {
+    "pt": {
+        "e_se": ["{t}", "No primeiro segundo, parece o melhor presente do mundo.",
+                 "Mas o seu corpo, a sua rotina e as pessoas à sua volta não estão prontos para isso.",
+                 "No primeiro dia, o que era normal vira impossível. E o impossível vira rotina.",
+                 "Na primeira semana, alguém percebe. E quem percebe nunca guarda segredo.",
+                 "No primeiro mês, você descobre o preço que ninguém te contou.",
+                 "No fim, a pergunta não é se vale a pena. É quanto você aceitaria perder.",
+                 "Você aceitaria? Comenta aqui e se inscreve para o próximo E se."],
+        "vs": ["{a} contra {b}. Mesma pessoa, mesmo dia, vidas completamente diferentes.",
+               "Às sete da manhã, {a} ainda está tentando desligar o despertador.",
+               "{b} já resolveu três problemas antes do café.",
+               "Na escola, no trabalho e no dinheiro, a distância só aumenta.",
+               "Mas tem uma coisa que {b} nunca vai ter.", "E é justamente isso que {a} tem de sobra.",
+               "Qual dos dois você seria? Comenta {a} ou {b}."],
+        "niveis": ["{t}, do nível 1 ao nível 10.", "Nível 1: todo mundo já passou por isso.",
+                   "Nível 3: aqui a maioria desiste.", "Nível 5: agora começa a ficar perigoso.",
+                   "Nível 7: pouquíssimas pessoas no mundo chegaram aqui.", "Nível 9: a ciência ainda não sabe explicar.",
+                   "E o nível 10... é melhor você nem saber.", "Em qual nível você está? Comenta o número."],
+        "sobreviver": ["{t}", "Os primeiros minutos decidem tudo.", "Sem preparo, o corpo humano aguenta muito menos do que você imagina.",
+                       "A primeira hora é de pânico. A segunda é de escolhas.", "No primeiro dia, você precisa de água, abrigo e calma. Nessa ordem.",
+                       "Quem sobrevive não é o mais forte. É quem não comete o erro número um.",
+                       "E esse erro quase todo mundo comete.", "Quanto tempo você duraria? Comenta aqui."],
+        "dias": ["{t}.", "Dia 1: nada de comida, nada de abrigo, só o que eu tinha nos bolsos.",
+                 "Dia 7: aprendi que o pior inimigo não é o lugar. É a cabeça.", "Dia 30: construí o primeiro abrigo de verdade.",
+                 "Dia 60: achei algo que não deveria estar ali.", "Dia 99: tudo que eu construí foi colocado à prova.",
+                 "E o dia 100 mudou tudo.", "Se inscreve para ver os próximos 100 dias."],
+        "dinheiro": ["{t}.", "Com {a}, você mal consegue o básico.", "Subindo um pouco, as coisas já ficam mais confortáveis.",
+                     "Na faixa do meio, aparecem os detalhes que ninguém imagina.", "Perto do topo, tudo parece exagero.",
+                     "E com {b}, o que você recebe é difícil até de acreditar.", "Qual você escolheria? Comenta aqui."],
+        "porque": ["{t}", "Parece simples. Todo mundo acha que conseguiria.", "Mas tem um motivo que quase ninguém conhece.",
+                   "Começou há muitos anos, com uma decisão que parecia pequena.", "E desde então, todos que tentaram descobriram a mesma coisa.",
+                   "O motivo de verdade é mais estranho do que você imagina.", "Você tentaria mesmo assim? Comenta aqui."],
+    },
+    "en": {
+        "e_se": ["{t}", "For the first second, it feels like the best gift in the world.",
+                 "But your body, your routine and the people around you are not ready for it.",
+                 "On day one, normal becomes impossible. And impossible becomes routine.",
+                 "In the first week, someone notices. And people who notice never keep secrets.",
+                 "In the first month, you find out the price nobody told you about.",
+                 "In the end, the question isn't whether it's worth it. It's how much you'd be willing to lose.",
+                 "Would you take it? Comment below and subscribe for the next What If."],
+        "vs": ["{a} versus {b}. Same person, same day, completely different lives.",
+               "At 7 a.m., {a} is still fighting the alarm clock.", "{b} has already solved three problems before breakfast.",
+               "At school, at work and with money, the gap only grows.", "But there is one thing {b} will never have.",
+               "And that's exactly what {a} has plenty of.", "Which one would you be? Comment {a} or {b}."],
+        "niveis": ["{t}, from level 1 to level 10.", "Level 1: everyone has been here.", "Level 3: this is where most people quit.",
+                   "Level 5: now it gets dangerous.", "Level 7: only a handful of people ever got this far.",
+                   "Level 9: science still can't explain it.", "And level 10... you don't want to know.", "What level are you? Comment the number."],
+        "sobreviver": ["{t}", "The first minutes decide everything.", "Unprepared, the human body lasts far less than you think.",
+                       "The first hour is panic. The second is choices.", "On day one you need water, shelter and calm. In that order.",
+                       "The survivor isn't the strongest. It's whoever avoids mistake number one.",
+                       "And almost everyone makes that mistake.", "How long would you last? Comment below."],
+        "dias": ["{t}.", "Day 1: no food, no shelter, only what was in my pockets.", "Day 7: the worst enemy isn't the place. It's your mind.",
+                 "Day 30: I built my first real shelter.", "Day 60: I found something that shouldn't be there.",
+                 "Day 99: everything I built was put to the test.", "And day 100 changed everything.", "Subscribe for the next 100 days."],
+        "dinheiro": ["{t}.", "With {a}, you barely get the basics.", "A little higher, things get comfortable.",
+                     "In the middle, details appear that nobody expects.", "Near the top, everything looks excessive.",
+                     "And with {b}, what you get is hard to even believe.", "Which one would you pick? Comment below."],
+        "porque": ["{t}", "It looks simple. Everyone thinks they could do it.", "But there's a reason almost nobody knows.",
+                   "It started years ago, with a decision that seemed small.", "Since then, everyone who tried found out the same thing.",
+                   "The real reason is stranger than you think.", "Would you still try? Comment below."],
+    },
+}
+ROTEIROS["pt"]["misterio"] = ["{t}.", "Tudo começou numa noite comum, com um detalhe que ninguém notou.",
+    "Na manhã seguinte, nada estava no lugar.", "As primeiras explicações pareciam fazer sentido. Até a segunda pista aparecer.",
+    "Testemunhas contaram a mesma história, sem nunca terem se falado.", "Até hoje, ninguém conseguiu provar o que aconteceu.",
+    "Mas existe uma teoria que explica tudo.", "Qual é a sua teoria? Comenta aqui."]
+ROTEIROS["en"]["misterio"] = ["{t}.", "It all began on an ordinary night, with a detail nobody noticed.",
+    "By the next morning, nothing was where it should be.", "The first explanations made sense. Until the second clue showed up.",
+    "Witnesses told the same story without ever speaking to each other.", "To this day, nobody has proved what happened.",
+    "But there is one theory that explains everything.", "What's your theory? Comment below."]
+ROTEIROS["pt"]["acontece"] = ["{t}", "Nos primeiros segundos, quase nada muda.", "Depois de alguns minutos, os primeiros sinais aparecem.",
+    "Em poucas horas, o efeito já é impossível de ignorar.", "Em alguns dias, a vida como você conhece fica de cabeça para baixo.",
+    "E a parte mais assustadora é que isso é ciência de verdade.", "Você sabia disso? Comenta aqui."]
+ROTEIROS["en"]["acontece"] = ["{t}", "For the first few seconds, almost nothing changes.", "After a few minutes, the first signs appear.",
+    "Within hours, the effect is impossible to ignore.", "In a few days, life as you know it is turned upside down.",
+    "And the scariest part is that this is real science.", "Did you know that? Comment below."]
+ROTEIROS["es"] = {
+    "e_se": ["{t}", "En el primer segundo, parece el mejor regalo del mundo.",
+             "Pero tu cuerpo, tu rutina y la gente a tu alrededor no están listos para esto.",
+             "El primer día, lo normal se vuelve imposible. Y lo imposible se vuelve rutina.",
+             "En la primera semana, alguien se da cuenta. Y quien se da cuenta nunca guarda el secreto.",
+             "En el primer mes, descubres el precio que nadie te contó.",
+             "Al final, la pregunta no es si vale la pena. Es cuánto estarías dispuesto a perder.",
+             "¿Aceptarías? Comenta y suscríbete para el próximo Y si."],
+    "vs": ["{a} contra {b}. La misma persona, el mismo día, vidas completamente distintas.",
+           "A las siete de la mañana, {a} sigue peleando con el despertador.", "{b} ya resolvió tres problemas antes del desayuno.",
+           "En la escuela, en el trabajo y con el dinero, la distancia solo crece.", "Pero hay algo que {b} nunca va a tener.",
+           "Y es justo lo que a {a} le sobra.", "¿Cuál serías tú? Comenta {a} o {b}."],
+    "niveis": ["{t}, del nivel 1 al nivel 10.", "Nivel 1: todos hemos pasado por aquí.", "Nivel 3: aquí la mayoría se rinde.",
+               "Nivel 5: ahora empieza a ser peligroso.", "Nivel 7: muy pocas personas llegaron hasta aquí.",
+               "Nivel 9: la ciencia todavía no lo puede explicar.", "Y el nivel 10... mejor ni saberlo.", "¿En qué nivel estás? Comenta el número."],
+    "sobreviver": ["{t}", "Los primeros minutos lo deciden todo.", "Sin preparación, el cuerpo humano aguanta mucho menos de lo que crees.",
+                   "La primera hora es pánico. La segunda, decisiones.", "El primer día necesitas agua, refugio y calma. En ese orden.",
+                   "Quien sobrevive no es el más fuerte. Es quien no comete el error número uno.",
+                   "Y casi todos cometen ese error.", "¿Cuánto durarías? Comenta abajo."],
+    "dias": ["{t}.", "Día 1: sin comida, sin refugio, solo lo que tenía en los bolsillos.", "Día 7: el peor enemigo no es el lugar. Es la mente.",
+             "Día 30: construí mi primer refugio de verdad.", "Día 60: encontré algo que no debía estar ahí.",
+             "Día 99: todo lo que construí fue puesto a prueba.", "Y el día 100 lo cambió todo.", "Suscríbete para los próximos 100 días."],
+    "dinheiro": ["{t}.", "Con {a}, apenas alcanzas lo básico.", "Un poco más arriba, todo se vuelve cómodo.",
+                 "En el medio aparecen detalles que nadie imagina.", "Cerca de la cima, todo parece exagerado.",
+                 "Y con {b}, lo que recibes cuesta creerlo.", "¿Cuál elegirías? Comenta abajo."],
+    "porque": ["{t}", "Parece simple. Todos creen que podrían hacerlo.", "Pero hay un motivo que casi nadie conoce.",
+               "Empezó hace muchos años, con una decisión que parecía pequeña.", "Desde entonces, todos los que lo intentaron descubrieron lo mismo.",
+               "El motivo real es más extraño de lo que imaginas.", "¿Lo intentarías igual? Comenta abajo."],
+    "misterio": ["{t}.", "Todo empezó una noche normal, con un detalle que nadie notó.", "A la mañana siguiente, nada estaba en su lugar.",
+                 "Las primeras explicaciones tenían sentido. Hasta que apareció la segunda pista.",
+                 "Los testigos contaron la misma historia sin haber hablado entre ellos.", "Hasta hoy, nadie pudo probar lo que pasó.",
+                 "Pero hay una teoría que lo explica todo.", "¿Cuál es tu teoría? Comenta abajo."],
+    "acontece": ["{t}", "En los primeros segundos, casi nada cambia.", "A los pocos minutos aparecen las primeras señales.",
+                 "En unas horas, el efecto ya es imposible de ignorar.", "En pocos días, la vida que conoces queda patas arriba.",
+                 "Y lo más aterrador es que esto es ciencia real.", "¿Lo sabías? Comenta abajo."],
+}
+
+
+def roteiro_video(fmt, titulo, recheio, idioma):
+    linhas = ROTEIROS.get(idioma, ROTEIROS["pt"]).get(fmt) or ROTEIROS["pt"]["e_se"]
+    a, b = (recheio if isinstance(recheio, tuple) else ("", ""))
+    if fmt == "dinheiro":
+        a, b = {"pt": ("R$1", "R$1 milhão"), "en": ("$1", "$1 million"), "es": ("$1", "$1 millón")}[idioma]
+    return " ".join(l.format(t=titulo, a=a, b=b) for l in linhas)
 
 
 def _nicho(n):
@@ -166,8 +393,11 @@ def videos(nicho, idioma="pt", n=10):
                     "expressao": {"correndo": "confiante", "comemorando": "feliz"}.get(pose, pose if pose in
                                   ("surpreso", "pensando", "triste", "bravo") else "confiante")}
         titulo = _titulo(fmt, r, idioma)
-        out.append({"n": i + 1, "formato": fmt, "titulo": titulo, "capa": capa,
-                    "shorts": i < 4, "gancho": _gancho(titulo, idioma)})
+        v = {"n": i + 1, "formato": fmt, "titulo": titulo, "capa": capa, "shorts": i < 4, "gancho": _gancho(titulo, idioma)}
+        from . import narracao  # roteiro + prompt de narração prontos para cada vídeo
+        v["roteiro"] = roteiro_video(fmt, titulo, r, idioma)
+        v["prompt_narracao"] = narracao.prompt_narracao(v["roteiro"], idioma)["completo"]
+        out.append(v)
     return out
 
 
@@ -188,7 +418,8 @@ def criar(nicho="e se", idioma="pt", semente=None, usar_ia=True):
     tags = PALAVRAS[idioma]
     canal = {"nicho": nicho, "idioma": idioma, "nome": nome, "outros_nomes": nomes[1:], "handle": handle(nome),
              "slogan": slogan, "descricao": DESC[idioma].format(nome=nome, sobre=SOBRE[nicho][idioma], slogan=slogan, tags=" ".join("#" + t.replace(" ", "") for t in tags[:5])),
-             "palavras_chave": tags, "playlists": PLAYLISTS[idioma], "moletom": CORES[nicho][0], "cor": CORES[nicho][1],
+             "palavras_chave": tags + NICHO_TAGS.get(nicho, {}).get(idioma, []),
+             "playlists": PLAYLISTS_NICHO.get(nicho, {}).get(idioma) or PLAYLISTS[idioma], "visual": VISUAL[nicho], "moletom": CORES[nicho][0], "cor": CORES[nicho][1],
              "horarios": ["12:00", "15:00", "19:00"], "videos": videos(nicho, idioma)}
     if usar_ia and os.environ.get("UMBRA_API_KEY"):
         try:
@@ -211,14 +442,18 @@ def gerar_imagens(canal, pasta):
     from . import estilo_ese as E
     os.makedirs(pasta, exist_ok=True)
     E.avatar(os.path.join(pasta, "avatar.png"), canal["moletom"], canal["cor"])
-    E.banner(os.path.join(pasta, "banner.png"), canal["nome"], canal["slogan"], canal["moletom"])
+    vis = canal.get("visual", VISUAL["e se"])
+    E.banner(os.path.join(pasta, "banner.png"), canal["nome"], canal["slogan"], canal["moletom"], vis["cen"],
+             estilo=vis["banner"], cenario2=vis["cen2"], cor_texto=vis["texto"])
     for v in canal["videos"] + canal.get("videos_ia", []):
         c = v["capa"]
         arq = os.path.join(pasta, f"capa-{v['n']:02d}.png")
         if c["tipo"] == "dividida":
-            E.capa_dividida(arq, c["esquerda"], c["direita"], c["cen_e"], c["cen_d"], canal["moletom"])
+            E.capa_dividida(arq, c["esquerda"], c["direita"], c["cen_e"], c["cen_d"], canal["moletom"],
+                            cor_texto=vis["texto"], escuro=vis["escuro"])
         else:
-            E.capa(arq, c["texto"], c["cenario"], canal["moletom"], c["expressao"], c["pose"])
+            E.capa(arq, c["texto"], c["cenario"], canal["moletom"], c["expressao"], c["pose"],
+                   cor_texto=vis["texto"], escuro=vis["escuro"])
         v["arquivo"] = os.path.basename(arq)
     with open(os.path.join(pasta, "canal.json"), "w", encoding="utf-8") as f:
         json.dump(canal, f, ensure_ascii=False, indent=2)
@@ -291,7 +526,7 @@ def cacar_gringa(assunto, n=20):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="umbra_motor.canal")
-    ap.add_argument("nicho", nargs="?", default="e se", help="e se | dinheiro | sobrevivencia (ou em inglês)")
+    ap.add_argument("nicho", nargs="?", default="e se", help="e se | dinheiro | sobrevivencia | misterio | historia | ciencia (ou em inglês)")
     ap.add_argument("--idioma", default="pt", choices=["pt", "en", "es"])
     ap.add_argument("-o", "--saida", default="saida/canal")
     ap.add_argument("--capas", action="store_true", help="gera avatar, banner, capas e a prévia da página")
