@@ -116,7 +116,7 @@
         if (pis > 0.3) { ctx.save(); ctx.translate(ex, ey); ctx.scale(1, 1.15 * k * pis); ctx.arc(0, 0, r * 0.2, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(1, 1, 1); ctx.fill();
         bola(ctx, ex + ol * r * 0.05, ey + r * 0.02, r * 0.11, tr.olhos || [0.3, 0.2, 0.12]); bola(ctx, ex + ol * r * 0.05, ey + r * 0.02, r * 0.055, [0.05, 0.05, 0.06]); bola(ctx, ex + ol * r * 0.02, ey - r * 0.03, r * 0.03, [1, 1, 1]); }
         else { ctx.move_to(ex - r * 0.18, ey); ctx.curve_to(ex - r * 0.06, ey + r * 0.07, ex + r * 0.06, ey + r * 0.07, ex + r * 0.18, ey); ctx.set_source_rgb(...escurece(pele, 0.5)); ctx.set_line_width(r * 0.045); ctx.set_line_cap(1); ctx.stroke(); }
-        const inc = ({ triste: -0.3, assustado: -0.3, bravo: 0.35 }[em] || 0) * dx; ctx.save(); ctx.translate(ex, ey - r * 0.34 * k); ctx.rotate(inc); U.util.rrect(ctx, -r * 0.17, -r * 0.04, r * 0.34, r * 0.08, r * 0.04); ctx.restore(); ctx.set_source_rgb(...escurece(cab, 0.2)); ctx.fill(); }
+        const inc = ({ triste: -0.3, assustado: -0.3, bravo: 0.35 }[em] || 0) * -dx; ctx.save(); ctx.translate(ex, ey - r * 0.34 * k); ctx.rotate(inc); U.util.rrect(ctx, -r * 0.17, -r * 0.04, r * 0.34, r * 0.08, r * 0.04); ctx.restore(); ctx.set_source_rgb(...escurece(cab, 0.2)); ctx.fill(); }
       const my = cy + r * 0.48;
       if (fa > 0.3 || em === 'surpreso' || em === 'assustado') { ctx.save(); ctx.translate(cx + ox, my); ctx.scale(1, 0.5 + Math.max(fa, 0.5) * 0.7); ctx.arc(0, 0, r * 0.14, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(0.5, 0.1, 0.14); ctx.fill(); }
       else { ctx.arc(cx + ox, my - r * 0.14, r * 0.2, PI * 0.2, PI * 0.8); ctx.set_source_rgb(0.45, 0.15, 0.15); ctx.set_line_width(r * 0.06); ctx.set_line_cap(1); ctx.stroke(); }
