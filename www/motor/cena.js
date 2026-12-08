@@ -238,7 +238,8 @@
       if (estilo === 'cartoon') {
         c._traje = U.personagem.ELENCO[elenco[0]] || U.personagem.ELENCO.heroi;
         c._traje2 = U.personagem.ELENCO[elenco[1]] || U.personagem.ELENCO.amigo;
-        c._cenario = cenario || c.cenario || cenarioPadrao || 'cidade';
+        const mundo = Array.isArray(cenarioPadrao) ? cenarioPadrao : null; // modelo de personagem: a história fica no mundo do modelo
+        c._cenario = cenario || (mundo ? (mundo.includes(c.cenario) ? c.cenario : mundo[Math.floor(i / 2) % mundo.length]) : (c.cenario || cenarioPadrao)) || 'cidade';
       } else if (cenario) c._cenario = cenario;
       if (dia != null) { c._dia = dia; c._total_dias = totalDias; }
       if (barras) c._barras = barras;

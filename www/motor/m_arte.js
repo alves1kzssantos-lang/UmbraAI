@@ -357,7 +357,7 @@
 
   const ESTILOS_CAPA = ['Reação', 'Espelhada', 'Seta e círculo', 'Versus', 'Destaque', 'Ranking'];
   /** Capa (thumbnail) 1280×720 no padrão dos canais grandes. 6 estilos. */
-  function capa(canvas, { titulo = 'E se você…', nicho = 'misterio', variacao = 0, cenario: cen = null, objeto = null, escala = 1 } = {}) {
+  function capa(canvas, { titulo = 'E se você…', nicho = 'misterio', variacao = 0, cenario: cen = null, objeto = null, escala = 1, personagem: pers = null } = {}) {
     const N = NICHOS[nicho] || NICHOS.misterio, W = 1280, H = 720, ctx = telaDe(canvas, W, H, escala), v = ((variacao % 6) + 6) % 6;
     const claro = cor255(N.cor.map(x => x + 0.25)), ob = objeto || N.obj, AMAR = [[1, 0.96, 0.45], [1, 0.74, 0.08]];
     const palavras = titulo.toUpperCase().split(/\s+/).filter(Boolean);
@@ -368,7 +368,7 @@
       ctx.save(); ctx.move_to(W * 0.56, 0); ctx.line_to(W, 0); ctx.line_to(W, H); ctx.line_to(W * 0.44, H); ctx.close_path(); ctx.clip();
       fundoCenario(ctx, 'noite', W, H, [1920, 1080], variacao + 1, 0); ctx.set_source_rgba(...N.cor.map(x => x * 0.5), 0.55); ctx.paint(); ctx.restore();
       ctx.move_to(W * 0.56, 0); ctx.line_to(W * 0.44, H); ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(14); ctx.stroke();
-      auraPersonagem(ctx, W * 0.22, H * 1.08, 1.55, 'apontando', N.traje, 'feliz', [1, 1, 1]);
+      auraPersonagem(ctx, W * 0.22, H * 1.08, 1.55, 'apontando', (pers || N.traje), 'feliz', [1, 1, 1]);
       auraPersonagem(ctx, W * 0.8, H * 1.08, 1.55, 'surpreso', 'vilao', 'surpreso', [1, 1, 1]);
       ctx.arc(W / 2, H * 0.5, 92, 0, 2 * PI); ctx.set_source(rad(ctx, W / 2, H * 0.45, 100, [[0, [1, 0.9, 0.3]], [1, [0.9, 0.2, 0.1]]])); ctx.fill_preserve(); ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(10); ctx.stroke();
       textoContorno(ctx, 'VS', W / 2, H * 0.5 + 34, 96, [1, 1, 1], [0, 0, 0], 0.12);
@@ -380,8 +380,8 @@
     escurecer(ctx, W, H, N.fundo, esq ? 0.85 : 0.1, esq ? 0.1 : 0.85, false);
     const px = esq ? W * 0.74 : W * 0.26;
     ctx.set_source(rad(ctx, px, H * 0.5, 460, [[0, N.cor, 0.55], [1, N.cor, 0]])); ctx.paint(); raios(ctx, px, H * 0.45, 16, 900, claro, 0.1, variacao);
-    if (v === 2) { objetoEm(ctx, ob, W * 0.5, H * 0.52, 0.85); auraPersonagem(ctx, W * 0.84, H * 1.12, 1.55, 'surpreso', N.traje, 'surpreso', [1, 1, 1]); circulo(ctx, W * 0.5, H * 0.52, 140); seta(ctx, W * 0.2, H * 0.8, W * 0.39, H * 0.6); }
-    else { auraPersonagem(ctx, px, H * 1.08, 1.62, v === 5 ? 'comemorando' : 'surpreso', N.traje, v === 5 ? 'feliz' : 'surpreso', [1, 1, 1]); objetoEm(ctx, ob, px + (esq ? 1 : -1) * 220, H * 0.24, 0.5); }
+    if (v === 2) { objetoEm(ctx, ob, W * 0.5, H * 0.52, 0.85); auraPersonagem(ctx, W * 0.84, H * 1.12, 1.55, 'surpreso', (pers || N.traje), 'surpreso', [1, 1, 1]); circulo(ctx, W * 0.5, H * 0.52, 140); seta(ctx, W * 0.2, H * 0.8, W * 0.39, H * 0.6); }
+    else { auraPersonagem(ctx, px, H * 1.08, 1.62, v === 5 ? 'comemorando' : 'surpreso', (pers || N.traje), v === 5 ? 'feliz' : 'surpreso', [1, 1, 1]); objetoEm(ctx, ob, px + (esq ? 1 : -1) * 220, H * 0.24, 0.5); }
     const L = linhasDe(v === 2 ? 14 : 11), tx = v === 2 ? 50 : esq ? 56 : W * 0.47, maxW = v === 2 ? W * 0.42 : W * 0.5;
     if (v === 5) { // ranking: número gigante
       ctx.save(); ctx.translate(70, 300); ctx.rotate(-0.06); textoContorno(ctx, '#1', 0, 0, 260, AMAR, [0, 0, 0], 0.12, false); ctx.restore();

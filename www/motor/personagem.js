@@ -3,15 +3,25 @@
   'use strict';
   const { rad, clareia, escurece } = U.util;
   const TORSO = 112, CABECA = 64, BRACO = 58, ANTEBRACO = 54, COXA = 70, CANELA = 66;
-  const ROUPAS = { azul: [0.2, 0.42, 0.86], vermelho: [0.82, 0.2, 0.2], verde: [0.2, 0.62, 0.36], laranja: [0.95, 0.5, 0.14], bege: [0.83, 0.71, 0.5], roxo: [0.49, 0.36, 0.9], cinza: [0.45, 0.47, 0.52], amarelo: [0.97, 0.78, 0.2], branco: [0.93, 0.93, 0.95] };
-  const CALCAS = { jeans: [0.22, 0.3, 0.48], marrom: [0.45, 0.32, 0.22], preta: [0.15, 0.15, 0.17], bege: [0.75, 0.66, 0.5], verde: [0.3, 0.38, 0.24] };
+  const ROUPAS = { azul: [0.2, 0.42, 0.86], vermelho: [0.82, 0.2, 0.2], verde: [0.2, 0.62, 0.36], laranja: [0.95, 0.5, 0.14], bege: [0.83, 0.71, 0.5], roxo: [0.49, 0.36, 0.9], cinza: [0.45, 0.47, 0.52], amarelo: [0.97, 0.78, 0.2], branco: [0.93, 0.93, 0.95], preto: [0.16, 0.16, 0.19], rosa: [0.95, 0.42, 0.62], dourado: [0.9, 0.68, 0.18], marinho: [0.13, 0.2, 0.42], turquesa: [0.12, 0.68, 0.68], vinho: [0.5, 0.1, 0.18] };
+  const CALCAS = { jeans: [0.22, 0.3, 0.48], marrom: [0.45, 0.32, 0.22], preta: [0.15, 0.15, 0.17], bege: [0.75, 0.66, 0.5], verde: [0.3, 0.38, 0.24], branca: [0.86, 0.86, 0.9], cinza: [0.35, 0.36, 0.4] };
   const ELENCO = {
-    heroi: { roupa: 'azul', calca: 'bege', acessorio: 'bandana', cor_acessorio: [0.86, 0.15, 0.15] },
-    amigo: { roupa: 'laranja', calca: 'jeans', acessorio: 'bone', cor_acessorio: [0.86, 0.15, 0.15] },
-    sabio: { roupa: 'bege', calca: 'marrom', acessorio: 'chapeu', cor_acessorio: [0.85, 0.7, 0.42] },
-    cientista: { roupa: 'branco', calca: 'preta', acessorio: 'oculos', cor_acessorio: [0.2, 0.75, 0.85] },
-    aventureira: { roupa: 'verde', calca: 'marrom', acessorio: 'gorro', cor_acessorio: [0.97, 0.78, 0.2] },
-    vilao: { roupa: 'vermelho', calca: 'preta', acessorio: 'nenhum', cor_acessorio: [0, 0, 0] },
+    heroi: { nome: 'Herói', roupa: 'azul', calca: 'bege', acessorio: 'bandana', cor_acessorio: [0.86, 0.15, 0.15] },
+    amigo: { nome: 'Amigo', roupa: 'laranja', calca: 'jeans', acessorio: 'bone', cor_acessorio: [0.86, 0.15, 0.15] },
+    sabio: { nome: 'Professor', roupa: 'bege', calca: 'marrom', acessorio: 'chapeu', cor_acessorio: [0.85, 0.7, 0.42] },
+    cientista: { nome: 'Cientista', roupa: 'branco', calca: 'preta', acessorio: 'oculos', cor_acessorio: [0.2, 0.75, 0.85] },
+    aventureira: { nome: 'Aventureira', roupa: 'verde', calca: 'marrom', acessorio: 'gorro', cor_acessorio: [0.97, 0.78, 0.2] },
+    vilao: { nome: 'Vilão', roupa: 'vermelho', calca: 'preta', acessorio: 'nenhum', cor_acessorio: [0, 0, 0] },
+    detetive: { roupa: 'marinho', calca: 'cinza', acessorio: 'chapeu', cor_acessorio: [0.32, 0.3, 0.28], nome: 'Detetive' },
+    hacker: { roupa: 'preto', calca: 'jeans', acessorio: 'capuz', cor_acessorio: [0.22, 0.22, 0.26], nome: 'Hacker' },
+    rei: { roupa: 'vinho', calca: 'preta', acessorio: 'coroa', cor_acessorio: [1, 0.78, 0.2], nome: 'Rei' },
+    astronauta: { roupa: 'branco', calca: 'branca', acessorio: 'capacete', cor_acessorio: [0.55, 0.8, 1], nome: 'Astronauta' },
+    streamer: { roupa: 'rosa', calca: 'jeans', acessorio: 'fones', cor_acessorio: [0.15, 0.85, 0.85], nome: 'Streamer' },
+    demonio: { roupa: 'preto', calca: 'preta', acessorio: 'chifres', cor_acessorio: [0.9, 0.12, 0.15], nome: 'Sombra' },
+    ninja: { roupa: 'preto', calca: 'preta', acessorio: 'ninja', cor_acessorio: [0.88, 0.14, 0.18], nome: 'Ninja' },
+    milionario: { roupa: 'preto', calca: 'preta', acessorio: 'cartola', cor_acessorio: [0.12, 0.12, 0.14], nome: 'Milionário' },
+    anime: { roupa: 'laranja', calca: 'jeans', acessorio: 'cabelo', cor_acessorio: [1, 0.8, 0.15], nome: 'Kai' },
+    empresaria: { roupa: 'turquesa', calca: 'preta', acessorio: 'coque', cor_acessorio: [0.3, 0.18, 0.1], nome: 'Empresária' },
   };
   const ponto = (x, y, a, l) => [x + Math.sin(rad(a)) * l, y + Math.cos(rad(a)) * l];
 
@@ -71,7 +81,7 @@
     g.add_color_stop_rgb(0, 0.32, 0.32, 0.36); g.add_color_stop_rgb(0.45, 0.09, 0.09, 0.1); g.add_color_stop_rgb(1, 0.03, 0.03, 0.04);
     ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.set_source(g); ctx.fill();
     const ac = traje.acessorio || 'nenhum', cor = traje.cor_acessorio || [0.86, 0.15, 0.15];
-    if (['bandana', 'gorro', 'bone', 'chapeu'].includes(ac)) topo(ctx, cx, cy, r, s, ac, cor, olhar);
+    if (['bandana', 'gorro', 'bone', 'chapeu', 'capuz', 'cartola', 'coroa', 'fones', 'chifres', 'ninja', 'cabelo', 'coque'].includes(ac)) topo(ctx, cx, cy, r, s, ac, cor, olhar);
     const ox = olhar * 6 * s;
     const k = { surpreso: 1.18, assustado: 1.22, feliz: 1, triste: 0.92 }[emocao] || 1;
     for (const dx of [-23, 23]) {
@@ -101,6 +111,12 @@
       ctx.move_to(cx + ox - 16 * s, my - 4 * s); ctx.curve_to(cx + ox - 8 * s, my + 9 * s, cx + ox + 8 * s, my + 9 * s, cx + ox + 16 * s, my - 4 * s);
       ctx.close_path(); ctx.fill();
     }
+    if (ac === 'capacete') { // capacete de astronauta: vidro por cima do rosto
+      ctx.arc(cx, cy, r * 1.32, 0, 2 * Math.PI); ctx.set_source_rgba(...cor, 0.16); ctx.fill();
+      ctx.arc(cx, cy, r * 1.32, 0, 2 * Math.PI); ctx.set_source_rgb(0.92, 0.93, 0.96); ctx.set_line_width(9 * s); ctx.stroke();
+      ctx.arc(cx, cy, r * 1.32, Math.PI * 1.15, Math.PI * 1.45); ctx.set_source_rgba(1, 1, 1, 0.85); ctx.set_line_width(6 * s); ctx.stroke();
+      ctx.rectangle(cx - r * 0.7, cy + r * 1.18, r * 1.4, r * 0.3); ctx.set_source_rgb(0.75, 0.77, 0.82); ctx.fill();
+    }
   }
 
   function topo(ctx, cx, cy, r, s, tipo, cor, olhar) {
@@ -123,6 +139,44 @@
       ctx.arc(cx, cy - r * 0.25, r, Math.PI, 2 * Math.PI); ctx.close_path(); ctx.set_source_rgb(...cor); ctx.fill();
       ctx.rectangle(cx - r * 1.04, cy - r * 0.42, r * 2.08, r * 0.26); ctx.set_source_rgb(...escurece(cor, 0.2)); ctx.fill();
       ctx.arc(cx, cy - r * 1.3, r * 0.22, 0, 2 * Math.PI); ctx.set_source_rgb(0.95, 0.92, 0.85); ctx.fill();
+    } else if (tipo === 'capuz') {
+            ctx.move_to(cx - r * 1.2, cy + r * 0.5); ctx.curve_to(cx - r * 1.35, cy - r * 1.1, cx - r * 0.5, cy - r * 1.45, cx, cy - r * 1.42);
+      ctx.curve_to(cx + r * 0.5, cy - r * 1.45, cx + r * 1.35, cy - r * 1.1, cx + r * 1.2, cy + r * 0.5);
+      ctx.line_to(cx + r * 0.95, cy + r * 0.45); ctx.curve_to(cx + r * 1.0, cy - r * 0.75, cx + r * 0.5, cy - r * 1.02, cx, cy - r * 1.02);
+      ctx.curve_to(cx - r * 0.5, cy - r * 1.02, cx - r * 1.0, cy - r * 0.75, cx - r * 0.95, cy + r * 0.45); ctx.close_path();
+      ctx.set_source_rgb(...cor); ctx.fill_preserve(); ctx.set_source_rgb(...escurece(cor, 0.5)); ctx.set_line_width(3 * s); ctx.stroke();
+    } else if (tipo === 'cartola') {
+      ctx.save(); ctx.translate(cx, cy - r * 0.62); ctx.scale(1, 0.2); ctx.arc(0, 0, r * 1.25, 0, 2 * Math.PI); ctx.restore(); ctx.set_source_rgb(...cor); ctx.fill();
+      ctx.rectangle(cx - r * 0.7, cy - r * 1.85, r * 1.4, r * 1.25); ctx.set_source_rgb(...cor); ctx.fill();
+      ctx.rectangle(cx - r * 0.7, cy - r * 0.86, r * 1.4, r * 0.2); ctx.set_source_rgb(0.8, 0.12, 0.15); ctx.fill();
+      ctx.rectangle(cx - r * 0.62, cy - r * 1.8, r * 0.18, r * 0.9); ctx.set_source_rgba(1, 1, 1, 0.12); ctx.fill();
+    } else if (tipo === 'coroa') {
+      const b = cy - r * 0.72, t = cy - r * 1.42;
+      ctx.move_to(cx - r * 0.72, b); ctx.line_to(cx - r * 0.82, t); ctx.line_to(cx - r * 0.4, b - r * 0.3); ctx.line_to(cx, t - r * 0.12); ctx.line_to(cx + r * 0.4, b - r * 0.3); ctx.line_to(cx + r * 0.82, t); ctx.line_to(cx + r * 0.72, b); ctx.close_path();
+      const g = ctx.linear(cx - r, t, cx + r, b); g.add_color_stop_rgb(0, 1, 0.95, 0.6); g.add_color_stop_rgb(0.5, ...cor); g.add_color_stop_rgb(1, 0.7, 0.45, 0.05);
+      ctx.set_source(g); ctx.fill_preserve(); ctx.set_source_rgb(0.55, 0.35, 0.02); ctx.set_line_width(2.5 * s); ctx.set_line_join(1); ctx.stroke();
+      for (const [dx, c] of [[-0.45, [0.9, 0.1, 0.2]], [0, [0.15, 0.4, 0.95]], [0.45, [0.1, 0.75, 0.4]]]) { ctx.arc(cx + dx * r, b - r * 0.14, r * 0.09, 0, 2 * Math.PI); ctx.set_source_rgb(...c); ctx.fill(); }
+    } else if (tipo === 'fones') {
+      ctx.arc(cx, cy - r * 0.1, r * 1.08, Math.PI * 1.05, Math.PI * 1.95); ctx.set_source_rgb(0.15, 0.15, 0.18); ctx.set_line_width(9 * s); ctx.stroke();
+      for (const l of [-1, 1]) { ctx.save(); ctx.translate(cx + l * r * 1.02, cy - r * 0.05); ctx.scale(0.62, 1); ctx.arc(0, 0, r * 0.38, 0, 2 * Math.PI); ctx.restore(); ctx.set_source_rgb(...cor); ctx.fill();
+        ctx.save(); ctx.translate(cx + l * r * 1.02, cy - r * 0.05); ctx.scale(0.62, 1); ctx.arc(0, 0, r * 0.38, 0, 2 * Math.PI); ctx.restore(); ctx.set_source_rgb(0.1, 0.1, 0.12); ctx.set_line_width(3 * s); ctx.stroke(); }
+    } else if (tipo === 'chifres') {
+      for (const l of [-1, 1]) { ctx.move_to(cx + l * r * 0.35, cy - r * 0.88); ctx.curve_to(cx + l * r * 0.55, cy - r * 1.35, cx + l * r * 0.85, cy - r * 1.45, cx + l * r * 0.95, cy - r * 1.6);
+        ctx.curve_to(cx + l * r * 0.8, cy - r * 1.2, cx + l * r * 0.75, cy - r * 0.95, cx + l * r * 0.72, cy - r * 0.68); ctx.close_path(); ctx.set_source_rgb(...cor); ctx.fill_preserve(); ctx.set_source_rgb(...escurece(cor, 0.5)); ctx.set_line_width(2.5 * s); ctx.stroke(); }
+    } else if (tipo === 'ninja') {
+      ctx.save(); ctx.arc(cx, cy, r + 1, 0, 2 * Math.PI); ctx.clip();
+      ctx.rectangle(cx - r - 2, cy - r * 0.42, 2 * r + 4, r * 0.48); ctx.set_source_rgb(...cor); ctx.fill(); ctx.restore();
+      const kx = cx - olhar * r * 0.98, ky = cy - r * 0.2;
+      for (const ang of [-0.35, 0.2]) { ctx.save(); ctx.translate(kx, ky); ctx.rotate(ang * -olhar + (olhar > 0 ? 0 : Math.PI)); ctx.move_to(0, -5 * s); ctx.line_to(-50 * s, -12 * s); ctx.line_to(-48 * s, 6 * s); ctx.line_to(0, 6 * s); ctx.close_path(); ctx.set_source_rgb(...cor); ctx.fill(); ctx.restore(); }
+    } else if (tipo === 'cabelo') {
+      ctx.move_to(cx - r * 1.02, cy - r * 0.1);
+      const pts = [[-1.15, -0.9], [-0.7, -0.75], [-0.75, -1.45], [-0.25, -0.95], [0.05, -1.6], [0.3, -0.98], [0.8, -1.4], [0.72, -0.72], [1.2, -0.85], [1.02, -0.1]];
+      pts.forEach(([a, b]) => ctx.line_to(cx + a * r, cy + b * r)); ctx.curve_to(cx + r * 0.7, cy - r * 0.55, cx - r * 0.7, cy - r * 0.55, cx - r * 1.02, cy - r * 0.1); ctx.close_path();
+      ctx.set_source_rgb(...cor); ctx.fill_preserve(); ctx.set_source_rgb(...escurece(cor, 0.45)); ctx.set_line_width(3 * s); ctx.set_line_join(1); ctx.stroke();
+    } else if (tipo === 'coque') {
+      ctx.arc(cx, cy - r * 0.1, r * 1.02, Math.PI * 1.02, Math.PI * 1.98); ctx.close_path(); ctx.set_source_rgb(...cor); ctx.fill();
+      ctx.arc(cx, cy - r * 1.15, r * 0.36, 0, 2 * Math.PI); ctx.set_source_rgb(...cor); ctx.fill();
+      ctx.rectangle(cx - r * 0.3, cy - r * 0.9, r * 0.6, r * 0.1); ctx.set_source_rgb(0.95, 0.42, 0.62); ctx.fill();
     } else if (tipo === 'chapeu') {
       ctx.save(); ctx.translate(cx, cy - r * 0.55); ctx.scale(1, 0.22); ctx.arc(0, 0, r * 1.6, 0, 2 * Math.PI); ctx.restore();
       ctx.set_source_rgb(...escuro); ctx.fill();
@@ -130,5 +184,5 @@
       ctx.rectangle(cx - r * 0.78, cy - r * 0.78, r * 1.56, r * 0.16); ctx.set_source_rgb(0.42, 0.26, 0.16); ctx.fill();
     }
   }
-  U.personagem = { ELENCO, ROUPAS, desenhar, COXA, CANELA };
+  U.personagem = { ELENCO, ROUPAS, CALCAS, desenhar, COXA, CANELA };
 })(window.UMBRA = window.UMBRA || {});

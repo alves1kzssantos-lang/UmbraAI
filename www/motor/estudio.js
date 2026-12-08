@@ -109,7 +109,7 @@
     const formato = o.formato === 'longo' ? 'longo' : 'shorts', [W, H] = U.cena.FORMATOS[formato];
     const cenas = U.cerebro.planejar(o.roteiro || 'E se você ganhasse 1 milhão de reais hoje?');
     if (o.preset && U.extras && U.extras.PRESETS[o.preset]) o = { ...U.extras.PRESETS[o.preset], ...Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== '')) };
-    U.cena.aplicarEstilo(cenas, { estilo: o.estilo || 'cartoon', cenario: o.cenarioFixo || null, cenarioPadrao: o.cenario || null, dia: o.serie ? 1 : null, barras: o.serie ? { fome: 0.62, sede: 0.35, energia: 0.8 } : null });
+    U.cena.aplicarEstilo(cenas, { estilo: o.estilo || 'cartoon', cenario: o.cenarioFixo || null, cenarioPadrao: o.cenario || null, elenco: o.elenco || ['heroi', 'amigo'], dia: o.serie ? 1 : null, barras: o.serie ? { fome: 0.62, sede: 0.35, energia: 0.8 } : null });
     const c = cenas[Math.min(cenas.length - 1, o.cena || 0)];
     const ctx = new U.Tela(canvas, canvas.width / W);
     U.cena.quadro(ctx, U.cena.TEMAS[o.tema || 'papel'], c, Math.min(tempo, c.duracao - 0.1), W, H, formato === 'shorts', { marca: o.marca || '', legenda: o.legenda || 'caixa', vinheta: o.vinheta == null ? true : o.vinheta, grao: !!o.grao, particulas: true, tremor: false });
