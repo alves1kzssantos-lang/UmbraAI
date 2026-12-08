@@ -200,13 +200,19 @@
   function quadro(ctx, tema, cena, tempo, W, H, shorts, opcoes = {}) {
     ctx.reiniciar();
     ctx.set_source_rgb(...tema.papel); ctx.paint();
-    let z = 1 + 0.045 * fx.ease_in_out(tempo / Math.max(1, cena.duracao));
-    if (cena.gancho || cena.efeito === 'punch zoom') z *= fx.punch_zoom(tempo - 0.05, 0.08);
-    ctx.save(); ctx.translate(W / 2, H * 0.45); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.45);
+    ctx.save();
+    if (U.anima) U.anima.camera(ctx, cena, tempo, W, H); // Motor 1: câmera de cinema
+    else {
+      let z = 1 + 0.045 * fx.ease_in_out(tempo / Math.max(1, cena.duracao));
+      if (cena.gancho || cena.efeito === 'punch zoom') z *= fx.punch_zoom(tempo - 0.05, 0.08);
+      ctx.translate(W / 2, H * 0.45); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.45);
+    }
+    if (U.impacto) { const [tx, ty] = U.impacto.tremor(cena, tempo); if (tx || ty) ctx.translate(tx, ty); } // Motor 2: tremor no impacto
     if (U.extras) U.extras.tremor(ctx, cena, tempo, opcoes);
     desenharCena(ctx, tema, cena, tempo, W, H, shorts);
     if (U.extras) U.extras.particulas(ctx, cena, tempo, W, H, opcoes);
     ctx.restore(); ctx.alpha(1);
+    if (U.impacto) U.impacto.visual(ctx, cena, tempo, W, H); // Motor 2: clarão e raio junto com o som
     if (U.extras) U.extras.pos(ctx, cena, tempo, W, H, opcoes);
     if (cena._dia != null || cena._barras) U.cenarios.hud(ctx, W, H, cena._dia, cena._total_dias || 100, cena._barras, shorts ? 1.9 : 1, tempo + (cena._indice ? 1 : 0));
     if (opcoes.legenda !== false) {
@@ -218,7 +224,8 @@
       const cor = cena._cenario ? [1, 1, 1] : tema.tinta, w = ctx.text_extents(opcoes.marca).x_advance;
       ctx.set_source_rgba(...cor, 0.55); ctx.move_to(W - w - (shorts ? 48 : 40), shorts ? 90 : 56); ctx.show_text(opcoes.marca);
     }
-    if (tempo < 0.22 && (cena._indice || 0) > 0) {
+    if (U.anima) U.anima.transicao(ctx, tema, cena, tempo, W, H); // Motor 1: transições
+    else if (tempo < 0.22 && (cena._indice || 0) > 0) {
       const k = fx.ease_in_out(tempo / 0.22);
       ctx.set_source_rgb(...tema.destaque); ctx.rectangle(W * k, 0, W * (1 - k), H); ctx.fill();
     }

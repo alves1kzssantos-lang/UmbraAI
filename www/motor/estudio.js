@@ -35,8 +35,8 @@
     if (o.preset && U.extras && U.extras.PRESETS[o.preset]) o = { ...U.extras.PRESETS[o.preset], ...Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== '')) };
     const formato = o.formato === 'longo' ? 'longo' : 'shorts', shorts = formato === 'shorts';
     const [W, H] = U.cena.FORMATOS[formato];
-    const escala = o.qualidade === '720' ? 720 / Math.min(W, H) : 1;
-    const fps = 30, tema = U.cena.TEMAS[o.tema || 'papel'];
+    const sai = U.anima ? U.anima.saida(o.qualidade || (U.motores && U.motores.cfg.anima && U.motores.cfg.anima.qualidade), W, H) : { fps: 30, escala: o.qualidade === '720' ? 720 / Math.min(W, H) : 1 };
+    const escala = sai.escala, fps = sai.fps, tema = U.cena.TEMAS[o.tema || 'papel'];
     await garantirFontes();
 
     progresso('Lendo o roteiro', 0);
@@ -98,7 +98,7 @@
     });
     U._falaAgora = null;
     progresso('Pronto', 1);
-    return { blob, duracao, cenas: cenas.length, plano: cenas.map(c => ({ cenario: c._cenario, layout: c.layout || null, objeto: c.objeto || null, texto: c.nar || c.texto || '' })), largura: canvas.width, altura: canvas.height, comVoz: !!voz };
+    return { blob, duracao, fps, cenas: cenas.length, plano: cenas.map(c => ({ cenario: c._cenario, layout: c.layout || null, objeto: c.objeto || null, texto: c.nar || c.texto || '' })), largura: canvas.width, altura: canvas.height, comVoz: !!voz };
   }
 
   /** Desenha um quadro de prévia (sem gerar vídeo), para mostrar o estilo escolhido na hora. */

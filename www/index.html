@@ -246,6 +246,48 @@ main{overflow-x:hidden}
 #exv button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px}
 #exv .nav{display:flex;gap:8px;position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:0;right:0;justify-content:center}
 #exv .nav i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3)}#exv .nav i.on{background:#fff}
+/* ---------- motores ---------- */
+.mot-home{display:flex;align-items:center;gap:14px;width:100%;margin:4px 0 16px;padding:14px 16px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(110deg,rgba(124,108,240,.16),rgba(255,159,10,.08) 55%,rgba(48,209,88,.1));text-align:left;color:var(--ink);position:relative}
+.mot-home b{display:block;font-size:15.5px;letter-spacing:-.01em}.mot-home small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.mot-home .arrow{margin-left:auto;color:var(--mute)}
+.mh-ic{display:flex;flex:none}.mh-ic i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;background:var(--c);color:#000;border:2px solid #000;margin-left:-8px;animation:mhp 2.4s ease-in-out infinite}
+.mh-ic i:first-child{margin-left:0}.mh-ic i:nth-child(2){animation-delay:.3s}.mh-ic i:nth-child(3){animation-delay:.6s}
+@keyframes mhp{0%,100%{transform:none}50%{transform:translateY(-3px)}}
+.mot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+.mot{background:var(--p1);border:1px solid var(--line);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;min-width:0}
+.mot:before{content:"";position:absolute;inset:0 0 auto;height:120px;background:radial-gradient(80% 100% at 0 0,color-mix(in srgb,var(--c) 22%,transparent),transparent);pointer-events:none}
+.mot-top{display:flex;align-items:center;gap:12px;position:relative}
+.mot-top b{display:block;font-size:19px;letter-spacing:-.02em}.mot-top span{display:block;font-size:13px;color:var(--mute)}
+.mot-top .mot-n{color:#000;font-size:17px}
+.mot-n{width:38px;height:38px;border-radius:12px;background:var(--c);color:#000;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none;box-shadow:0 6px 20px color-mix(in srgb,var(--c) 40%,transparent)}
+.mot-on{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;color:var(--c);display:flex;align-items:center;gap:6px}
+.mot-on:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 0 0 var(--c);animation:pulso 1.8s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.mot-palco{position:relative;margin:14px 0 10px;border-radius:16px;overflow:hidden;background:#050507;border:1px solid var(--line)}
+.mot-palco canvas{display:block;width:100%;aspect-ratio:16/9}
+.mot-tag{position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.mot-d{color:#c7c7cc;font-size:14px;line-height:1.45;margin:0 0 4px}
+.mseg{display:flex;gap:4px;background:var(--p2);padding:4px;border-radius:13px;border:1px solid var(--line)}
+.mseg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:10px;color:var(--mute);font-weight:600;font-size:13.5px;min-width:0}
+.mseg button.on{background:var(--p3);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,#7c6cf0) 50%,transparent)}
+.sons{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.sons button{border:1px solid var(--line);background:var(--p2);color:var(--ink);border-radius:99px;padding:7px 11px;font-size:12.5px;font-weight:500;transition:transform .15s,background .15s}
+.sons button:active,.sons button.on{transform:scale(.95);background:color-mix(in srgb,#ff9f0a 30%,var(--p2));border-color:#ff9f0a}
+.mot .chk{flex-direction:column;align-items:stretch;gap:2px;margin-top:10px}.mot .chk label{display:flex;align-items:center;gap:10px;margin:0;font-size:14px;color:#e5e5ea;padding:6px 0}
+.mot .chk input{width:20px;height:20px;accent-color:#ff9f0a;flex:none}
+.mot input[type=range]{padding:0;height:30px;background:none;border:0;accent-color:var(--c)}
+.mot label b{color:var(--ink);float:right}
+.ident{margin-top:16px}
+.ident h2{margin:0;font-size:21px;letter-spacing:-.02em}
+.ident-grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;margin-top:16px}
+.ident-pv{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;align-items:start}
+.id-item{min-width:0}.id-item.larga{grid-column:span 1}
+.id-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.id-h span{font-size:12px;color:var(--mute)}
+.id-item canvas{display:block;width:100%;border-radius:14px;border:1px solid var(--line);background:#050507}
+.id-item canvas.id-av{border-radius:50%;aspect-ratio:1}
+.id-bt{display:flex;gap:6px;margin-top:8px}.id-bt .btn{flex:1;min-height:38px;font-size:13px}
+.ident-pv .id-item:nth-child(3){grid-column:1/-1}
+@media(max-width:760px){.ident-grid{grid-template-columns:minmax(0,1fr)}.ident-pv{grid-template-columns:minmax(0,1fr)}.id-item canvas.id-av{width:60%;margin:0 auto}.ident-pv .id-item:nth-child(3){grid-column:auto}}
 .faixa{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,44%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
 .faixa::-webkit-scrollbar{display:none}
 .faixa .mc{scroll-snap-align:start}
@@ -437,7 +479,7 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
    <label for="gv-tri">Trilha</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><select id="gv-tri"></select><button class="btn" type="button" id="gv-ouvir" aria-label="Ouvir trilha">▶</button></div>
    <label for="gv-voz">Narração (ElevenLabs)</label><select id="gv-voz"><option value="">Sem narração</option></select>
    <p class="note" id="gv-voz-n"></p>
-   <label for="gv-q">Qualidade</label><select id="gv-q"><option value="1080">Full HD 1080p</option><option value="720">HD 720p (mais rápido)</option></select>
+   <label for="gv-q">Qualidade</label><select id="gv-q"><option value="1080">Full HD 1080p</option><option value="1080-60">Full HD 60 fps (ultra fluido)</option><option value="720">HD 720p (mais rápido)</option></select>
    <div class="chk"><label><input type="checkbox" id="gv-cta" checked> Cartão final "Inscreva-se"</label><label><input type="checkbox" id="gv-grao"> Grão de filme</label></div>
    <button class="go" type="button" id="gv-go" style="margin-top:16px">Gerar vídeo</button>
   </div>
@@ -491,6 +533,7 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
   <button data-v="creative"><svg><use href="#i-video"/></svg><span class="lbl">Creative Studio</span></button>
   <button data-v="ideas"><svg><use href="#i-bulb"/></svg><span class="lbl">Ideias</span></button>
   <button data-v="growth"><svg><use href="#i-star"/></svg><span class="lbl">Crescimento</span></button>
+  <button data-v="motores"><svg><use href="#i-gear"/></svg><span class="lbl">Motores</span></button>
   <div class="grp">Biblioteca</div>
   <button data-v="templates"><svg><use href="#i-grid"/></svg><span class="lbl">Modelos animados</span></button>
   <button data-v="projects"><svg><use href="#i-folder"/></svg><span class="lbl">Meus projetos</span></button>
@@ -527,6 +570,7 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
    <span class="arrow">↗</span><h3>Ideias</h3><p>Uma frase vira título, roteiro, descrição e capa</p>
   </button>
 </div>
+ <button class="mot-home" data-go="motores"><span class="mh-ic"><i style="--c:#7c6cf0">1</i><i style="--c:#ff9f0a">2</i><i style="--c:#30d158">3</i></span><span><b>3 motores trabalhando por você</b><small>Anima · Impacto · Arte. Toque para ajustar e criar avatar e banner</small></span><span class="arrow">↗</span></button>
  <div class="stats"><div class="stat"><b id="st-p">0</b><span>Projetos criados</span></div><div class="stat"><b>20</b><span>Modelos animados</span></div><div class="stat"><b>620</b><span>Créditos restantes</span></div></div>
  <div class="secao"><h2>Virais agora</h2><button data-go="ideas">Ver formatos</button></div>
  <div class="faixa" id="home-virais"></div>
@@ -646,6 +690,52 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
 </section>
 
 <!-- TEMPLATES -->
+<!-- MOTORES -->
+<section class="view" id="v-motores" hidden>
+ <div class="head"><div><h1>Motores</h1><p class="sub">Três motores trabalham juntos em cada vídeo. Cada um cuida de uma parte.</p></div></div>
+ <div class="mot-grid">
+  <article class="mot" style="--c:#7c6cf0">
+   <div class="mot-top"><span class="mot-n">1</span><div><b>Anima</b><span>Animação e qualidade</span></div><i class="mot-on">Ativo</i></div>
+   <div class="mot-palco"><canvas id="mt-cv1" width="640" height="360"></canvas><span class="mot-tag" id="mt-tr">Transição</span></div>
+   <p class="mot-d">Câmera de cinema em cada cena, 8 transições entre as cenas e vídeo em até 60 quadros por segundo.</p>
+   <label for="mt-q">Qualidade do vídeo</label><select id="mt-q"></select>
+   <label>Câmera</label><div class="mseg" id="mt-cam"></div>
+   <label for="mt-t">Transição entre cenas</label><select id="mt-t"></select>
+  </article>
+  <article class="mot" style="--c:#ff9f0a">
+   <div class="mot-top"><span class="mot-n">2</span><div><b>Impacto</b><span>Efeitos e sons</span></div><i class="mot-on">Ativo</i></div>
+   <div class="mot-palco"><canvas id="mt-cv2" width="640" height="360"></canvas><span class="mot-tag" id="mt-som">Toque num som</span></div>
+   <p class="mot-d">32 efeitos sonoros feitos na hora, som ambiente de cada cenário, clarão e tremor junto com o impacto e trilha que abaixa quando a narração fala.</p>
+   <div class="sons" id="mt-sons"></div>
+   <label for="mt-int">Força dos efeitos <b id="mt-intv">80%</b></label><input type="range" id="mt-int" min="0" max="120" step="5">
+   <div class="chk"><label><input type="checkbox" id="mt-amb"> Som ambiente do cenário</label><label><input type="checkbox" id="mt-vis"> Clarão e tremor junto com o som</label><label><input type="checkbox" id="mt-duck"> Abaixar a trilha quando a voz fala</label></div>
+  </article>
+  <article class="mot" style="--c:#30d158">
+   <div class="mot-top"><span class="mot-n">3</span><div><b>Arte</b><span>Desenhos, avatar e banner</span></div><i class="mot-on">Ativo</i></div>
+   <div class="mot-palco"><canvas id="mt-cv3" width="640" height="360"></canvas><span class="mot-tag" id="mt-obj">Dinheiro</span></div>
+   <p class="mot-d">Dinheiro, moedas, celular, diamante, troféu, coroa, cofre e gráfico com sombra, reflexo e brilho. Também desenha a identidade do seu canal.</p>
+   <label>Desenhos nos vídeos</label><div class="mseg" id="mt-hq"><button type="button" data-v="1">Alta qualidade</button><button type="button" data-v="0">Cartoon clássico</button></div>
+  </article>
+ </div>
+ <div class="card ident">
+  <div class="ident-top"><div><h2>Identidade do canal</h2><p class="sub">O Motor Arte desenha avatar, banner e capa no tamanho certo do YouTube.</p></div></div>
+  <div class="ident-grid">
+   <div>
+    <label for="id-nome">Nome do canal</label><input id="id-nome" maxlength="28" placeholder="Ex.: Casos Ocultos">
+    <label for="id-nicho">Nicho</label><select id="id-nicho"></select>
+    <label for="id-slogan">Frase do banner</label><input id="id-slogan" maxlength="48" placeholder="Automática pelo nicho">
+    <label for="id-cap">Texto da capa</label><input id="id-cap" maxlength="40" placeholder="Ex.: Ninguém voltou desse lugar">
+    <button class="btn pri" type="button" id="id-var" style="width:100%;margin-top:16px">↻ Outra versão</button>
+   </div>
+   <div class="ident-pv">
+    <div class="id-item"><div class="id-h"><b>Avatar</b><span>800 × 800</span></div><canvas id="id-av" class="id-av"></canvas><div class="id-bt"><button class="btn" data-s="av" data-a="salvar">Salvar</button><button class="btn" data-s="av" data-a="comp">Compartilhar</button></div></div>
+    <div class="id-item larga"><div class="id-h"><b>Banner</b><span>2560 × 1440 · área segura respeitada</span></div><canvas id="id-bn"></canvas><div class="id-bt"><button class="btn" data-s="bn" data-a="salvar">Salvar</button><button class="btn" data-s="bn" data-a="comp">Compartilhar</button></div></div>
+    <div class="id-item larga"><div class="id-h"><b>Capa</b><span>1280 × 720</span></div><canvas id="id-cp"></canvas><div class="id-bt"><button class="btn" data-s="cp" data-a="salvar">Salvar</button><button class="btn" data-s="cp" data-a="comp">Compartilhar</button></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section class="view" id="v-templates" hidden>
  <div class="head"><div><h1>Modelos animados</h1><p class="sub">Escolha o estilo do vídeo. Todos têm legenda palavra por palavra.</p></div></div>
  <div class="filtros" id="f-fmt"><button class="chip on" data-f="todos">Todos</button><button class="chip" data-f="shorts">Shorts 9:16</button><button class="chip" data-f="longo">Vídeo longo 16:9</button></div>
@@ -754,7 +844,10 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
 <script src="lib/jszip.min.js"></script><script src="lib/mp4-muxer.js"></script>
 <script src="motor/tela.js"></script><script src="motor/efeitos.js"></script><script src="motor/boneco.js"></script><script src="motor/personagem.js"></script>
 <script src="motor/cenarios.js"></script><script src="motor/objetos.js"></script><script src="motor/cerebro.js"></script><script src="motor/cena.js"></script>
-<script src="motor/som.js"></script><script src="motor/voz.js"></script><script src="motor/exportar.js"></script><script src="motor/extras.js"></script><script src="motor/estudio.js"></script><script src="lib/nacl.min.js"></script><script src="lib/blake2b.js"></script>
+<script src="motor/som.js"></script><script src="motor/voz.js"></script><script src="motor/exportar.js"></script><script src="motor/extras.js"></script><script src="motor/estudio.js"></script>
+<script src="motor/m_anima.js"></script>
+<script src="motor/m_impacto.js"></script>
+<script src="motor/m_arte.js"></script><script src="lib/nacl.min.js"></script><script src="lib/blake2b.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -765,13 +858,14 @@ const PROV={claude:'https://api.anthropic.com/v1',coarena:'https://coarena.ai/ap
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('umbra-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('umbra-'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- navigation ---------- */
-const V=['home','creative','ideas','growth','templates','projects','plans','admin','settings'];
+const V=['home','creative','ideas','growth','motores','templates','projects','plans','admin','settings'];
 function show(v){V.forEach(k=>$('v-'+k).hidden=k!==v);
  document.querySelectorAll('#nav [data-v],#tabs [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  $('app').classList.remove('open');document.querySelector('main').scrollTop=0;
  if(v==='projects'){renderProjects();carregarVideos()}
  if(v==='creative'&&typeof palcoVivo==='function'&&!playing)palcoVivo(false);
  if(v!=='creative'){const f=document.getElementById('c-live');if(f)f.src='about:blank';if(typeof pararTrilha==='function')pararTrilha();try{tts.stop()}catch(e){}playing=false}
+ if(typeof motoresVis==='function')motoresVis(v==='motores');
  store.set('v',v);}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
@@ -1024,6 +1118,88 @@ exV.onended=()=>exAbrir(exI+1);
 $('exv').querySelector('button').onclick=()=>{exV.pause();exV.removeAttribute('src');exV.load();$('exv').classList.remove('on')};
 let exX=null;$('exv').addEventListener('touchstart',e=>exX=e.touches[0].clientX,{passive:true});
 $('exv').addEventListener('touchend',e=>{if(exX==null)return;const d=e.changedTouches[0].clientX-exX;exX=null;if(Math.abs(d)>50)exAbrir(exI+(d<0?1:-1))});
+/* ---------- os 3 motores: Anima, Impacto e Arte ---------- */
+const MCFG=Object.assign({anima:{qualidade:'1080',camera:'cinema',transicao:'auto'},impacto:{intensidade:80,ambiente:true,visual:true,ducking:true},arte:{hq:true}},store.get('motores',{}));
+['anima','impacto','arte'].forEach(k=>MCFG[k]=Object.assign({anima:{qualidade:'1080',camera:'cinema',transicao:'auto'},impacto:{intensidade:80,ambiente:true,visual:true,ducking:true},arte:{hq:true}}[k],MCFG[k]||{}));
+UMBRA.motores={cfg:MCFG};
+const salvarMotores=()=>store.set('motores',MCFG);
+(function(){
+ const A=UMBRA.anima,I=UMBRA.impacto,R=UMBRA.arte;
+ $('mt-q').innerHTML=Object.entries(A.QUALIDADES).map(([k,q])=>`<option value="${k}">${q.nome}</option>`).join('');$('mt-q').value=MCFG.anima.qualidade;
+ $('mt-q').onchange=()=>{MCFG.anima.qualidade=$('mt-q').value;salvarMotores();toast('Qualidade: '+A.QUALIDADES[MCFG.anima.qualidade].nome,'ok')};
+ $('mt-cam').innerHTML=Object.entries(A.CAMERAS).map(([k,n])=>`<button type="button" data-v="${k}">${n}</button>`).join('');
+ const marcar=(el,v)=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(v)));marcar($('mt-cam'),MCFG.anima.camera);
+ $('mt-cam').onclick=e=>{const b=e.target.closest('button');if(!b)return;MCFG.anima.camera=b.dataset.v;marcar($('mt-cam'),b.dataset.v);salvarMotores()};
+ $('mt-t').innerHTML=Object.entries(A.NOMES_TRANSICAO).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('mt-t').value=MCFG.anima.transicao;
+ $('mt-t').onchange=()=>{MCFG.anima.transicao=$('mt-t').value;salvarMotores()};
+ const SONS=['impacto','whoosh','braam','trovao','riser','sub','caixa','moeda','notificacao','brilho','fanfarra','glitch','decolagem','tictac','coracao','aplausos','bolhas','chuva','vento','swell','camera','digitar'];
+ $('mt-sons').innerHTML=SONS.map(n=>`<button type="button" data-s="${n}">${I.NOMES_SONS[n]||n}</button>`).join('');
+ let onda=null,ondaT0=0,ondaDur=1;
+ $('mt-sons').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.s;ondaDur=I.tocar(n,0.9)||1;onda=UMBRA.som.SONS[n](8000);ondaT0=performance.now();$('mt-som').textContent='♪ '+(I.NOMES_SONS[n]||n);
+  b.classList.add('on');setTimeout(()=>b.classList.remove('on'),300)};
+ $('mt-int').value=MCFG.impacto.intensidade;$('mt-intv').textContent=MCFG.impacto.intensidade+'%';
+ $('mt-int').oninput=()=>{MCFG.impacto.intensidade=+$('mt-int').value;$('mt-intv').textContent=$('mt-int').value+'%';salvarMotores()};
+ [['mt-amb','ambiente'],['mt-vis','visual'],['mt-duck','ducking']].forEach(([id,k])=>{$(id).checked=MCFG.impacto[k]!==false;$(id).onchange=()=>{MCFG.impacto[k]=$(id).checked;salvarMotores()}});
+ marcar($('mt-hq'),MCFG.arte.hq===false?0:1);
+ $('mt-hq').onclick=e=>{const b=e.target.closest('button');if(!b)return;MCFG.arte.hq=b.dataset.v==='1';marcar($('mt-hq'),b.dataset.v);salvarMotores()};
+
+ // palcos ao vivo
+ const tema=UMBRA.cena.TEMAS.umbra||UMBRA.cena.TEMAS.papel;
+ let demoCenas=null;
+ function prepDemo(){const c=UMBRA.cerebro.planejar('Você acorda com um milhão de reais. Um foguete parte para o espaço. A tempestade chega na montanha. No fundo do mar existe um tesouro.');
+  UMBRA.cena.aplicarEstilo(c,{estilo:'cartoon'});c.forEach(x=>{x.duracao=2.6});return c}
+ const cv1=new UMBRA.Tela($('mt-cv1'),640/1920),cv3=new UMBRA.Tela($('mt-cv3'),1),k2=$('mt-cv2').getContext('2d');
+ const OBJS=Object.keys(R.HQ);let raf=null,t0=0,ultTr='';
+ function quadro(now){raf=requestAnimationFrame(quadro);const T=(now-t0)/1000;
+  try{
+   if(!demoCenas)demoCenas=prepDemo();
+   const n=demoCenas.length,i=Math.floor(T/2.6),c=demoCenas[i%n],tl=T%2.6;c._indice=i+1;
+   if(MCFG.anima.transicao==='auto')c._transicao=A.TRANSICOES[i%A.TRANSICOES.length];else c._transicao=null;
+   UMBRA.cena.quadro(cv1,tema,c,tl,1920,1080,false,{legenda:'contorno',vinheta:true,particulas:true,tremor:false});
+   const tr=A.NOMES_TRANSICAO[A.transicaoDe(c)];if(tr!==ultTr){ultTr=tr;$('mt-tr').textContent='Transição: '+tr+' · '+(A.CAMERAS[MCFG.anima.camera]||'')}
+   // impacto: onda do som tocado
+   const W=640,H=360;k2.fillStyle='#050507';k2.fillRect(0,0,W,H);
+   const g=k2.createRadialGradient(W/2,H/2,10,W/2,H/2,320);g.addColorStop(0,'rgba(255,159,10,.22)');g.addColorStop(1,'rgba(255,159,10,0)');k2.fillStyle=g;k2.fillRect(0,0,W,H);
+   const pr=onda?Math.min(1,(now-ondaT0)/1000/ondaDur):1;
+   k2.lineWidth=3;k2.strokeStyle='#ff9f0a';k2.beginPath();
+   for(let x=0;x<W;x+=2){let v;if(onda&&pr<1){const j=Math.floor(x/W*onda.length);v=onda[j]||0;v*=x/W<pr?1:.25}else v=Math.sin(x*.035+T*3)*.08*Math.sin(x*.01+T)+Math.sin(x*.11-T*5)*.03;
+    const y=H/2-v*H*.42;x?k2.lineTo(x,y):k2.moveTo(x,y)}k2.stroke();
+   if(onda&&pr<1){k2.fillStyle='rgba(255,255,255,.85)';k2.fillRect(pr*W-1,40,2,H-80);const fl=Math.max(0,1-pr*6);if(fl>0){k2.fillStyle=`rgba(255,240,220,${fl*.25})`;k2.fillRect(0,0,W,H)}}
+   // arte: vitrine dos objetos
+   const oi=Math.floor(T/2.4)%OBJS.length,ot=T%2.4,nome=OBJS[oi];
+   cv3.reiniciar();cv3.set_source_rgb(.02,.03,.03);cv3.paint();
+   const gg=cv3.radial(320,180,0,320,180,300);gg.add_color_stop_rgba(0,.19,.82,.35,.25);gg.add_color_stop_rgba(1,.19,.82,.35,0);cv3.set_source(gg);cv3.paint();
+   cv3.save();cv3.translate(320,190);cv3.scale(.52,.52);cv3.set_line_width(6);cv3.set_line_join(1);cv3.set_line_cap(1);
+   const e=UMBRA.fx.entrada('pop in',Math.min(1,ot/0.9));cv3.alpha(Math.min(e[0],ot>2.1?(2.4-ot)/.3:1));
+   UMBRA.objetos.CATALOGO[nome](cv3,UMBRA.cena.TEMAS.papel,Math.min(1,ot/0.9),ot+.3);cv3.alpha(1);cv3.restore();
+   $('mt-obj').textContent=(R.NOMES_HQ[nome]||nome)+(MCFG.arte.hq===false?' · clássico':' · alta qualidade');
+  }catch(err){console.warn(err);cancelAnimationFrame(raf);raf=null}}
+ window.motoresVis=on=>{if(on&&!raf){t0=performance.now();raf=requestAnimationFrame(quadro);desenharIdent()}else if(!on&&raf){cancelAnimationFrame(raf);raf=null}};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)motoresVis(false);else if(!$('v-motores').hidden)motoresVis(true)});
+
+ // identidade do canal
+ const ID=Object.assign({nome:'',nicho:'misterio',slogan:'',capa:'',v:0},store.get('ident',{}));
+ $('id-nicho').innerHTML=Object.entries(R.NICHOS).map(([k,n])=>`<option value="${k}">${n.nome}</option>`).join('');
+ $('id-nome').value=ID.nome;$('id-nicho').value=ID.nicho;$('id-slogan').value=ID.slogan;$('id-cap').value=ID.capa;
+ let idT=null;
+ function desenharIdent(){const nome=ID.nome||'Meu Canal',N=R.NICHOS[ID.nicho];
+  try{R.avatar($('id-av'),{nome,nicho:ID.nicho,variacao:ID.v});R.banner($('id-bn'),{nome,nicho:ID.nicho,slogan:ID.slogan||null,variacao:ID.v});
+   R.capa($('id-cp'),{titulo:ID.capa||{misterio:'Ninguém sabe a verdade',dinheiro:'E se você fosse rico',sobrevivencia:'100 dias sozinho',historia:'O rei que sumiu',ciencia:'Isso mudou tudo',curiosidades:'Você não sabia disso',terror:'Não entre aqui',ese:'E se fosse com você'}[ID.nicho],nicho:ID.nicho,variacao:ID.v})}catch(e){console.warn(e)}}
+ const mudou=()=>{ID.nome=$('id-nome').value.trim();ID.nicho=$('id-nicho').value;ID.slogan=$('id-slogan').value.trim();ID.capa=$('id-cap').value.trim();store.set('ident',ID);clearTimeout(idT);idT=setTimeout(desenharIdent,250)};
+ ['id-nome','id-slogan','id-cap'].forEach(id=>$(id).oninput=mudou);$('id-nicho').onchange=mudou;
+ $('id-var').onclick=()=>{ID.v=(ID.v+1)%3;store.set('ident',ID);desenharIdent()};
+ document.querySelector('.ident-pv').onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;
+  const cv={av:'id-av',bn:'id-bn',cp:'id-cp'}[b.dataset.s],tipo={av:'avatar',bn:'banner',cp:'capa'}[b.dataset.s];
+  const nome=`${(ID.nome||'canal').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').toLowerCase()}-${tipo}.png`;
+  b.classList.add('busy');b.disabled=true;
+  try{const blob=await R.png($(cv));
+   if(b.dataset.a==='salvar'){const uri=await salvarVideo(blob,nome);toast(uri?'✓ Salvo em Documentos › UMBRA':'✓ Download iniciado','ok')}
+   else{if(NATIVE&&PL().Share){const uri=await salvarVideo(blob,nome);await PL().Share.share({title:tipo,files:[uri],dialogTitle:'Enviar '+tipo})}
+    else if(navigator.canShare&&navigator.canShare({files:[new File([blob],nome,{type:'image/png'})]}))await navigator.share({files:[new File([blob],nome,{type:'image/png'})]});
+    else await salvarVideo(blob,nome)}}
+  catch(err){if(!/cancel|abort/i.test(String(err&&err.message)))toast('Não consegui: '+(err.message||err),'err')}
+  b.classList.remove('busy');b.disabled=false};
+})();
 function ligarPrevias(){document.querySelectorAll('video.pv').forEach(v=>{if(obsPv)obsPv.observe(v);else{v.src=v.dataset.src;v.play().catch(()=>{})}})}
 function renderMods(){
  const l=MODS.filter(m=>(fFmt==='todos'||m.f===fFmt)&&(fCat==='Todas'||m.c===fCat));
@@ -1097,7 +1273,7 @@ $('b-gerar').onclick=()=>{if(!scenes.length)return;
  const m=modeloAtual();GV.fmt=m.f==='shorts'?'shorts':'longo';
  document.querySelectorAll('#gv-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.f===GV.fmt));
  $('gv-t').textContent='Gerar vídeo · '+scenes.length+' cenas';
- gvModo('op');$('gv').classList.add('on');gvVozes();aplicarPreset({'Mistério e crime':'dark','Dinheiro':'grana','Sobrevivência':'serie','História':'doc','Curiosidades':'rapido','Ciência':'rapido'}[m.c]||'ese')};
+ gvModo('op');if(UMBRA.motores)$('gv-q').value=UMBRA.motores.cfg.anima.qualidade;$('gv').classList.add('on');gvVozes();aplicarPreset({'Mistério e crime':'dark','Dinheiro':'grana','Sobrevivência':'serie','História':'doc','Curiosidades':'rapido','Ciência':'rapido'}[m.c]||'ese')};
 $('gv-x').onclick=()=>{if(!$('gv-prog').hidden){toast('Cancele a geração antes de fechar.','err');return}$('gv').classList.remove('on');$('gv-vid').pause()};
 $('gv-fmt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;GV.fmt=b.dataset.f;document.querySelectorAll('#gv-fmt button').forEach(x=>x.classList.toggle('on',x===b));gvPrevia()};
 ['gv-est','gv-cen'].forEach(id=>$(id).onchange=gvPrevia);

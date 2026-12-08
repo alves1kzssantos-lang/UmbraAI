@@ -84,8 +84,15 @@
     };
     if (o.efeitos !== false) {
       const mix = new Float32Array(n), cache = {};
-      for (const [t0, nome, ganho] of eventosDeCenas(o.cenas)) {
+      const evs = U.impacto ? U.impacto.eventos(o.cenas, eventosDeCenas) : eventosDeCenas(o.cenas);
+      for (const [t0, nome, ganho, dur, loop] of evs) {
+        if (!SONS[nome]) continue;
         const s = cache[nome] || (cache[nome] = SONS[nome](sr)), i = Math.floor(Math.max(0, t0) * sr);
+        if (loop) { // som ambiente: repete durante a cena com entrada e saída suaves
+          const m = Math.min(n - i, Math.floor(dur * sr)), f = Math.floor(sr * 0.25), off0 = Math.floor((t0 * 7919) % 1 * s.length);
+          for (let j = 0; j < m; j++) { const a = Math.min(1, j / f, (m - j) / f); mix[i + j] += s[(j + off0) % s.length] * ganho * a; }
+          continue;
+        }
         for (let j = 0; j < s.length && i + j < n; j++) mix[i + j] += s[j] * ganho;
       }
       const b = off.createBuffer(1, n, sr); b.copyToChannel(mix, 0);
@@ -94,12 +101,14 @@
     if (o.voz) ligar(o.voz, 1);
     if (o.trilha) {
       try {
-        const m = await carregar(o.trilha, off), g = ligar(m, o.voz ? 0.16 : 0.42, 0, true);
-        g.gain.setValueAtTime(g.gain.value, Math.max(0, o.duracao - 1.6));
+        const duck = o.voz && U.impacto && !(U.motores && U.motores.cfg && U.motores.cfg.impacto && U.motores.cfg.impacto.ducking === false);
+        const m = await carregar(o.trilha, off), g = ligar(m, duck ? 0.36 : o.voz ? 0.16 : 0.42, 0, true);
+        if (duck) { const c = U.impacto.curvaDucking(o.voz, Math.max(0.2, o.duracao - 1.7), 0.36, 0.13); g.gain.setValueCurveAtTime(c, 0, Math.max(0.2, o.duracao - 1.7)); }
+        g.gain.setValueAtTime(duck ? 0.2 : g.gain.value, Math.max(0, o.duracao - 1.6));
         g.gain.linearRampToValueAtTime(0.0001, o.duracao + 0.2);
       } catch (e) { console.warn('trilha indisponível', e); }
     }
     return off.startRendering();
   }
-  U.som = { mixar, eventosDeCenas };
+  U.som = { mixar, eventosDeCenas, SONS };
 })(window.UMBRA = window.UMBRA || {});
