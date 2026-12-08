@@ -150,6 +150,38 @@ Termine com um cliffhanger que leve ao próximo episódio. Só o texto da narra�
     return MODELO_FIXO.get(idioma, MODELO_FIXO["pt"]).format(d=dia, d1=dia + 1, ev=ev)
 
 
+# ganchos de engajamento para Shorts: fazem comentar e se inscrever
+COMPLETE_A_FRASE = [
+    ("Se eu tivesse só uma coisa nessa ilha, seria", "Completa a frase nos comentários."),
+    ("O maior erro que alguém pode cometer aqui é", "Termina essa frase aí embaixo."),
+    ("Quem sobrevive a isso é porque", "Completa nos comentários, quero ver."),
+    ("A primeira coisa que eu faria no meu lugar era", "Responde nos comentários."),
+    ("Só 1% das pessoas acertaria o que vem depois de", "Chuta nos comentários antes da parte 2."),
+]
+INSCREVA = {
+    "pt": "Se inscreve agora pra não perder a parte {p} às {h}.",
+    "en": "Subscribe now so you don't miss part {p} at {h}.",
+    "es": "Suscríbete ahora para no perderte la parte {p} a las {h}.",
+}
+
+
+def shorts_engajamento(texto, horarios=("12:00", "15:00", "19:00"), idioma="pt", semente=0):
+    """3 Shorts em sequência: cada um termina chamando para a próxima parte no próximo horário,
+    e o último deixa uma frase para completar nos comentários."""
+    partes = shorts_do_episodio(texto, len(horarios))
+    rnd = random.Random(semente)
+    frase, pedido = rnd.choice(COMPLETE_A_FRASE)
+    out = []
+    for i, p in enumerate(partes):
+        p = p.replace(" O episódio completo está no canal.", "")
+        if i < len(partes) - 1:
+            p += " " + INSCREVA.get(idioma, INSCREVA["pt"]).format(p=i + 2, h=horarios[i + 1].replace(":00", "h"))
+        else:
+            p += f" {frase}... {pedido} E se inscreve pra amanhã ter mais."
+        out.append(p)
+    return out
+
+
 def shorts_do_episodio(texto, n=3):
     """Corta o roteiro em Shorts: gancho, virada e cliffhanger (cada um com 4 a 6 frases)."""
     import re

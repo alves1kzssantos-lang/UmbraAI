@@ -5,8 +5,17 @@
   "idioma": "pt",
   "total": 100,
   "estilo": "cartoon",
-  "elenco": ["heroi", "amigo"],
+  "elenco": [
+    "heroi",
+    "amigo"
+  ],
   "proximo_dia": 1,
-  "shorts_por_dia": 3,
-  "publicar": false
+  "publicar": false,
+  "fase": "shorts",
+  "horarios": [
+    "12:00",
+    "15:00",
+    "19:00"
+  ],
+  "minutos_longo": 20
 }

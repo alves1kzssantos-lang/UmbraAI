@@ -1,5 +1,9 @@
 """Fábrica do canal: produz o episódio do dia, os Shorts e as capas, e agenda tudo no YouTube.
 
+Estratégia: fase "shorts" (3 Shorts por dia às 12h, 15h e 19h, em partes que pedem inscrição e terminam
+com uma frase para completar nos comentários) até chegar a 1.000 inscritos; depois fase "longos"
+(3 vídeos de até 20 minutos por dia nos mesmos horários) para somar as 4.000 horas assistidas.
+
 Configuração em canais/<canal>.json, por exemplo:
   {"nome": "Dias Contados", "tema": "100 dias numa ilha deserta", "idioma": "pt", "total": 100,
    "estilo": "cartoon", "elenco": ["heroi", "amigo"], "proximo_dia": 1, "shorts_por_dia": 3, "publicar": false}
@@ -42,23 +46,43 @@ def produzir(cfg, saida, publicar=None):
         render.renderizar(cenas, caminho, formato, "papel", 30, modelo)
         return caminho
 
+    horarios = cfg.get("horarios", ["12:00", "15:00", "19:00"])
+    fase = cfg.get("fase", "shorts")  # "shorts" até 1.000 inscritos, depois "longos"
     base = f"dia-{dia:03d}"
     with open(os.path.join(saida, base + "-roteiro.txt"), "w", encoding="utf-8") as f:
         f.write(texto)
-    longo = video(texto, base + ".mp4", "longo")
-    capa = kit.capa(os.path.join(saida, base + "-capa.png"), f"DIA {dia}", cfg["nome"], plano["cenario"],
-                    elenco[0], objeto="exclamacao" if dia % 2 else "garrafa")
-    arquivos.append(("longo", longo, capa, ep["titulo"]))
-    for i, trecho in enumerate(series.shorts_do_episodio(texto, cfg.get("shorts_por_dia", 3)), 1):
-        sv = video(trecho.replace("O episódio completo está no canal.", CHAMADA.get(idi, CHAMADA["pt"]).format(p=dia + 1)),
-                   f"{base}-short-{i}.mp4", "shorts")
-        arquivos.append(("short", sv, None, f"{ep['titulo']} #{i} #shorts"))
+
+    if fase == "shorts":
+        # Fase 1: 3 Shorts por dia (meio-dia, 15h, 19h), em partes que puxam para a próxima e pedem inscrição
+        for i, trecho in enumerate(series.shorts_engajamento(texto, horarios, idi, dia), 1):
+            sv = video(trecho, f"{base}-short-{i}.mp4", "shorts")
+            arquivos.append(("short", sv, None, f"{ep['titulo']} (parte {i}) #shorts", horarios[i - 1], ep, trecho))
+    else:
+        # Fase 2: 3 vídeos longos por dia, um episódio em cada horário
+        minutos = cfg.get("minutos_longo", 20)
+        for i, hora in enumerate(horarios):
+            d = dia + i
+            if d > len(plano["episodios"]):
+                break
+            epi = plano["episodios"][d - 1]
+            txt = texto if i == 0 else series.roteiro(cfg["tema"], d, cfg.get("total", 100), idi, plano)
+            if minutos > 1:
+                try:
+                    from . import ideias
+                    txt = ideias.roteiro(f"{cfg['tema']}: {epi['titulo']}", minutos, idi) or txt
+                except SystemExit:
+                    pass  # sem IA configurada: usa o roteiro padrão
+            nome = f"dia-{d:03d}"
+            lv = video(txt, nome + ".mp4", "longo")
+            capa = kit.capa(os.path.join(saida, nome + "-capa.png"), f"DIA {d}", cfg["nome"], plano["cenario"],
+                            elenco[0], objeto="exclamacao" if d % 2 else "garrafa")
+            arquivos.append(("longo", lv, capa, epi["titulo"], hora, epi, txt))
 
     if publicar if publicar is not None else cfg.get("publicar"):
-        horas_curtas = ["12:00", "20:30", "10:30"]
-        for tipo, arq, cp, titulo in arquivos:
-            hora = "17:30" if tipo == "longo" else horas_curtas.pop(0) if horas_curtas else "21:30"
-            desc = f"{ep['titulo']}\n\n{cfg['nome']}: {cfg['tema']}.\n\n" + CHAMADA.get(idi, CHAMADA["pt"]).format(p=dia + 1)
+        for tipo, arq, cp, titulo, hora, epi, txt in arquivos:
+            desc = f"{epi['titulo']}\n\n{cfg['nome']}: {cfg['tema']}.\n\n" + CHAMADA.get(idi, CHAMADA["pt"]).format(p=epi["numero"] + 1)
+            if cfg.get("link_produto"):
+                desc += f"\n\n📘 {cfg.get('nome_produto', 'Material completo')}: {cfg['link_produto']}"
             upload.enviar(arq, titulo, desc, TAGS.get(idi, TAGS["pt"]).split(","), cp,
                           upload.proximo_horario(hora, plano["fuso"]), idi)
     print(json.dumps({"dia": dia, "arquivos": [a[1] for a in arquivos]}, ensure_ascii=False))
@@ -76,7 +100,8 @@ def main(argv=None):
         cfg = json.load(f)
     produzir(cfg, a.saida, a.publicar or None)
     if a.avancar:
-        cfg["proximo_dia"] = cfg.get("proximo_dia", 1) + 1
+        passo = len(cfg.get("horarios", [0, 0, 0])) if cfg.get("fase") == "longos" else 1
+        cfg["proximo_dia"] = cfg.get("proximo_dia", 1) + passo
         with open(a.config, "w", encoding="utf-8") as f:
             json.dump(cfg, f, ensure_ascii=False, indent=2)
 
