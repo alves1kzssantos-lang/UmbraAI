@@ -167,6 +167,60 @@ def _capitulos(texto, minutos):
     return out
 
 
+# ---------- formatos prontos: estrutura de história testada, para Shorts e vídeo longo ----------
+FORMATOS_PRONTOS = {
+    "rico": {
+        "nome": "E se eu ficasse rico do dia pra noite?", "categoria": "Dinheiro", "shorts": "14", "longo": "20", "trilha": "leve",
+        "estrutura": ["Gancho: o dinheiro aparece do nada", "Dia 1: a euforia", "Dia 2: todo mundo aparece",
+                      "Dia 3: o primeiro problema", "A virada: o que quase ninguém sabe", "Final: frase para completar"],
+        "shorts_texto": ("Imagine acordar amanhã com 10 milhões de reais na conta. Sem aviso. Sem explicação. "
+                         "No primeiro dia, você compra tudo o que sempre quis. Carro, celular, roupa nova. "
+                         "No segundo dia, o seu telefone não para de tocar. Parentes que você nem conhecia. Amigos que tinham sumido. "
+                         "No terceiro dia, o banco liga: você precisa provar de onde veio esse dinheiro. E é aí que começa o problema. "
+                         "Muita gente que ganha na loteria conta que o dinheiro trouxe mais confusão do que imaginava. "
+                         "E você? Se ficasse rico do dia pra noite, a primeira coisa que faria seria... Completa nos comentários."),
+        "longo_texto": ("Imagine acordar amanhã com 10 milhões de reais na conta. Sem aviso, sem herança, sem explicação.\n\n"
+                        "Você abre o aplicativo do banco três vezes, achando que é erro. Não é. O dinheiro está ali, e agora a sua vida vai mudar de um jeito que pouca gente imagina.\n\n"
+                        "No primeiro dia, vem a euforia. Você pede demissão por mensagem, compra o carro que via na internet e paga um jantar caro para os amigos. Parece um filme.\n\n"
+                        "No segundo dia, o telefone não para. Primos distantes, colegas de escola, vizinhos. Todo mundo tem uma emergência, um projeto ou um negócio imperdível para você investir.\n\n"
+                        "No terceiro dia, chega a parte que ninguém conta. O banco pede a origem do dinheiro. A Receita Federal quer saber quanto imposto você vai pagar. E um advogado avisa: gastar sem planejar é o caminho mais rápido para perder tudo.\n\n"
+                        "Na primeira semana, você descobre que dinheiro rápido não vem com manual. Quem já passou por isso costuma repetir o mesmo conselho: guardar a maior parte, não contar para ninguém e só tomar grandes decisões depois de alguns meses.\n\n"
+                        "Depois de um mês, a pergunta deixa de ser o que comprar e passa a ser quem você quer ser. Porque o dinheiro só aumenta o que você já é.\n\n"
+                        "E você? Se ficasse rico do dia pra noite, a primeira coisa que faria seria... Escreve nos comentários e se inscreve para a próxima simulação."),
+    },
+    "golpe": {"nome": "E se você fosse o maior estelionatário do Brasil?", "categoria": "Mistério e crime", "shorts": "11", "longo": "10", "trilha": "sombrio",
+              "estrutura": ["Gancho: a mentira perfeita", "Como o esquema cresce", "O primeiro deslize", "A investigação", "A pena e a lição"]},
+    "dias": {"nome": "100 dias numa ilha deserta", "categoria": "Sobrevivência", "shorts": "02", "longo": "01", "trilha": "aventura",
+             "estrutura": ["Gancho: o naufrágio", "Água e abrigo", "O primeiro perigo", "A virada", "Cliffhanger para o próximo dia"]},
+    "top5": {"nome": "Top 5 lugares proibidos do mundo", "categoria": "Curiosidades", "shorts": "13", "longo": "07", "trilha": "aventura",
+             "estrutura": ["Gancho: o número 1 parece mentira", "Do 5 ao 2, um fato forte em cada", "O número 1", "Pergunta para os comentários"]},
+    "sabia": {"nome": "Você sabia que o polvo tem 3 corações?", "categoria": "Curiosidades", "shorts": "18", "longo": "17", "trilha": "leve",
+              "estrutura": ["Gancho: o fato estranho", "Por que acontece", "O fato ainda mais estranho", "Pergunta para os comentários"]},
+    "escolha": {"nome": "Você prefere ser invisível ou ler mentes?", "categoria": "Conversa", "shorts": "19", "longo": "07", "trilha": "leve",
+                "estrutura": ["Gancho: 5 segundos para escolher", "Lado A: vantagens e o problema", "Lado B: vantagens e o problema", "Votação nos comentários"]},
+    "historia": {"nome": "Como a Nintendo começou vendendo baralho", "categoria": "História", "shorts": "04", "longo": "08", "trilha": "aventura",
+                 "estrutura": ["Gancho: o começo improvável", "A primeira grande aposta", "O quase fracasso", "A virada", "Onde está hoje"]},
+    "misterio": {"nome": "O barulho no porão que ninguém explicou", "categoria": "Mistério e crime", "shorts": "16", "longo": "10", "trilha": "sombrio",
+                 "estrutura": ["Gancho: o primeiro barulho", "As tentativas de explicar", "O detalhe que não fecha", "Final em aberto"]},
+}
+
+
+def pacote_pronto(chave, minutos=0.75, idioma="pt", link=None, produto=None):
+    """Pacote completo a partir de um formato pronto, com o modelo animado certo para Shorts ou vídeo longo."""
+    f = FORMATOS_PRONTOS[chave]
+    pk = pacote(f["nome"], minutos, idioma, link, produto)
+    texto = f.get("shorts_texto" if minutos < 1 else "longo_texto")
+    if texto and not os.environ.get("UMBRA_API_KEY"):
+        pk["roteiro"] = texto
+        frases = [x for x in re.split(r"(?<=[.!?])\s+", texto) if x]
+        pk["gancho"] = frases[0]
+        pk["shorts"] = series.shorts_do_episodio(texto, 3) if minutos >= 1 else []
+    pk["template_sugerido"] = f["shorts"] if minutos < 1 else f["longo"]
+    pk["estrutura"] = f["estrutura"]
+    pk["trilha"] = f["trilha"]
+    return pk
+
+
 # modelos irmãos: mesmo clima, formato nativo vertical (Shorts) ou horizontal (vídeo longo)
 PARES = {"01": "02", "07": "09", "08": "03", "10": "11", "15": "05", "17": "18", "20": "04"}
 
@@ -229,7 +283,7 @@ def cacar(assunto, idioma="pt", regiao="BR", n=25, dias=60):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="umbra_motor.ideias")
-    ap.add_argument("acao", choices=["pacote", "cacar", "sugerir"])
+    ap.add_argument("acao", choices=["pacote", "pronto", "cacar", "sugerir"])
     ap.add_argument("texto", nargs="?", default="")
     ap.add_argument("--minutos", default="1", help="shorts, 1, 2, 3, 5, 10 ou 20")
     ap.add_argument("--idioma", default="pt")
@@ -242,6 +296,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.acao == "pacote":
         out = pacote(a.texto, (DURACOES[a.minutos] if a.minutos in DURACOES else float(a.minutos)), a.idioma, a.link, a.produto)
+    elif a.acao == "pronto":
+        out = pacote_pronto(a.texto or "rico", DURACOES[a.minutos] if a.minutos in DURACOES else float(a.minutos), a.idioma, a.link, a.produto)
     elif a.acao == "cacar":
         out = cacar(a.texto, a.idioma)
     else:
@@ -250,13 +306,13 @@ def main(argv=None):
     if a.saida:
         open(a.saida, "w", encoding="utf-8").write(s)
     print(s)
-    if a.acao == "pacote" and a.render:
+    if a.acao in ("pacote", "pronto") and a.render:
         from . import html_render, voz
         fmt = "vertical" if out["duracao_min"] < 1 else "horizontal"
         mod = a.modelo or par_no_formato(out["template_sugerido"], fmt)
         modelo = voz.achar_modelo()
         modelo = modelo if modelo and voz.piper_disponivel() else None
-        html_render.renderizar(mod, out["roteiro"], a.render, fmt, 30, modelo)
+        html_render.renderizar(mod, out["roteiro"], a.render, fmt, 30, modelo, trilha_fundo=out.get("trilha", "sombrio"))
         print("Vídeo:", a.render)
 
 

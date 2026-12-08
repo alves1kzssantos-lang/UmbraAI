@@ -358,7 +358,8 @@ def aplicar_estilo(cenas, estilo="palito", cenario=None, elenco=("heroi", "amigo
     return cenas
 
 
-def renderizar(cenas, saida, formato="longo", tema="papel", fps=30, modelo_voz=None, musica=None, marca=True, aviso=print):
+def renderizar(cenas, saida, formato="longo", tema="papel", fps=30, modelo_voz=None, musica=None, marca=True, aviso=print,
+               efeitos=True, trilha_fundo="sombrio"):
     W, H = FORMATOS[formato]
     shorts = formato == "shorts"
     tm = TEMAS[tema]
@@ -411,17 +412,36 @@ def renderizar(cenas, saida, formato="longo", tema="papel", fps=30, modelo_voz=N
             fh.writelines(f"file '{p}'\n" for p in partes)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista, voz_wav], check=True)
         trilhas.append(voz_wav)
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", video_mudo]
-    for t in trilhas:
-        cmd += ["-i", t]
+    return _juntar_audio(video_mudo, saida, trilhas[0] if trilhas else None, cenas, total, musica, efeitos, trilha_fundo)
+
+
+def _juntar_audio(video_mudo, saida, voz_wav, cenas_ou_linhas, total, musica=None, efeitos=True, trilha_fundo="sombrio", html=False):
+    """Mistura narração, efeitos sonoros e trilha (ou música enviada) e grava o MP4 final."""
+    from . import sfx
+    entradas, filtros, n = [], [], 1
+    if voz_wav:
+        entradas += ["-i", voz_wav]
+        filtros.append(f"[{n}:a]aformat=channel_layouts=stereo,aresample=44100,volume=1.0[v{n}]")
+        n += 1
+    if efeitos:
+        ev, _ = (sfx.eventos_de_linhas if html else sfx.eventos_de_cenas)(cenas_ou_linhas)
+        fx_wav = os.path.join(os.path.dirname(video_mudo), "efeitos.wav")
+        sfx.mixar(ev, total, fx_wav, None if (musica and os.path.exists(musica)) else trilha_fundo)
+        entradas += ["-i", fx_wav]
+        filtros.append(f"[{n}:a]volume={0.55 if voz_wav else 0.9}[v{n}]")
+        n += 1
     if musica and os.path.exists(musica):
-        cmd += ["-stream_loop", "-1", "-i", musica]
-    if trilhas and musica and os.path.exists(musica):
-        cmd += ["-filter_complex", "[2:a]volume=0.12[m];[1:a][m]amix=inputs=2:duration=first[a]", "-map", "0:v", "-map", "[a]"]
-    elif trilhas:
-        cmd += ["-map", "0:v", "-map", "1:a"]
-    elif musica and os.path.exists(musica):
-        cmd += ["-map", "0:v", "-map", "1:a", "-af", "volume=0.25"]
-    cmd += ["-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", saida] if (trilhas or musica) else ["-c", "copy", saida]
+        entradas += ["-stream_loop", "-1", "-i", musica]
+        filtros.append(f"[{n}:a]aformat=channel_layouts=stereo,aresample=44100,volume={0.12 if voz_wav else 0.3}[v{n}]")
+        n += 1
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", video_mudo] + entradas
+    if n == 1:
+        cmd += ["-c", "copy", saida]
+    else:
+        rot = "".join(f"[v{k}]" for k in range(1, n))
+        fc = ";".join(filtros) + f";{rot}amix=inputs={n - 1}:duration=longest:normalize=0[a]"
+        cmd += ["-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-t", f"{total:.3f}", saida]
     subprocess.run(cmd, check=True)
     return saida
+

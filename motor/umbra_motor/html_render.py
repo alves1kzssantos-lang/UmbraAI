@@ -100,7 +100,8 @@ def formato_do_template(tid):
     return m.group(1) if m else "vertical"
 
 
-def renderizar(tid, roteiro, saida, formato=None, fps=30, modelo_voz=None, marca="", aviso=print):
+def renderizar(tid, roteiro, saida, formato=None, fps=30, modelo_voz=None, marca="", aviso=print, efeitos=True,
+               trilha_fundo="sombrio", musica=None):
     linhas = _linhas(roteiro)
     tmp = tempfile.mkdtemp(prefix="umbra_html_")
     audios = []
@@ -139,18 +140,19 @@ def renderizar(tid, roteiro, saida, formato=None, fps=30, modelo_voz=None, marca
         ff.stdin.close()
         ff.wait()
         os.remove(pagina)
+    voz_wav = None
     if audios:
         partes = []
-        for j, (w, d) in enumerate(audios):
-            pp = os.path.join(tmp, f"p{j:03d}.wav")
+        for j2, (w, d) in enumerate(audios):
+            pp = os.path.join(tmp, f"p{j2:03d}.wav")
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", w, "-af", f"apad=whole_dur={d:.3f}", "-ar", "22050", "-ac", "1", pp], check=True)
             partes.append(pp)
         lista = os.path.join(tmp, "l.txt")
         open(lista, "w").writelines(f"file '{x}'\n" for x in partes)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista, "-i", mudo,
-                        "-map", "1:v", "-map", "0:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", saida], check=True)
-    else:
-        os.replace(mudo, saida)
+        voz_wav = os.path.join(tmp, "voz.wav")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista, voz_wav], check=True)
+    from .render import _juntar_audio
+    _juntar_audio(mudo, saida, voz_wav, linhas, total, musica, efeitos, trilha_fundo, html=True)
     return saida
 
 
