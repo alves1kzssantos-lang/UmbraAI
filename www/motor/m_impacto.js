@@ -84,6 +84,7 @@
       if (i > 0 && U.anima) { const tr = U.anima.transicaoDe(c), s = TRANS[tr] || 'whoosh'; ev.push([t - (s === 'swell' ? 0.9 : 0.06), s, s === 'swell' ? 0.45 : 0.5]); }
       (OBJETO[c.objeto] || []).forEach(([d, s, g]) => ev.push([t + d, s, g]));
       if (i === 0) ev.push([0, 'sub', 0.7]);
+      if (c.layout === 'decisao') { ev.push([t + 0.25, 'tictac', 0.7], [t + 2.25, 'tictac', 0.7], [t + Math.max(0.6, c.duracao - 0.35), 'ding', 0.55]); }
       if (c._cenario === 'tempestade') for (let k = Math.ceil(t / 4.3) * 4.3; k < t + c.duracao; k += 4.3) ev.push([k, 'trovao', 0.7]); // junto com o relâmpago do cenário
       if (amb && AMBIENTE[c._cenario]) AMBIENTE[c._cenario].forEach(([s, g]) => ev.push([t, s, g * 0.55, c.duracao, true]));
       t += c.duracao;

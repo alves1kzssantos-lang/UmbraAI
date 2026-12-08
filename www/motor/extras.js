@@ -272,6 +272,33 @@
 
   // ======================= LAYOUTS NOVOS =======================
   const layouts = {
+    /** Short interativo: o espectador escolhe A ou B, com contagem regressiva e chamada para comentar. */
+    decisao(ctx, tema, cena, tempo, W, H, shorts, chao, s, boneco) {
+      const d = Math.max(2.5, cena.duracao || 4), k = fx.clamp(tempo / 0.45), e = back(k), A = [0.16, 0.45, 0.98], B = [0.95, 0.2, 0.25];
+      ctx.set_source_rgb(0.03, 0.03, 0.05); ctx.paint();
+      const painel = (i, cor, letra, txt) => {
+        ctx.save(); const [x, y, w, h] = shorts ? [0, i ? H / 2 : 0, W, H / 2] : [i ? W / 2 : 0, 0, W / 2, H];
+        const off = (1 - e) * (shorts ? (i ? H * 0.5 : -H * 0.5) : (i ? W * 0.5 : -W * 0.5));
+        ctx.translate(shorts ? 0 : off, shorts ? off : 0); ctx.rectangle(x, y, w, h);
+        const g = ctx.linear(x, y, x + w, y + h); g.add_color_stop_rgb(0, ...cor.map(v => Math.min(1, v * 1.15))); g.add_color_stop_rgb(1, ...cor.map(v => v * 0.55)); ctx.set_source(g); ctx.fill();
+        for (let j = 0; j < 9; j++) { ctx.arc(x + w * ((j * 0.37 + i * 0.2) % 1), y + h * ((j * 0.61) % 1), 40 + j * 12, 0, 2 * PI); ctx.set_source_rgba(1, 1, 1, 0.04); ctx.fill(); }
+        const cx = x + w / 2, cy = y + h * (shorts ? (i ? 0.58 : 0.42) : 0.42), pulso = 1 + 0.04 * Math.sin(tempo * 6 + i * 3);
+        ctx.save(); ctx.translate(cx, cy - (shorts ? 150 : 170)); ctx.scale(pulso, pulso); ctx.arc(0, 0, 70, 0, 2 * PI); ctx.set_source_rgb(1, 1, 1); ctx.fill();
+        ctx.select_font_face('Anton', 0, 1); ctx.set_font_size(96); const lw = ctx.text_extents(letra).x_advance; ctx.set_source_rgb(...cor.map(v => v * 0.7)); ctx.move_to(-lw / 2, 34); ctx.show_text(letra); ctx.restore();
+        const t2 = txt.toUpperCase(), tm = U.cena.caber(ctx, t2, shorts ? 124 : 96, w * 0.86); ctx.select_font_face('Anton', 0, 1); ctx.set_font_size(tm); const tw = ctx.text_extents(t2).x_advance;
+        ctx.move_to(cx - tw / 2, cy + tm * 0.35); ctx.text_path(t2); ctx.set_source_rgb(0.02, 0.02, 0.03); ctx.set_line_width(tm * 0.14); ctx.set_line_join(1); ctx.stroke_preserve(); ctx.set_source_rgb(1, 1, 1); ctx.fill();
+        ctx.restore();
+      };
+      painel(0, A, 'A', cena.opA || 'Opção A'); painel(1, B, 'B', cena.opB || 'Opção B');
+      // contagem regressiva no meio
+      const cx = W / 2, cy = shorts ? H / 2 : H * 0.5, resta = Math.max(0, d - tempo), n = Math.max(1, Math.ceil(resta / (d / 3))), kk = back(fx.clamp((tempo - 0.3) / 0.4));
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(kk, kk);
+      ctx.arc(0, 0, 92, 0, 2 * PI); ctx.set_source_rgb(0.03, 0.03, 0.05); ctx.fill(); ctx.arc(0, 0, 92, 0, 2 * PI); ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(8); ctx.stroke();
+      ctx.arc(0, 0, 92, -PI / 2, -PI / 2 + 2 * PI * (resta / d)); ctx.set_source_rgb(1, 0.84, 0.1); ctx.set_line_width(12); ctx.set_line_cap(1); ctx.stroke();
+      ctx.select_font_face('Anton', 0, 1); ctx.set_font_size(110); const nw = ctx.text_extents(String(n)).x_advance; ctx.set_source_rgb(1, 1, 1); ctx.move_to(-nw / 2, 40); ctx.show_text(String(n)); ctx.restore();
+      const a2 = fx.clamp((tempo - 0.8) / 0.4); if (a2 > 0) { const t3 = 'COMENTA A OU B 👇'; ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(shorts ? 46 : 40); const w3 = ctx.text_extents(t3).x_advance, y3 = shorts ? H * 0.955 : H * 0.92;
+        ctx.save(); ctx.alpha(a2); U.cenarios.rrect(ctx, cx - w3 / 2 - 28, y3 - 50, w3 + 56, 72, 36); ctx.set_source_rgb(1, 1, 1); ctx.fill(); ctx.set_source_rgb(0.03, 0.03, 0.05); ctx.move_to(cx - w3 / 2, y3); ctx.show_text(t3); ctx.restore(); ctx.alpha(1); }
+    },
     /** Formato "níveis": cartão gigante do nível com a faixa de salário e moedas subindo. */
     nivel(ctx, tema, cena, tempo, W, H, shorts, chao, s, boneco) {
       const n = cena.nivel || 1, k = back(fx.clamp(tempo / 0.55)), cx = W / 2, cy = shorts ? H * 0.36 : H * 0.42;

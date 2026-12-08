@@ -30,11 +30,11 @@
   function bola(ctx, x, y, r, cor) { ctx.arc(x, y, r, 0, 2 * PI); ctx.set_source_rgb(...cor); ctx.fill(); }
   /** boca e olhos simples, usados por vários estilos */
   function rostoSimples(ctx, cx, cy, r, s, emocao, olhar, fala, tinta, opt = {}) {
-    const ox = olhar * r * 0.12, k = { surpreso: 1.25, assustado: 1.3, triste: 0.9 }[emocao] || 1, ey = cy - r * (opt.altura || 0.08);
+    const ox = olhar * r * 0.12, k = { surpreso: 1.25, assustado: 1.3, triste: 0.9 }[emocao] || 1, ey = cy - r * (opt.altura || 0.08), pis = 1 - 0.9 * (U._piscar || 0);
     for (const dx of [-1, 1]) {
       const ex = cx + dx * r * (opt.sep || 0.32) + ox;
-      if (opt.olhos === 'oval') { ctx.save(); ctx.translate(ex, ey); ctx.scale(1, 1.35 * k); ctx.arc(0, 0, r * 0.13, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(...tinta); ctx.fill(); }
-      else bola(ctx, ex, ey, r * (opt.tam || 0.09) * k, tinta);
+      if (opt.olhos === 'oval') { ctx.save(); ctx.translate(ex, ey); ctx.scale(1, 1.35 * k * pis); ctx.arc(0, 0, r * 0.13, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(...tinta); ctx.fill(); }
+      else if (opt.tam !== 0) { ctx.save(); ctx.translate(ex, ey); ctx.scale(1, pis); ctx.arc(0, 0, r * (opt.tam || 0.09) * k, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(...tinta); ctx.fill(); }
       if (opt.brilho) bola(ctx, ex - r * 0.03, ey - r * 0.05, r * 0.035, [1, 1, 1]);
       if (emocao === 'triste' || emocao === 'assustado' || emocao === 'bravo') {
         const inc = (emocao === 'bravo' ? 0.4 : -0.35) * dx; ctx.save(); ctx.translate(ex, ey - r * 0.26); ctx.rotate(inc); ctx.rectangle(-r * 0.14, -r * 0.03, r * 0.28, r * 0.06); ctx.restore(); ctx.set_source_rgb(...tinta); ctx.fill();
@@ -112,8 +112,10 @@
       ctx.curve_to(cx + r * 0.7, cy - r * 0.6, cx - r * 0.2, cy - r * 0.75, cx - r * 1.02, cy - r * 0.05); ctx.set_source_rgb(...cab); ctx.fill();
       const ox = ol * r * 0.1, k = { surpreso: 1.25, assustado: 1.3 }[em] || 1;
       for (const dx of [-1, 1]) { const ex = cx + dx * r * 0.33 + ox, ey = cy + r * 0.02;
-        ctx.save(); ctx.translate(ex, ey); ctx.scale(1, 1.15 * k); ctx.arc(0, 0, r * 0.2, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(1, 1, 1); ctx.fill();
-        bola(ctx, ex + ol * r * 0.05, ey + r * 0.02, r * 0.11, tr.olhos || [0.3, 0.2, 0.12]); bola(ctx, ex + ol * r * 0.05, ey + r * 0.02, r * 0.055, [0.05, 0.05, 0.06]); bola(ctx, ex + ol * r * 0.02, ey - r * 0.03, r * 0.03, [1, 1, 1]);
+        const pis = 1 - 0.92 * (U._piscar || 0);
+        if (pis > 0.3) { ctx.save(); ctx.translate(ex, ey); ctx.scale(1, 1.15 * k * pis); ctx.arc(0, 0, r * 0.2, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(1, 1, 1); ctx.fill();
+        bola(ctx, ex + ol * r * 0.05, ey + r * 0.02, r * 0.11, tr.olhos || [0.3, 0.2, 0.12]); bola(ctx, ex + ol * r * 0.05, ey + r * 0.02, r * 0.055, [0.05, 0.05, 0.06]); bola(ctx, ex + ol * r * 0.02, ey - r * 0.03, r * 0.03, [1, 1, 1]); }
+        else { ctx.move_to(ex - r * 0.18, ey); ctx.curve_to(ex - r * 0.06, ey + r * 0.07, ex + r * 0.06, ey + r * 0.07, ex + r * 0.18, ey); ctx.set_source_rgb(...escurece(pele, 0.5)); ctx.set_line_width(r * 0.045); ctx.set_line_cap(1); ctx.stroke(); }
         const inc = ({ triste: -0.3, assustado: -0.3, bravo: 0.35 }[em] || 0) * dx; ctx.save(); ctx.translate(ex, ey - r * 0.34 * k); ctx.rotate(inc); U.util.rrect(ctx, -r * 0.17, -r * 0.04, r * 0.34, r * 0.08, r * 0.04); ctx.restore(); ctx.set_source_rgb(...escurece(cab, 0.2)); ctx.fill(); }
       const my = cy + r * 0.48;
       if (fa > 0.3 || em === 'surpreso' || em === 'assustado') { ctx.save(); ctx.translate(cx + ox, my); ctx.scale(1, 0.5 + Math.max(fa, 0.5) * 0.7); ctx.arc(0, 0, r * 0.14, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(0.5, 0.1, 0.14); ctx.fill(); }
@@ -194,10 +196,19 @@
 
   // liga os estilos no desenho do personagem
   const original = U.personagem.desenhar;
+  /** vida: respiração, balanço leve e piscar (cada personagem no seu ritmo) */
+  function vida(x) {
+    const t = U._t == null ? performance.now() / 1000 : U._t, sem = (Math.abs(x) * 0.013) % 7;
+    const ciclo = (t + sem) % 3.6, pis = ciclo < 0.16 ? Math.sin(Math.PI * ciclo / 0.16) : (ciclo > 1.9 && ciclo < 2.02 && sem > 3.5 ? Math.sin(Math.PI * (ciclo - 1.9) / 0.12) : 0);
+    return { resp: Math.sin((t + sem) * 2.1) * 0.5 + 0.5, bal: Math.sin((t + sem) * 0.9), pis };
+  }
   U.personagem.desenhar = function (ctx, x, y, s, pose, traje, emocao = 'neutro', olhar = 1, fala = 0) {
-    const f = traje && traje.estilo && SKINS[traje.estilo];
-    if (!f) return original(ctx, x, y, s, pose, traje, emocao, olhar, fala);
-    ctx.save(); try { f(ctx, x, y, s, pose, traje, emocao, olhar, fala); } finally { ctx.restore(); }
+    const f = traje && traje.estilo && SKINS[traje.estilo], v = vida(x), pe = y + (COXA + CANELA) * s * 0.97;
+    const antes = U._piscar; U._piscar = v.pis;
+    ctx.save();
+    ctx.translate(x, pe); ctx.rotate(v.bal * 0.012 + (fala > 0.3 ? Math.sin((U._t || 0) * 9) * 0.006 : 0)); ctx.scale(1 + v.resp * 0.006, 1 + v.resp * 0.016); ctx.translate(-x, -pe);
+    try { if (f) f(ctx, x, y, s, pose, traje, emocao, olhar, fala); else original(ctx, x, y, s, pose, traje, emocao, olhar, fala); }
+    finally { ctx.restore(); U._piscar = antes; }
   };
 
   // ---------- elenco novo: personagens em alta, cada um num estilo ----------

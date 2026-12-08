@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#000000">
 <title>UMBRA AI</title>
 <style>
+@font-face{font-family:Anton;font-weight:100 900;font-display:swap;src:url(fontes/Anton-Regular.ttf)}@font-face{font-family:"Archivo Black";font-weight:100 900;font-display:swap;src:url(fontes/ArchivoBlack-Regular.ttf)}
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fontes/Inter-Regular.otf)}
 @font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fontes/Inter-Medium.otf)}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fontes/Inter-SemiBold.otf)}
@@ -651,6 +652,7 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
    <p class="note" id="gv-voz-n"></p>
    <label for="gv-q">Qualidade</label><select id="gv-q"><option value="1080">Full HD 1080p</option><option value="1080-60">Full HD 60 fps (ultra fluido)</option><option value="1440">2K QHD (máxima nitidez)</option><option value="720">HD 720p (mais rápido)</option></select>
    <div class="chk"><label><input type="checkbox" id="gv-cta" checked> Cartão final "Inscreva-se"</label><label><input type="checkbox" id="gv-grao"> Grão de filme</label></div>
+   <div class="chk"><label><input type="checkbox" id="gv-int"> Short interativo: o público escolhe A ou B</label><label><input type="checkbox" id="gv-leglongo"> Legenda também no vídeo longo</label></div>
    <label class="gv-auto"><input type="checkbox" id="gv-auto" checked><span><b>Piloto automático</b><small>Faz a thumb, o título e o SEO, e posta no seu canal quando a publicação estiver conectada.</small></span></label>
    <button class="go" type="button" id="gv-go" style="margin-top:16px">Gerar vídeo</button>
   </div>
@@ -1622,7 +1624,7 @@ async function posProducao(r,tema){const auto=$('gv-auto').checked,MO=GV.modelo?
  pipe('tit','feito',(pac.titulo||'').length+' caracteres');pipe('seo','feito',(pac.tags||[]).length+' tags');
  pipe('thu','fazendo');const cv=document.createElement('canvas');
  const nA=typeof nichoArte==='function'&&GV.modelo?nichoArte(GV.modelo):'ese';
- UMBRA.arte.capa(cv,{titulo:pac.thumb||textoThumb(pac.titulo||tema),nicho:nA,variacao:Math.floor(Math.random()*6),personagem:MO?MO.personagem:null});
+ UMBRA.arte.capa(cv,{titulo:pac.titulo||tema,texto:pac.thumb||null,nicho:nA,variacao:Math.floor(Math.random()*6),personagem:MO?MO.personagem:null});
  GV.capaBlob=await UMBRA.arte.png(cv);GV.capaUrl=URL.createObjectURL(GV.capaBlob);GV.pac=pac;pipe('thu','feito','1280×720');
  let link='';
  if(CX.ok_yp){pipe('pos','fazendo','enviando…');try{const id=await ytEnviar(r.blob,{titulo:pac.titulo,descricao:pac.descricao,tags:pac.tags},store.get('piloto',{}).quando||'privado');
@@ -1635,6 +1637,13 @@ async function posProducao(r,tema){const auto=$('gv-auto').checked,MO=GV.modelo?
  $('gv-pac').onclick=async e=>{const b=e.target.closest('[data-c]');if(!b)return;
   if(b.dataset.c==='i'){const u=await salvarVideo(GV.capaBlob,'thumb-'+Date.now()+'.png');toast(u?'✓ Thumb salva':'✓ Download iniciado','ok');return}
   try{await navigator.clipboard.writeText(b.dataset.c==='t'?pac.titulo:pac.descricao+'\n\n'+(pac.tags||[]).join(', '));toast('✓ Copiado','ok')}catch(_){toast('Não consegui copiar.','err')}}}
+/* ---------- short interativo: uma decisão A ou B no meio do vídeo ---------- */
+const PARES={Dinheiro:['guardar tudo','gastar tudo'],Mistério:['abrir a porta','ir embora'],Dark:['olhar para trás','correr'],Terror:['entrar na casa','chamar a polícia'],'True crime':['confiar nele','denunciar'],Sobrevivência:['construir abrigo','procurar comida'],Hipóteses:['aceitar','recusar'],'Em alta':['pagar à vista','parcelar em 48x'],Drama:['perdoar','ir embora'],Tecnologia:['confiar na IA','desligar tudo']};
+async function decisaoPara(texto){const MO=GV.modelo?UMBRA.modelos.PORID[GV.modelo]:null;
+ if(cfg().key&&cfg().model){try{const t=await ask(`Leia este roteiro de Short e crie UMA decisão para o público, com duas opções curtas (até 4 palavras cada), que aumente os comentários. Responda só JSON {"a":"...","b":"..."}. Roteiro: ${texto.slice(0,1500)}`,null,{max:200});const j=JSON.parse(t.match(/\{[\s\S]*\}/)[0]);if(j.a&&j.b)return [j.a,j.b]}catch(e){}}
+ return PARES[MO&&MO.nicho]||['arriscar','desistir']}
+async function roteiroInterativo(){const fr=scenes.map(x=>x.nar);if(fr.length<4)return fr.join(' ');const [a,b]=await decisaoPara(fr.join(' '));
+ const i=Math.max(2,Math.round(fr.length*0.55));const out=fr.slice(0,i);out.push(`E você? Você decide: A, ${a}, ou B, ${b}?`);out.push(...fr.slice(i));out.push('Comenta A ou B. A resposta muda tudo.');return out.join(' ')}
 function ligarPrevias(){document.querySelectorAll('video.pv').forEach(v=>{if(obsPv)obsPv.observe(v);else{v.src=v.dataset.src;v.play().catch(()=>{})}})}
 function renderMods(){
  const l=MODS.filter(m=>(fFmt==='todos'||m.f===fFmt)&&(fCat==='Todas'||m.c===fCat));
@@ -1739,7 +1748,8 @@ $('gv-go').onclick=async()=>{GV.cancel=false;GV.pac=null;gvModo('prog');$('gv-ba
  const tema=($('c-topic').value||modeloAtual().n).trim();
  const pre=UMBRA.extras.PRESETS[gvPreset]||{};ouvir.pause();
  const MO=GV.modelo?UMBRA.modelos.opcoes(GV.modelo):{};
- try{const r=await UMBRA.gerarVideo({roteiro:scenes.map(x=>x.nar).join(' '),formato:GV.fmt,estilo:$('gv-est').value,tema:pre.tema,cenario:MO.cenario||pre.cenario||null,elenco:GV.elenco||MO.elenco,cenarioFixo:$('gv-cen').value||null,
+ const rotFinal=$('gv-int').checked&&GV.fmt==='shorts'?await roteiroInterativo():scenes.map(x=>x.nar).join(' ');
+ try{const r=await UMBRA.gerarVideo({roteiro:rotFinal,legendaLongo:$('gv-leglongo').checked,formato:GV.fmt,estilo:$('gv-est').value,tema:pre.tema,cenario:MO.cenario||pre.cenario||null,elenco:GV.elenco||MO.elenco,cenarioFixo:$('gv-cen').value||null,
    legenda:$('gv-leg').value,vinheta:pre.vinheta,grao:$('gv-grao').checked,serie:pre.serie,cta:$('gv-cta').checked,particulas:pre.particulas===false?false:true,
    trilha:$('gv-tri').value||null,qualidade:$('gv-q').value,eleven:$('gv-voz').value&&CX.el?{chave:CX.el,vozId:$('gv-voz').value}:null,
    marca:CX.ytCanal||'',previa:$('gv-pv'),cancelado:()=>GV.cancel},(etapa,k,resta)=>{

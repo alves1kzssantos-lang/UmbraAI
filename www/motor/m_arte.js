@@ -355,42 +355,95 @@
     return canvas;
   }
 
-  const ESTILOS_CAPA = ['Reação', 'Espelhada', 'Seta e círculo', 'Versus', 'Destaque', 'Ranking'];
+  // ---------- texto de thumb profissional ----------
+  const PARADAS_T = /^(A|O|AS|OS|DE|DA|DO|DAS|DOS|E|EM|NO|NA|NOS|NAS|UM|UMA|QUE|COM|PARA|POR|SE|É|SEU|SUA|COMO|ESSE|ESSA|ISSO|ELE|ELA|FOI|TEM|SER|NÃO|AO|À|JÁ|SÓ|MAIS|QUANDO|CADA|NÍVEL|VIDA|BRASIL)$/;
+  const GANCHOS = {
+    terror: ['NÃO ENTRE', 'ELE VOLTOU', 'NUNCA FAÇA ISSO', 'FOI REAL'], misterio: ['NINGUÉM EXPLICA', 'SUMIU', 'A VERDADE', 'CASO REAL'],
+    dinheiro: ['PERDEU TUDO', 'FICOU RICO', 'R$ 0 → R$ 1 MI', 'O SEGREDO'], sobrevivencia: ['DIA 100', 'SOBREVIVI?', 'SEM VOLTA'],
+    historia: ['A QUEDA', 'O FIM', 'NINGUÉM CONTA'], ciencia: ['IMPOSSÍVEL?', 'ISSO EXISTE', 'MUDOU TUDO'], curiosidades: ['VOCÊ SABIA?', 'NÃO É O QUE PARECE'], ese: ['E SE...?', 'O QUE ACONTECE?'] };
+  /** Transforma o título em texto de thumb com gancho: 2 a 4 palavras fortes + palavra de impacto destacada. */
+  function gancho(titulo, nicho = 'ese', semente = 0) {
+    let T = String(titulo || '').toUpperCase().replace(/[“”"#|]/g, ' ').replace(/\s+/g, ' ').trim();
+    const pergunta = /\?\s*$/.test(T) || /^E SE /.test(T);
+    T = T.replace(/[!.?]+$/g, '').trim();
+    if (T.includes(':')) { const [a2, b2] = T.split(':'); T = (a2.split(' ').length >= 2 ? a2 : b2).trim(); }
+    const fim = l => { const w = l.split(' '); while (w.length > 1 && PARADAS_T.test(w[w.length - 1])) w.pop(); return w.join(' '); };
+    const ini = l => { const w = l.split(' '); while (w.length > 2 && /^(O|A|OS|AS|UM|UMA)$/.test(w[0]) && w.length > 4) w.shift(); return w.join(' '); };
+    const num = T.match(/R\$\s?[\d.,]+(\s?(MILHÕES|MILHÃO|MIL|MI|BI|BILHÕES|BILHÃO))?|\b\d{1,3}(\.\d{3})*\s?(DIAS|ANOS|HORAS|MILHÕES|MIL|VEZES|NÍVEIS|SEGUNDOS|MINUTOS)\b/);
+    if (/^E SE /.test(T)) { const r = fim(T.slice(5).split(' ').slice(0, 4).join(' ')); return { l1: 'E SE', l2: r + '?' }; }
+    if (num) { const resto = fim(ini(T.replace(num[0], ' ').replace(/\s+/g, ' ').trim()).split(' ').slice(0, 4).join(' ')); return { l1: resto || (GANCHOS[nicho] || GANCHOS.ese)[0], l2: num[0].replace(/\s+/g, ' '), num: num[0].replace(/\s+/g, ' ') }; }
+    const w = ini(T).split(' ').slice(0, 7); const txt = fim(w.join(' ')).split(' ');
+    if (txt.length <= 2) { const g = GANCHOS[nicho] || GANCHOS.ese; return { l1: txt.join(' ') || g[semente % g.length], l2: g[(semente + 1) % g.length] }; }
+    let k = 1, melhor = 1e9; for (let i = 1; i < txt.length; i++) { const a = txt.slice(0, i).join(' ').length, b = txt.slice(i).join(' ').length, d = Math.abs(a - b) + (a > b ? 2 : 0); if (d < melhor) { melhor = d; k = i; } }
+    return { l1: txt.slice(0, k).join(' '), l2: txt.slice(k).join(' ') + (pergunta ? '?' : '') };
+  }
+  /** Letreiro 3D: extrusão, contorno grosso, gradiente e brilho. */
+  function letreiro(ctx, txt, x, y, tam, { fam = 'Anton', cor = [[1, 1, 1], [0.86, 0.88, 0.92]], extrusao = 0.06, contorno = [0.02, 0.02, 0.03], centro = false, maxW = 9999, inclina = 0 } = {}) {
+    ctx.select_font_face(fam, 0, 1); ctx.set_font_size(tam); let w = ctx.text_extents(txt).x_advance;
+    if (w > maxW) { tam *= maxW / w; ctx.set_font_size(tam); w = maxW; }
+    const x0 = centro ? x - w / 2 : x, raw = ctx.c, sc = Math.hypot(raw.getTransform().a, raw.getTransform().b);
+    ctx.save(); ctx.translate(x0, y); ctx.rotate(inclina);
+    raw.save(); raw.shadowColor = 'rgba(0,0,0,0.6)'; raw.shadowBlur = tam * 0.35 * sc; raw.shadowOffsetY = tam * 0.1 * sc;
+    const n = Math.max(3, Math.round(tam * extrusao / 2));
+    for (let i = n; i >= 1; i--) { ctx.move_to(i * 2 * 0.55, i * 2); ctx.text_path(txt); ctx.set_source_rgb(...contorno); ctx.set_line_width(tam * 0.13); ctx.set_line_join(1); ctx.stroke_preserve(); ctx.fill(); if (i === n) raw.shadowColor = 'transparent'; }
+    raw.restore();
+    ctx.move_to(0, 0); ctx.text_path(txt); ctx.set_source_rgb(...contorno); ctx.set_line_width(tam * 0.13); ctx.set_line_join(1); ctx.stroke_preserve();
+    const g = ctx.linear(0, -tam * 0.85, 0, 0); g.add_color_stop_rgb(0, ...cor[0]); g.add_color_stop_rgb(1, ...cor[1]); ctx.set_source(g); ctx.fill();
+    ctx.move_to(0, 0); ctx.text_path(txt); ctx.save(); ctx.clip(); ctx.rectangle(0, -tam * 0.86, w, tam * 0.22); ctx.set_source_rgba(1, 1, 1, 0.22); ctx.fill(); ctx.restore();
+    ctx.restore(); return { w, tam };
+  }
+  /** Palavra de impacto dentro de uma faixa inclinada (amarela, vermelha ou da cor do nicho). */
+  function faixa(ctx, txt, x, y, tam, fundo, tinta, { centro = false, maxW = 9999, inclina = -0.04 } = {}) {
+    ctx.select_font_face('Anton', 0, 1); ctx.set_font_size(tam); let w = ctx.text_extents(txt).x_advance; if (w > maxW) { tam *= maxW / w; ctx.set_font_size(tam); w = maxW; }
+    const x0 = centro ? x - w / 2 : x, pad = tam * 0.22;
+    ctx.save(); ctx.translate(x0 + w / 2, y - tam * 0.38); ctx.rotate(inclina);
+    U.util.rrect(ctx, -w / 2 - pad + tam * 0.06, -tam * 0.66 + tam * 0.08, w + pad * 2, tam * 1.2, tam * 0.1); ctx.set_source_rgb(0.02, 0.02, 0.03); ctx.fill();
+    U.util.rrect(ctx, -w / 2 - pad, -tam * 0.66, w + pad * 2, tam * 1.2, tam * 0.1); const g = ctx.linear(0, -tam * 0.66, 0, tam * 0.54); g.add_color_stop_rgb(0, ...fundo.map(v => Math.min(1, v + 0.12))); g.add_color_stop_rgb(1, ...fundo.map(v => v * 0.82)); ctx.set_source(g); ctx.fill();
+    ctx.set_source_rgb(...tinta); ctx.move_to(-w / 2, tam * 0.38); ctx.show_text(txt); ctx.restore(); return { w, tam };
+  }
+  /** Gradação de cor de thumb: mais contraste e saturação, luz no assunto. */
+  function gradacao(ctx, W, H, cor, fx = 0.7, fy = 0.45) {
+    ctx.c.save(); ctx.c.globalCompositeOperation = 'overlay'; ctx.set_source(lin(ctx, 0, 0, W, H, [[0, cor, 0.35], [1, [0, 0, 0], 0.5]])); ctx.paint(); ctx.c.restore();
+    ctx.c.save(); ctx.c.globalCompositeOperation = 'screen'; ctx.set_source(rad(ctx, W * fx, H * fy, W * 0.45, [[0, cor, 0.45], [1, cor, 0]])); ctx.paint(); ctx.c.restore();
+  }
+
+  const ESTILOS_CAPA = ['Impacto', 'Espelhada', 'Seta e círculo', 'Versus', 'Faixa', 'Número gigante'];
   /** Capa (thumbnail) 1280×720 no padrão dos canais grandes. 6 estilos. */
-  function capa(canvas, { titulo = 'E se você…', nicho = 'misterio', variacao = 0, cenario: cen = null, objeto = null, escala = 1, personagem: pers = null } = {}) {
+  function capa(canvas, { titulo = 'E se você…', nicho = 'misterio', variacao = 0, cenario: cen = null, objeto = null, escala = 1, personagem: pers = null, texto = null } = {}) {
     const N = NICHOS[nicho] || NICHOS.misterio, W = 1280, H = 720, ctx = telaDe(canvas, W, H, escala), v = ((variacao % 6) + 6) % 6;
-    const claro = cor255(N.cor.map(x => x + 0.25)), ob = objeto || N.obj, AMAR = [[1, 0.96, 0.45], [1, 0.74, 0.08]];
-    const palavras = titulo.toUpperCase().split(/\s+/).filter(Boolean);
-    const linhasDe = (max) => { const L = []; palavras.forEach(p => { const l = L[L.length - 1]; if (l && (l + ' ' + p).length <= max) L[L.length - 1] = l + ' ' + p; else L.push(p); }); return L.slice(0, 3); };
-    if (v === 3) { // VERSUS: duas metades
+    const claro = cor255(N.cor.map(x => x + 0.25)), ob = objeto || N.obj, AMAR = [1, 0.84, 0.05], VERM = [0.93, 0.12, 0.15];
+    const G = texto ? (() => { const p = String(texto).toUpperCase().split(/\s+/); const k = Math.max(1, Math.ceil(p.length / 2)); return { l1: p.slice(0, k).join(' '), l2: p.slice(k).join(' ') }; })() : gancho(titulo, nicho, variacao);
+    const P = pers || N.traje;
+    if (v === 3) { // VERSUS
       ctx.save(); ctx.move_to(0, 0); ctx.line_to(W * 0.56, 0); ctx.line_to(W * 0.44, H); ctx.line_to(0, H); ctx.close_path(); ctx.clip();
-      fundoCenario(ctx, cen || N.cen, W, H, [1920, 1080], variacao, 0); ctx.set_source_rgba(...N.cor2.map(x => x * 0.5), 0.55); ctx.paint(); ctx.restore();
+      fundoCenario(ctx, cen || N.cen, W, H, [1920, 1080], variacao, 3); ctx.set_source_rgba(0.1, 0.3, 0.9, 0.45); ctx.paint(); ctx.restore();
       ctx.save(); ctx.move_to(W * 0.56, 0); ctx.line_to(W, 0); ctx.line_to(W, H); ctx.line_to(W * 0.44, H); ctx.close_path(); ctx.clip();
-      fundoCenario(ctx, 'noite', W, H, [1920, 1080], variacao + 1, 0); ctx.set_source_rgba(...N.cor.map(x => x * 0.5), 0.55); ctx.paint(); ctx.restore();
-      ctx.move_to(W * 0.56, 0); ctx.line_to(W * 0.44, H); ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(14); ctx.stroke();
-      auraPersonagem(ctx, W * 0.22, H * 1.08, 1.55, 'apontando', (pers || N.traje), 'feliz', [1, 1, 1]);
-      auraPersonagem(ctx, W * 0.8, H * 1.08, 1.55, 'surpreso', 'vilao', 'surpreso', [1, 1, 1]);
-      ctx.arc(W / 2, H * 0.5, 92, 0, 2 * PI); ctx.set_source(rad(ctx, W / 2, H * 0.45, 100, [[0, [1, 0.9, 0.3]], [1, [0.9, 0.2, 0.1]]])); ctx.fill_preserve(); ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(10); ctx.stroke();
-      textoContorno(ctx, 'VS', W / 2, H * 0.5 + 34, 96, [1, 1, 1], [0, 0, 0], 0.12);
-      const L = linhasDe(18); L.slice(0, 1).forEach(l => { const t = caberTexto(ctx, l, 84, W * 0.9); textoContorno(ctx, l, W / 2, 110, t, AMAR, [0, 0, 0], 0.16); });
-      vinheta(ctx, W, H, 0.35); return canvas;
+      fundoCenario(ctx, 'noite', W, H, [1920, 1080], variacao + 1, 3); ctx.set_source_rgba(0.9, 0.1, 0.12, 0.45); ctx.paint(); ctx.restore();
+      ctx.move_to(W * 0.56, 0); ctx.line_to(W * 0.44, H); ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(16); ctx.stroke();
+      auraPersonagem(ctx, W * 0.2, H * 1.1, 1.65, 'apontando', P, 'feliz', [1, 1, 1]);
+      auraPersonagem(ctx, W * 0.81, H * 1.1, 1.65, 'surpreso', 'vilao', 'surpreso', [1, 1, 1]);
+      ctx.save(); ctx.translate(W / 2, H * 0.55); ctx.rotate(-0.08); ctx.arc(0, 0, 100, 0, 2 * PI); ctx.set_source(rad(ctx, -20, -30, 110, [[0, [1, 0.95, 0.4]], [1, [0.95, 0.35, 0.05]]])); ctx.fill_preserve(); ctx.set_source_rgb(0.02, 0.02, 0.03); ctx.set_line_width(12); ctx.stroke(); ctx.restore();
+      letreiro(ctx, 'VS', W / 2, H * 0.55 + 42, 120, { centro: true, cor: [[1, 1, 1], [1, 0.9, 0.7]] });
+      letreiro(ctx, (G.l1 + ' ' + G.l2).trim(), W / 2, 128, 112, { centro: true, maxW: W * 0.9, cor: [[1, 1, 0.75], AMAR] });
+      vinheta(ctx, W, H, 0.4); return canvas;
     }
-    fundoCenario(ctx, cen || N.cen, W, H, [1920, 1080], variacao, v === 4 ? 4 : 0);
-    const esq = v !== 1; // texto à esquerda e personagem à direita
-    escurecer(ctx, W, H, N.fundo, esq ? 0.85 : 0.1, esq ? 0.1 : 0.85, false);
-    const px = esq ? W * 0.74 : W * 0.26;
-    ctx.set_source(rad(ctx, px, H * 0.5, 460, [[0, N.cor, 0.55], [1, N.cor, 0]])); ctx.paint(); raios(ctx, px, H * 0.45, 16, 900, claro, 0.1, variacao);
-    if (v === 2) { objetoEm(ctx, ob, W * 0.5, H * 0.52, 0.85); auraPersonagem(ctx, W * 0.84, H * 1.12, 1.55, 'surpreso', (pers || N.traje), 'surpreso', [1, 1, 1]); circulo(ctx, W * 0.5, H * 0.52, 140); seta(ctx, W * 0.2, H * 0.8, W * 0.39, H * 0.6); }
-    else { auraPersonagem(ctx, px, H * 1.08, 1.62, v === 5 ? 'comemorando' : 'surpreso', (pers || N.traje), v === 5 ? 'feliz' : 'surpreso', [1, 1, 1]); objetoEm(ctx, ob, px + (esq ? 1 : -1) * 220, H * 0.24, 0.5); }
-    const L = linhasDe(v === 2 ? 14 : 11), tx = v === 2 ? 50 : esq ? 56 : W * 0.47, maxW = v === 2 ? W * 0.42 : W * 0.5;
-    if (v === 5) { // ranking: número gigante
-      ctx.save(); ctx.translate(70, 300); ctx.rotate(-0.06); textoContorno(ctx, '#1', 0, 0, 260, AMAR, [0, 0, 0], 0.12, false); ctx.restore();
-      L.slice(0, 2).forEach((l, i) => { const t = caberTexto(ctx, l, 92, maxW); textoContorno(ctx, l, 64, 450 + i * 100, t, [1, 1, 1], [0, 0, 0], 0.15, false); });
-    } else if (v === 4) { // destaque: última linha em caixa colorida
-      L.forEach((l, i) => { const t = caberTexto(ctx, l, 112, maxW), y = H * 0.3 + i * 140;
-        if (i === L.length - 1) caixaTexto(ctx, l, tx, y, t * 0.92, [1, 0.86, 0.1]); else textoContorno(ctx, l, tx, y, t, [1, 1, 1], [0, 0, 0], 0.15, false); });
-    } else L.forEach((l, i) => { const t = caberTexto(ctx, l, v === 2 ? 96 : 124, maxW); textoContorno(ctx, l, tx, (v === 2 ? H * 0.22 : H * 0.3) + i * (v === 2 ? 104 : 132), t, i === L.length - 1 ? AMAR : [1, 1, 1], [0, 0, 0], 0.15, false); });
-    vinheta(ctx, W, H, 0.4);
+    fundoCenario(ctx, cen || N.cen, W, H, [1920, 1080], variacao, 2.5);
+    const esq = v !== 1, px = esq ? W * 0.75 : W * 0.25;
+    escurecer(ctx, W, H, N.fundo, esq ? 0.92 : 0.15, esq ? 0.15 : 0.92, false);
+    gradacao(ctx, W, H, N.cor, px / W, 0.5);
+    raios(ctx, px, H * 0.42, 18, 1000, claro, 0.16, variacao);
+    // assunto
+    if (v === 2) { objetoEm(ctx, ob, W * 0.52, H * 0.5, 0.9); auraPersonagem(ctx, W * 0.86, H * 1.12, 1.6, 'surpreso', P, 'surpreso', [1, 1, 1]); circulo(ctx, W * 0.52, H * 0.5, 150, VERM); seta(ctx, W * 0.24, H * 0.86, W * 0.4, H * 0.62, VERM, 26); }
+    else { auraPersonagem(ctx, px, H * 1.1, 1.75, v === 5 ? 'comemorando' : 'surpreso', P, v === 5 ? 'feliz' : 'surpreso', claro); objetoEm(ctx, ob, px + (esq ? -1 : 1) * 250, H * 0.27, 0.58); }
+    // texto
+    const tx = v === 2 ? 46 : esq ? 52 : W * 0.5, maxW = v === 2 ? W * 0.38 : W * 0.48;
+    if (v === 5) { const n = G.num || ('#' + (1 + variacao));
+      letreiro(ctx, n, tx, 320, 250, { maxW, cor: [[1, 1, 0.7], AMAR], inclina: -0.05 });
+      letreiro(ctx, G.num ? G.l1 : (G.l1 + ' ' + G.l2), tx + 6, 470, 110, { maxW, cor: [[1, 1, 1], [0.85, 0.87, 0.92]] });
+    } else if (v === 4) { letreiro(ctx, G.l1, tx, 300, 150, { maxW, cor: [[1, 1, 1], [0.86, 0.88, 0.92]] }); if (G.l2) faixa(ctx, G.l2, tx, 480, 132, AMAR, [0.03, 0.03, 0.04], { maxW }); }
+    else { letreiro(ctx, G.l1, tx, v === 2 ? 220 : 290, v === 2 ? 140 : 150, { maxW, cor: [[1, 1, 1], [0.86, 0.88, 0.92]] });
+      if (G.l2) letreiro(ctx, G.l2, tx, v === 2 ? 380 : 460, v === 2 ? 150 : 164, { maxW, cor: [[1, 0.97, 0.55], AMAR], inclina: -0.03 }); }
+    vinheta(ctx, W, H, 0.38);
     return canvas;
   }
 
@@ -398,5 +451,6 @@
   const png = canvas => new Promise(r => canvas.toBlob(r, 'image/png'));
 
   instalar();
-  U.arte = { HQ, NOMES_HQ, NICHOS, ESTILOS_AVATAR, ESTILOS_BANNER, ESTILOS_CAPA, instalar, avatar, banner, capa, png, nota, moeda, estrela };
+  try { document.fonts.load('700 100px Anton'); document.fonts.load('700 100px "Archivo Black"'); } catch (e) {}
+  U.arte = { gancho, letreiro, faixa, HQ, NOMES_HQ, NICHOS, ESTILOS_AVATAR, ESTILOS_BANNER, ESTILOS_CAPA, instalar, avatar, banner, capa, png, nota, moeda, estrela };
 })(window.UMBRA = window.UMBRA || {});

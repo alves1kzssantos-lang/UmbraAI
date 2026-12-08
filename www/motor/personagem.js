@@ -86,10 +86,11 @@
     const k = { surpreso: 1.18, assustado: 1.22, feliz: 1, triste: 0.92 }[emocao] || 1;
     for (const dx of [-23, 23]) {
       const ex = cx + dx * s + ox, ey = cy - 4 * s;
-      ctx.save(); ctx.translate(ex, ey); ctx.scale(1, 1.18 * k); ctx.arc(0, 0, 17 * s * k, 0, 2 * Math.PI); ctx.restore();
+      const pis = 1 - 0.9 * (U._piscar || 0);
+      ctx.save(); ctx.translate(ex, ey); ctx.scale(1, 1.18 * k * pis); ctx.arc(0, 0, 17 * s * k, 0, 2 * Math.PI); ctx.restore();
       ctx.set_source_rgb(0.97, 0.97, 0.97); ctx.fill();
-      ctx.arc(ex + olhar * 5 * s, ey + 3 * s, 8 * s, 0, 2 * Math.PI); ctx.set_source_rgb(0.04, 0.04, 0.05); ctx.fill();
-      ctx.arc(ex + olhar * 5 * s - 3 * s, ey, 2.6 * s, 0, 2 * Math.PI); ctx.set_source_rgb(1, 1, 1); ctx.fill();
+      if (pis > 0.45) { ctx.save(); ctx.translate(ex + olhar * 5 * s, ey + 3 * s); ctx.scale(1, pis); ctx.arc(0, 0, 8 * s, 0, 2 * Math.PI); ctx.restore(); ctx.set_source_rgb(0.04, 0.04, 0.05); ctx.fill();
+      ctx.arc(ex + olhar * 5 * s - 3 * s, ey, 2.6 * s, 0, 2 * Math.PI); ctx.set_source_rgb(1, 1, 1); ctx.fill(); }
       const incl = ({ triste: -0.35, assustado: -0.3, feliz: 0.12 }[emocao] || 0) * (dx < 0 ? 1 : -1);
       ctx.save(); ctx.translate(ex, ey - 30 * s * k); ctx.rotate(incl); ctx.rectangle(-14 * s, -3.5 * s, 28 * s, 7 * s); ctx.restore();
       ctx.set_source_rgb(0.92, 0.92, 0.94); ctx.fill();

@@ -212,7 +212,7 @@
     }
     if (U.impacto) { const [tx, ty] = U.impacto.tremor(cena, tempo); if (tx || ty) ctx.translate(tx, ty); } // Motor 2: tremor no impacto
     if (U.extras) U.extras.tremor(ctx, cena, tempo, opcoes);
-    U._legPro = opcoes && opcoes.legenda === 'pro';
+    U._legPro = opcoes && (opcoes.legenda === 'pro' || opcoes._pro); U._t = tempo + (cena._inicio || 0);
     desenharCena(ctx, tema, cena, tempo, W, H, shorts);
     if (U.extras) U.extras.particulas(ctx, cena, tempo, W, H, opcoes);
     ctx.restore(); ctx.alpha(1);

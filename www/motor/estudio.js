@@ -59,6 +59,7 @@
     }
     const serie = o.serie === true ? { dia: 1, total: 100, barras: { fome: 0.62, sede: 0.35, energia: 0.8 } } : o.serie;
     U.cena.aplicarEstilo(cenas, { estilo: o.estilo || 'cartoon', cenario: o.cenarioFixo || null, cenarioPadrao: o.cenario || null, elenco: o.elenco || ['heroi', 'amigo'], dia: serie && serie.dia, totalDias: serie && serie.total, barras: serie && serie.barras });
+    cenas.forEach(c => { if (c.layout === 'decisao') { c._semLegenda = true; if (!voz) c.duracao = Math.max(c.duracao, 4.2); } });
     const duracao = cenas.reduce((a, c) => a + c.duracao, 0);
 
     let audio = null;
@@ -83,7 +84,7 @@
       for (let i = 0; i < mapa.length; i++) { let soma = 0; const a = Math.floor(i * passo), b = Math.min(d.length, Math.floor((i + 1) * passo)); for (let j = a; j < b; j += 4) soma += d[j] * d[j]; boca[i] = Math.sqrt(soma / Math.max(1, (b - a) / 4)); max = Math.max(max, boca[i]); }
       for (let i = 0; i < boca.length; i++) boca[i] = Math.min(1, boca[i] / (max * 0.6));
     }
-    const opQuadro = { marca: o.marca || '', legenda: o.legenda || 'caixa', particulas: o.particulas === false ? false : o.particulas === 'poeira' ? 'poeira' : true, vinheta: o.vinheta == null ? true : o.vinheta, grao: !!o.grao, tremor: o.tremor !== false };
+    const opQuadro = { _pro: (o.legenda || 'pro') === 'pro', marca: o.marca || '', legenda: (shorts || o.legendaLongo) ? (o.legenda || 'caixa') : false, particulas: o.particulas === false ? false : o.particulas === 'poeira' ? 'poeira' : true, vinheta: o.vinheta == null ? true : o.vinheta, grao: !!o.grao, tremor: o.tremor !== false };
     const t0 = performance.now(); let aux = null, auxT = null;
     const blob = await U.exportar.exportar({
       canvas, fps, quadros: mapa.length, audio, audioCfg, cancelado: o.cancelado,

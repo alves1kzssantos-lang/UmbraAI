@@ -93,14 +93,16 @@
     const rank = frase.match(/^(?:n[uú]mero|top|#)\s*(\d{1,2})\b|^(\d{1,2})[º°.)]\s/i);
     const NUM = { um: 1, dois: 2, tres: 3, 'três': 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10 };
     const niv = frase.match(/^(?:n[ií]vel|level)\s+(\d{1,2}|um|dois|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez)\b[\s:.,–—-]*(.*)$/i);
-    if (niv) { cena.layout = 'nivel'; cena.nivel = +niv[1] || NUM[niv[1].toLowerCase()] || 1; cena.nivelTxt = niv[2].split(/[.!?](\s|$)/)[0].trim().slice(0, 48); }
+    const dec = frase.match(/^(?:voc[eê] decide|o que voc[eê] faria|e voc[eê]|escolha)[^A]*?\bA[,):]\s*(.+?),?\s+ou\s+B[,):]\s*(.+?)[?.!]*$/i);
+    if (dec) { cena.layout = 'decisao'; cena.opA = dec[1].trim().slice(0, 40); cena.opB = dec[2].trim().slice(0, 40); cena.objeto = null; }
+    else if (niv) { cena.layout = 'nivel'; cena.nivel = +niv[1] || NUM[niv[1].toLowerCase()] || 1; cena.nivelTxt = niv[2].split(/[.!?](\s|$)/)[0].trim().slice(0, 48); }
     else if (vs && !cena.numero) { cena.layout = 'vs'; cena.vs = [vs[1].trim(), vs[2].trim()]; }
     else if (rank) { cena.layout = 'lista'; cena.rank = +(rank[1] || rank[2]); }
     else if (cena.pose === 'andando' || cena.pose === 'correndo') cena.layout = 'travessia';
     else if (cena.numero && cena.layout !== 'conversa') { cena.layout = 'numero'; cena.efeito = 'count-up'; }
     else if (!cena.objeto && cena.layout === 'boneco_objeto') cena.layout = 'titulo';
     if (indice === 0) cena.gancho = true;
-    if (frase.includes('?') && !cena.objeto && cena.layout !== 'conversa') Object.assign(cena, { objeto: 'interrogacao', pose: 'pensando', layout: 'boneco_objeto' });
+    if (frase.includes('?') && !cena.objeto && cena.layout !== 'conversa' && cena.layout !== 'decisao') Object.assign(cena, { objeto: 'interrogacao', pose: 'pensando', layout: 'boneco_objeto' });
     cena.lado = anterior && anterior.lado === 1 ? -1 : 1;
     cena.cenario = detectarCenario(frase) || (anterior || {}).cenario || null;
     if (/\bnoite|madrugada|escure|lua\b|\bnight|dark|noche|oscur/.test(base)) cena.noite = true;
