@@ -5,3 +5,4 @@ assets/logo.png
 package-lock.json
 motor/templates_html/previas/*.png
 motor/templates_html/previas/*.jpg
+motor/templates_html/_render_*.html

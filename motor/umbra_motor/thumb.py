@@ -326,7 +326,8 @@ VISUAL_NICHO = {"e se": ("amarelo", (0.98, 0.78, 0.15), False), "dinheiro": ("ve
                 "historia": ("vermelho", (0.85, 0.62, 0.25), False), "ciencia": ("azul", (0.25, 0.6, 1.0), False)}
 
 
-def capa_desenhada(titulo, texto_capa, saida_jpg, nicho="e se", cenario=None, lado=1, dividida=None):
+def capa_desenhada(titulo, texto_capa, saida_jpg, nicho="e se", cenario=None, lado=1, dividida=None,
+                   hora="dia", perto=False, semente=0):
     """Capa pronta (com texto) desenhada pelo motor para ESTE tema. `dividida` = (esq, dir, cen_e, cen_d)."""
     from . import estilo_ese
     moletom, cor, escuro = VISUAL_NICHO.get(nicho, VISUAL_NICHO["e se"])
@@ -335,7 +336,8 @@ def capa_desenhada(titulo, texto_capa, saida_jpg, nicho="e se", cenario=None, la
         estilo_ese.capa_dividida(png, *dividida, moletom=moletom, escuro=escuro)
         im = _graduar(Image.open(png).convert("RGB"))
     else:
-        estilo_ese.capa_tema(png, titulo, nicho, moletom, cor, escuro, lado=lado, cenario=cenario)
+        estilo_ese.capa_tema(png, titulo, nicho, moletom, cor, escuro, lado=lado, cenario=cenario, hora=hora,
+                             perto=perto, semente=semente)
         im, _ = texto_melhor(_graduar(Image.open(png).convert("RGB")), texto_capa, ("topo",), inclinar=-2.5 * lado,
                              tam_max=int(720 * 0.22))
     im.save(saida_jpg, quality=92)

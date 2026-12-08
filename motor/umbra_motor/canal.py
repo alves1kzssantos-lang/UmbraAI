@@ -461,6 +461,26 @@ def modelo_do_video(nicho, fmt, n=0):
     return rot[n % len(rot)] if rot else MODELO_FORMATO.get(fmt, "12")
 
 
+# cenários parecidos para trocar quando o tema pede um cenário já usado no canal
+PARECIDOS = {"cidade": ["escritorio", "estadio", "casa", "noite", "cidade_zumbi"], "praia": ["ilha", "deserto"],
+             "ilha": ["praia", "floresta"], "deserto": ["praia", "estadio"], "floresta": ["neve", "ilha"],
+             "neve": ["floresta", "espaco"], "noite": ["cidade_zumbi", "casa", "espaco"], "casa": ["escritorio", "noite"],
+             "escritorio": ["casa", "cidade"], "espaco": ["noite", "neve"], "estadio": ["cidade", "praia"],
+             "cidade_zumbi": ["noite", "deserto"]}
+TODOS_CENARIOS = ["cidade", "praia", "floresta", "espaco", "casa", "deserto", "neve", "estadio", "escritorio",
+                  "ilha", "noite", "cidade_zumbi"]
+
+
+def variar_cenario(desejado, usados):
+    """Nunca repete cenário em capas seguidas do canal (o feed fica variado, como nos canais grandes)."""
+    for c in [desejado] + PARECIDOS.get(desejado, []) + TODOS_CENARIOS:
+        if c and usados.get(c, 0) == min(usados.get(x, 0) for x in TODOS_CENARIOS):
+            usados[c] = usados.get(c, 0) + 1
+            return c
+    usados[desejado] = usados.get(desejado, 0) + 1
+    return desejado
+
+
 def _texto_capa(c):
     return c.get("texto") or f"{c['esquerda']} VS {c['direita']}"
 
@@ -473,6 +493,7 @@ def gerar_imagens(canal, pasta):
     E.banner(os.path.join(pasta, "banner.png"), canal["nome"], canal["slogan"], canal["moletom"], vis["cen"],
              estilo=vis["banner"], cenario2=vis["cen2"], cor_texto=vis["texto"])
     usados = {}
+    cen_usados = {}
     for v in canal["videos"] + canal.get("videos_ia", []):
         c = v["capa"]
         arq = os.path.join(pasta, f"capa-{v['n']:02d}.png")
@@ -484,9 +505,19 @@ def gerar_imagens(canal, pasta):
                 usados[v["modelo"]] = vez + 1
                 base = os.path.join(pasta, f"capa-{v['n']:02d}")
                 # opção 1: capa desenhada pelo motor para ESTE tema (cenário, objeto e reação do personagem)
-                div = (c["esquerda"], c["direita"], c["cen_e"], c["cen_d"]) if c["tipo"] == "dividida" else None
-                um = thumb.capa_desenhada(v["titulo"], _texto_capa(c), base + "-1.jpg", canal["nicho"],
-                                          c.get("cenario"), 1 if v["n"] % 2 else -1, div)
+                from . import estilo_ese
+                n = v["n"]
+                if c["tipo"] == "dividida":
+                    div = (c["esquerda"], c["direita"], variar_cenario(c["cen_e"], cen_usados),
+                           variar_cenario(c["cen_d"], cen_usados))
+                    cen = None
+                else:
+                    div = None
+                    cen = variar_cenario(c.get("cenario") or estilo_ese.ler_tema(v["titulo"], canal["nicho"])["cenario"],
+                                         cen_usados)
+                hora = "noite" if vis.get("escuro") else ("dia", "tarde", "dia", "noite")[n % 4]
+                um = thumb.capa_desenhada(v["titulo"], _texto_capa(c), base + "-1.jpg", canal["nicho"], cen,
+                                          1 if n % 2 else -1, div, hora=hora, perto=n % 3 == 0, semente=n)
                 # opções 2 e 3: tiradas do vídeo (modelo animado que combina, ou as cenas do motor)
                 if v["modelo"] in MODELO_COMBINA.get(v.get("formato"), ()) and vez < 2:
                     resto = thumb.gerar(v["modelo"], v["roteiro"], _texto_capa(c), base + "-m", vertical_tambem=False,

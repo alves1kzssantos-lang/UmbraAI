@@ -593,18 +593,32 @@ def ler_tema(titulo, nicho="e se"):
 
 
 def capa_tema(caminho, titulo, nicho="e se", moletom="amarelo", cor=(0.98, 0.78, 0.15), escuro=False, W=1280, H=720,
-              lado=1, cenario=None):
+              lado=1, cenario=None, hora="dia", perto=False, semente=0):
     """Arte da capa sem texto: cenário do tema com profundidade, luz forte atrás, objeto gigante do assunto
-    num terço e o personagem grande reagindo no outro. O texto entra depois (thumb.texto_melhor)."""
+    num terço e o personagem grande reagindo no outro. O texto entra depois (thumb.texto_melhor).
+    `hora` (dia, tarde, noite) e `perto` (close no personagem) deixam cada capa do canal diferente."""
     from . import objetos
     t = ler_tema(titulo, nicho)
     if cenario:
         t["cenario"] = cenario
-    bg, _ = fundo(W, H, t["cenario"], 6)
+    bg, _ = fundo(W, H, t["cenario"], 6, t=0.3 + (semente % 7) * 0.1)
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     ctx = cairo.Context(s)
     ctx.set_source_surface(bg, 0, 0)
     ctx.paint()
+    if hora == "tarde":  # pôr do sol: céu laranja e rosa
+        g = cairo.LinearGradient(0, 0, 0, H)
+        g.add_color_stop_rgba(0, 1.0, 0.45, 0.25, 0.55)
+        g.add_color_stop_rgba(0.6, 1.0, 0.7, 0.3, 0.3)
+        g.add_color_stop_rgba(1, 0.4, 0.15, 0.3, 0.35)
+        ctx.set_source(g)
+        ctx.paint()
+    elif hora == "noite":  # noite azulada com lua
+        ctx.set_source_rgba(0.03, 0.05, 0.18, 0.62)
+        ctx.paint()
+        ctx.arc(W * (0.85 if lado > 0 else 0.15), H * 0.15, H * 0.07, 0, 2 * math.pi)
+        ctx.set_source_rgba(1, 0.97, 0.85, 0.9)
+        ctx.fill()
     if escuro or t["cenario"] in ("noite", "cidade_zumbi"):
         ctx.set_source_rgba(0.02, 0.02, 0.06, 0.45)
         ctx.paint()
@@ -638,8 +652,8 @@ def capa_tema(caminho, titulo, nicho="e se", moletom="amarelo", cor=(0.98, 0.78,
             desenho(ctx, tema, 1.0, 1.0)
         ctx.restore()
     # personagem grande reagindo (cabeça em ~45% da altura)
-    sc = H / 330
-    personagem(ctx, cx, H * 0.64 + 302 * sc, sc, t["pose"] if t["pose"] in boneco.POSES else "surpreso",
+    sc = H / (265 if perto else 330)
+    personagem(ctx, cx, H * (0.7 if perto else 0.64) + 302 * sc, sc, t["pose"] if t["pose"] in boneco.POSES else "surpreso",
                moletom, t["expressao"], -lado)
     s.write_to_png(caminho)
     return caminho
