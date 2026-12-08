@@ -74,8 +74,16 @@ def produzir(cfg, saida, publicar=None):
                     pass  # sem IA configurada: usa o roteiro padrão
             nome = f"dia-{d:03d}"
             lv = video(txt, nome + ".mp4", "longo")
-            capa = kit.capa(os.path.join(saida, nome + "-capa.png"), f"DIA {d}", cfg["nome"], plano["cenario"],
-                            elenco[0], objeto="exclamacao" if d % 2 else "garrafa")
+            try:  # capa feita das cenas do próprio vídeo (3 opções; a 1ª vai para o YouTube)
+                from . import thumb
+                cenas_capa = cerebro.planejar(txt)
+                render.aplicar_estilo(cenas_capa, estilo, plano["cenario"], elenco, d, plano["total"], epi.get("barras"))
+                capa = thumb.gerar_de_cenas(cenas_capa, f"DIA {d}: " + epi["titulo"].split(":")[-1].strip()[:22],
+                                            os.path.join(saida, nome + "-capa"))[0]
+            except Exception as e:
+                print("Capa pelo motor falhou, usando a capa simples:", e)
+                capa = kit.capa(os.path.join(saida, nome + "-capa.png"), f"DIA {d}", cfg["nome"], plano["cenario"],
+                                elenco[0], objeto="exclamacao" if d % 2 else "garrafa")
             arquivos.append(("longo", lv, capa, epi["titulo"], hora, epi, txt))
 
     if publicar if publicar is not None else cfg.get("publicar"):

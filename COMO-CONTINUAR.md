@@ -13,6 +13,11 @@ Envie este ZIP no chat novo e diga: "Este é o projeto UMBRA AI, leia o COMO-CON
 - `servidor/`: login, contas, Kiwify e YouTube (deploy no Render).
 - `.github/workflows/`: build-apk, gerar-video, fabrica (3 por dia), kit-canal, canal-novo, montar-narracao.
 
+## Capas (thumbs)
+- `thumb.py` gera 3 opções de capa (para o "Testar e comparar" do YouTube) e uma capa vertical para Shorts. Elas saem do mesmo modelo usado no vídeo: a ferramenta fotografa os melhores momentos sem legenda, ajusta cor, contraste e nitidez e coloca o texto gigante onde ele não cobre o assunto.
+- Para vídeos do motor de personagens, a capa sai das próprias cenas (`gerar_de_cenas`).
+- Com `UMBRA_IMG_KEY` (qualquer IA de imagem compatível com OpenAI), a opção 1 vira uma arte desenhada só para aquele vídeo, no estilo dos canais "E se".
+
 ## Comandos úteis
 ```
 cd motor

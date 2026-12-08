@@ -308,7 +308,7 @@ def desenhar_cena(ctx, tema, cena, tempo, W, H, shorts):
     _rotulo(ctx, dict(tema, _vidro=True) if cena.get("_cenario") else tema, cena.get("destaque"), ox, oy - (230 if not shorts else 215), tempo)
 
 
-def quadro(surface, tema, cena, tempo, W, H, shorts, marca=True):
+def quadro(surface, tema, cena, tempo, W, H, shorts, marca=True, legenda=True):
     ctx = cairo.Context(surface)
     ctx.set_source_rgb(*tema["papel"])
     ctx.paint()
@@ -324,7 +324,8 @@ def quadro(surface, tema, cena, tempo, W, H, shorts, marca=True):
     ctx.restore()
     if cena.get("_dia") is not None or cena.get("_barras"):
         cenarios.hud(ctx, W, H, cena.get("_dia"), cena.get("_total_dias", 100), cena.get("_barras"), 1.9 if shorts else 1.0, tempo + (1 if cena.get("_indice", 0) else 0))
-    _legenda(ctx, tema, cena, tempo, W, H, shorts)
+    if legenda:
+        _legenda(ctx, tema, cena, tempo, W, H, shorts)
     if marca:
         ctx.select_font_face("Inter", 0, 1)
         ctx.set_font_size(26)

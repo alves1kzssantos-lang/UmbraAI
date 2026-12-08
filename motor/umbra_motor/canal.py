@@ -438,6 +438,33 @@ def criar(nicho="e se", idioma="pt", semente=None, usar_ia=True):
     return canal
 
 
+# modelo animado de cada formato (e por nicho): a capa sai do mesmo modelo que o vídeo vai usar
+MODELO_FORMATO = {"e_se": "12", "vs": "09", "niveis": "13", "sobreviver": "01", "dias": "01", "dinheiro": "14",
+                  "porque": "18", "misterio": "10", "acontece": "17"}
+MODELO_NICHO = {"misterio": {"e_se": "05", "porque": "10", "sobreviver": "05", "niveis": "11", "acontece": "06"},
+                "historia": {"e_se": "20", "sobreviver": "04", "niveis": "08", "porque": "08", "acontece": "08", "dias": "20"},
+                "ciencia": {"e_se": "17", "sobreviver": "17", "porque": "18", "niveis": "13"},
+                "dinheiro": {"e_se": "14", "porque": "18", "sobreviver": "14", "niveis": "13", "dias": "14"}}
+
+
+# formatos em que o modelo animado mostra o próprio assunto
+MODELO_COMBINA = {"vs": ("09", "19"), "dinheiro": ("14",), "niveis": ("13", "11", "08"), "acontece": ("17",),
+                  "misterio": ("10", "05", "16", "11"), "porque": ("18",)}
+ROTACAO = {"e_se": ["12", "18", "05", "17"], "sobreviver": ["01", "16"], "acontece": ["17", "18"]}
+
+
+def modelo_do_video(nicho, fmt, n=0):
+    fixo = MODELO_NICHO.get(nicho, {}).get(fmt)
+    if fixo:
+        return fixo
+    rot = ROTACAO.get(fmt)
+    return rot[n % len(rot)] if rot else MODELO_FORMATO.get(fmt, "12")
+
+
+def _texto_capa(c):
+    return c.get("texto") or f"{c['esquerda']} VS {c['direita']}"
+
+
 def gerar_imagens(canal, pasta):
     from . import estilo_ese as E
     os.makedirs(pasta, exist_ok=True)
@@ -445,9 +472,37 @@ def gerar_imagens(canal, pasta):
     vis = canal.get("visual", VISUAL["e se"])
     E.banner(os.path.join(pasta, "banner.png"), canal["nome"], canal["slogan"], canal["moletom"], vis["cen"],
              estilo=vis["banner"], cenario2=vis["cen2"], cor_texto=vis["texto"])
+    usados = {}
     for v in canal["videos"] + canal.get("videos_ia", []):
         c = v["capa"]
         arq = os.path.join(pasta, f"capa-{v['n']:02d}.png")
+        v["modelo"] = modelo_do_video(canal["nicho"], v.get("formato", "e_se"), v["n"])
+        if v.get("roteiro"):
+            try:  # capa profissional tirada do próprio modelo animado do vídeo (3 opções)
+                from . import thumb
+                vez = usados.get(v["modelo"], 0)
+                usados[v["modelo"]] = vez + 1
+                base = os.path.join(pasta, f"capa-{v['n']:02d}")
+                if v["modelo"] in MODELO_COMBINA.get(v.get("formato"), ()) and vez < 2:
+                    # o modelo animado mostra exatamente o assunto (saldo, VS, ranking, espaço): capa sai dele
+                    opcoes = thumb.gerar(v["modelo"], v["roteiro"], _texto_capa(c), base, vertical_tambem=False,
+                                         aviso=lambda *x: None, titulo=v["titulo"], nicho=canal["nicho"], pular=vez * 2)
+                else:
+                    # assunto específico (ilha, deserto, noite, dormir...): cena desenhada pelo motor com o cenário do tema
+                    from . import cerebro, render
+                    cenas = cerebro.planejar(v["roteiro"])
+                    cen = c.get("cenario") or c.get("cen_d") or "cidade"
+                    render.aplicar_estilo(cenas, "cartoon", cen, ["heroi", "amigo"])
+                    if vis.get("escuro"):  # nicho escuro (mistério): tudo à noite
+                        for cn in cenas:
+                            cn["noite"] = True
+                    opcoes = thumb.gerar_de_cenas(cenas, _texto_capa(c), base, aviso=lambda *x: None)
+                Image_ = __import__("PIL.Image", fromlist=["Image"])
+                Image_.open(opcoes[0]).save(arq)
+                v["arquivo"], v["opcoes_capa"] = os.path.basename(arq), [os.path.basename(o) for o in opcoes]
+                continue
+            except Exception as e:
+                print("capa pelo modelo falhou:", e)
         if c["tipo"] == "dividida":
             E.capa_dividida(arq, c["esquerda"], c["direita"], c["cen_e"], c["cen_d"], canal["moletom"],
                             cor_texto=vis["texto"], escuro=vis["escuro"])

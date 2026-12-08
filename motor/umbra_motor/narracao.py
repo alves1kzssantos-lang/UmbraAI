@@ -133,14 +133,23 @@ def preparar(audio, textos, pasta=None, pausa=0.35):
     return limpo, duracoes
 
 
-def montar(audio, roteiro, saida, template=None, formato=None, aviso=print, **kw):
-    """Vídeo completo a partir da sua narração: cenas cortadas no tempo de cada fala, legenda, efeitos e trilha."""
+def montar(audio, roteiro, saida, template=None, formato=None, aviso=print, capa=None, **kw):
+    """Vídeo completo a partir da sua narração: cenas cortadas no tempo de cada fala, legenda, efeitos e trilha.
+    Também gera as capas tiradas do mesmo modelo (3 opções + vertical), se `capa` (texto da capa) vier."""
+    from . import thumb
+    base = os.path.splitext(saida)[0] + "-capa"
     if template:
         from . import html_render
-        return html_render.renderizar(template, roteiro, saida, formato, audio_importado=audio, aviso=aviso, **kw)
+        r = html_render.renderizar(template, roteiro, saida, formato, audio_importado=audio, aviso=aviso, **kw)
+        if capa:
+            thumb.gerar(template, roteiro, capa, base, aviso=aviso)
+        return r
     from . import cerebro, render
     cenas = cerebro.planejar(roteiro)
-    return render.renderizar(cenas, saida, formato or "longo", audio_importado=audio, aviso=aviso, **kw)
+    r = render.renderizar(cenas, saida, formato or "longo", audio_importado=audio, aviso=aviso, **kw)
+    if capa:
+        thumb.gerar_de_cenas(cerebro.planejar(roteiro), capa, base, aviso=aviso)
+    return r
 
 
 def main(argv=None):
@@ -151,12 +160,13 @@ def main(argv=None):
     ap.add_argument("--template", help="template HTML (01 a 20); sem ele usa o motor de personagens")
     ap.add_argument("--formato", help="vertical/horizontal (templates) ou shorts/longo (personagens)")
     ap.add_argument("--idioma", default="pt")
+    ap.add_argument("--capa", help="texto da capa (gera 3 capas do mesmo modelo do vídeo)")
     a = ap.parse_args(argv)
     if a.acao == "prompt":
         print(prompt_narracao(open(a.arquivos[0], encoding="utf-8").read(), a.idioma)["completo"])
         return
     audio, rot = a.arquivos[:2]
-    print("Pronto:", montar(audio, open(rot, encoding="utf-8").read(), a.saida, a.template, a.formato))
+    print("Pronto:", montar(audio, open(rot, encoding="utf-8").read(), a.saida, a.template, a.formato, capa=a.capa))
 
 
 if __name__ == "__main__":

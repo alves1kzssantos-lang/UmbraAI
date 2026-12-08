@@ -380,6 +380,8 @@ def main(argv=None):
         modelo = modelo if modelo and voz.piper_disponivel() else None
         html_render.renderizar(mod, out["roteiro"], a.render, fmt, 30, modelo, trilha_fundo=out.get("trilha", "sombrio"))
         print("Vídeo:", a.render)
+        from . import thumb  # capas tiradas do mesmo modelo do vídeo
+        thumb.gerar(mod, out["roteiro"], out.get("capa_texto") or out["titulos"][0], os.path.splitext(a.render)[0] + "-capa")
 
 
 if __name__ == "__main__":
