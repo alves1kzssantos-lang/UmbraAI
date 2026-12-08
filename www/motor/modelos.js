@@ -11,6 +11,14 @@
     ({ id, nome, nicho, desc, personagem: p, parceiro: c, cenarios, preset, cor, exemplos, tom, abertura });
 
   const MODELOS = [
+    M('niveis', 'Vida em níveis', 'Em alta', 'O formato “Sua vida em cada nível de salário”: 7 níveis, os 5 elementos em cada um, o Dia 20 e a virada no topo. Roteiro com o método de crônica viral.',
+      'arq_clt', 'arq_colega', ['casa', 'cidade', 'escritorio'], 'grana', [1, 0.8, 0.2],
+      ['Sua vida em cada nível de salário no Brasil', 'Níveis de riqueza', 'A vida dos 20 aos 60 anos', 'Níveis de fama'],
+      'crônica social e financeira em segunda pessoa, irônica e melancólica', null),
+    M('cronica', 'Crônica em 60s', 'Em alta', 'Shorts de crônica: dois arquétipos, ironia, plot twist e final que emenda no começo para o replay.',
+      'arq_chinelo', 'arq_duble', ['cidade', 'escritorio', 'casa'], 'grana', [0.95, 0.42, 0.3],
+      ['O vizinho do carro novo', 'O cliente de chinelo na concessionária', 'O ex-colega que reapareceu rico'],
+      'ironia fina, frases ultracurtas, plot twist e loop infinito', null),
     M('ese_moletom', 'E se? Moletom', 'Em alta', 'O formato mais copiado dos canais “E se”: cabeça branca, moletom e hipóteses que viralizam.',
       'ese_azul', 'ese_vermelho', ['cidade', 'casa', 'espaco'], 'ese', [0.22, 0.45, 0.9],
       ['E se a gravidade sumisse por 5 segundos?', 'E se você fosse invisível por um dia?', 'E se todos os humanos sumissem?'],
@@ -124,6 +132,7 @@
       ['Como funciona a inflação', 'Revolução Francesa em 1 minuto', 'Fotossíntese explicada fácil'],
       'didático e simpático, como um professor bom explicando para um aluno', null),
   ];
+  MODELOS.find(m => m.id === 'niveis').roteirista = true; MODELOS.find(m => m.id === 'cronica').roteirista = true;
   const PORID = Object.fromEntries(MODELOS.map(m => [m.id, m]));
 
   /** Opções do motor para gerar o vídeo com este modelo. */

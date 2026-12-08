@@ -272,6 +272,28 @@
 
   // ======================= LAYOUTS NOVOS =======================
   const layouts = {
+    /** Formato "níveis": cartão gigante do nível com a faixa de salário e moedas subindo. */
+    nivel(ctx, tema, cena, tempo, W, H, shorts, chao, s, boneco) {
+      const n = cena.nivel || 1, k = back(fx.clamp(tempo / 0.55)), cx = W / 2, cy = shorts ? H * 0.36 : H * 0.42;
+      const cor = [[0.55, 0.6, 0.7], [0.45, 0.75, 0.5], [0.3, 0.8, 0.55], [0.25, 0.7, 0.95], [0.6, 0.45, 1], [1, 0.7, 0.2], [1, 0.82, 0.3]][Math.min(6, n - 1)] || [1, 0.82, 0.3];
+      const g = ctx.radial(cx, cy, 0, cx, cy, Math.max(W, H) * 0.7); g.add_color_stop_rgb(0, ...cor.map(v => v * 0.45)); g.add_color_stop_rgb(1, 0.02, 0.02, 0.04); ctx.set_source(g); ctx.paint();
+      for (let i = 0; i < 26; i++) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(i * PI / 13 + tempo * 0.15); ctx.move_to(0, 0); ctx.line_to(-40, -Math.max(W, H)); ctx.line_to(40, -Math.max(W, H)); ctx.close_path(); ctx.restore(); }
+      ctx.set_source_rgba(...cor, 0.07); ctx.fill();
+      for (let i = 0; i < 14; i++) { const c = (tempo * 0.35 + i / 14) % 1, x = (i * 137) % W, y = H - c * H * 1.1; ctx.arc(x, y, 10 + (i % 3) * 5, 0, 2 * PI); ctx.set_source_rgba(1, 0.82, 0.25, (1 - c) * 0.5); ctx.fill(); }
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);
+      ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(shorts ? 70 : 64); let w = ctx.text_extents('NÍVEL').x_advance;
+      ctx.set_source_rgba(1, 1, 1, 0.85); ctx.move_to(-w / 2, -150); ctx.show_text('NÍVEL');
+      const num = String(n), tam = shorts ? 330 : 300; ctx.set_font_size(tam); w = ctx.text_extents(num).x_advance;
+      ctx.move_to(-w / 2, 110); ctx.text_path(num); ctx.set_source_rgb(0.02, 0.02, 0.03); ctx.set_line_width(26); ctx.set_line_join(1); ctx.stroke_preserve();
+      const gn = ctx.linear(0, -120, 0, 110); gn.add_color_stop_rgb(0, 1, 1, 1); gn.add_color_stop_rgb(1, ...cor); ctx.set_source(gn); ctx.fill();
+      ctx.restore();
+      if (cena.nivelTxt) { const t = cena.nivelTxt.toUpperCase(), a = fx.clamp((tempo - 0.35) / 0.35), tm = U.cena.caber(ctx, t, shorts ? 70 : 60, W * 0.84);
+        ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(tm); const tw = ctx.text_extents(t).x_advance, y = cy + (shorts ? 240 : 200);
+        ctx.save(); ctx.alpha(a); U.cenarios.rrect(ctx, cx - tw / 2 - 30, y - tm * 0.95, tw + 60, tm * 1.45, tm * 0.3); ctx.set_source_rgb(...cor); ctx.fill();
+        ctx.set_source_rgb(0.03, 0.03, 0.05); ctx.move_to(cx - tw / 2, y); ctx.show_text(t); ctx.restore(); ctx.alpha(1); }
+      const tt = cena.hudTotal || 7, dw = Math.min(70, W * 0.7 / tt), y0 = shorts ? H * 0.12 : H * 0.1;
+      for (let i = 1; i <= tt; i++) { const x = cx + (i - (tt + 1) / 2) * dw; ctx.arc(x, y0, i === n ? 14 : 9, 0, 2 * PI); ctx.set_source_rgba(...(i <= n ? cor : [1, 1, 1]), i <= n ? 1 : 0.25); ctx.fill(); }
+    },
     /** Tela dividida "X vs Y": duas cores, dois personagens, selo VS no meio. */
     vs(ctx, tema, cena, tempo, W, H, shorts, chao, s, boneco) {
       const [a, b] = cena.vs || ['A', 'B'], k = fx.ease_out(tempo / 0.5);
@@ -366,6 +388,13 @@
   }
   let ruidoCanvas = null;
   function pos(ctx, cena, tempo, W, H, o) {
+    if (cena.hudNivel && cena.layout !== 'nivel') { // selo do nível atual no canto
+      const n = cena.hudNivel, tt = cena.hudTotal || 7, x = W * 0.05, y = H * (H > W ? 0.06 : 0.07), t = 'NÍVEL ' + n;
+      ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(38); const w = ctx.text_extents(t).x_advance;
+      U.cenarios.rrect(ctx, x, y, w + 48 + tt * 18, 64, 32); ctx.set_source_rgba(0, 0, 0, 0.62); ctx.fill();
+      ctx.set_source_rgb(1, 0.85, 0.3); ctx.move_to(x + 24, y + 45); ctx.show_text(t);
+      for (let i = 1; i <= tt; i++) { ctx.arc(x + w + 40 + (i - 1) * 18, y + 32, 5.5, 0, 2 * Math.PI); ctx.set_source_rgba(1, 0.85, 0.3, i <= n ? 1 : 0.25); ctx.fill(); }
+    }
     if (o.vinheta !== false) {
       const g = ctx.radial(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
       g.add_color_stop_rgba(0, 0, 0, 0, 0); g.add_color_stop_rgba(1, 0, 0, 0, o.vinheta === 'forte' ? 0.55 : 0.28);

@@ -406,6 +406,12 @@ main{overflow-x:hidden}
 .yv-box summary{cursor:pointer;list-style:none}.yv-box p{font-size:13px;color:#c7c7cc;white-space:pre-wrap;line-height:1.5;max-height:220px;overflow:auto}
 #yv-es canvas{width:104px;height:58px}
 .pm-filtros{margin:0 0 12px!important;padding:0!important}.pm-filtros button.on{background:#fff;color:#000;border-color:#fff}
+.md-plano{margin-top:14px;padding:14px;border-radius:18px;background:var(--p2);border:1px solid color-mix(in srgb,var(--c,#7c6cf0) 45%,transparent)}
+.md-plano h4{margin:0 0 4px;font-size:16px}.md-plano p{margin:4px 0;font-size:13px;color:#c7c7cc;line-height:1.45}
+.md-plano ol{margin:8px 0;padding-left:20px;font-size:13px;line-height:1.5}.md-plano ol b{color:var(--c,#7c6cf0)}
+.md-plano .el{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.md-plano .el span{font-size:12px;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.yt-mais{display:block;margin:16px auto 0;min-width:200px}
+.yv-canal{background:none;border:0;padding:0;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .faixa{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,44%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
 .faixa::-webkit-scrollbar{display:none}
 .faixa .mc{scroll-snap-align:start}
@@ -586,7 +592,7 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
  <div class="yv-c">
   <b class="yv-t" id="yv-t"></b>
   <div class="yv-meta" id="yv-meta"></div>
-  <div class="yv-acoes"><button class="btn pri" type="button" id="yv-rep">✦ Replicar esta ideia</button><a class="btn" id="yv-abrir" target="_blank" rel="noopener">Abrir no YouTube</a></div>
+  <div class="yv-acoes"><button class="btn pri" type="button" id="yv-rep">✦ Recriar ideia</button><a class="btn" id="yv-abrir" target="_blank" rel="noopener">Abrir no YouTube</a></div>
   <div class="yv-box"><div class="yv-h"><b>Por que está funcionando</b></div><ul class="yv-porque" id="yv-pq"></ul></div>
   <div class="yv-box"><div class="yv-h"><b>Sua versão da thumb</b><span>original × sua</span></div>
    <div class="yv-thumbs"><img id="yv-orig" alt="Thumb original"><canvas id="yv-cp"></canvas></div>
@@ -607,6 +613,7 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
   <div class="qc-ideias md-ex" id="md-ex"></div>
   <div class="md-row"><div><label>Formato</label><div class="mseg" id="md-fmt"><button type="button" data-v="shorts" class="on">Shorts 9:16</button><button type="button" data-v="longo">Longo 16:9</button></div></div>
   <div><label>Duração</label><div class="mseg" id="md-dur"><button type="button" data-v="45 segundos" class="on">45 s</button><button type="button" data-v="3 minutos">3 min</button><button type="button" data-v="8 minutos">8 min</button></div></div></div>
+  <div class="md-plano" id="md-plano" hidden></div>
   <button class="go md-go" id="md-go"><span>Criar vídeo com este personagem</span></button>
   <div class="md-st" id="md-st"></div>
  </form>
@@ -861,7 +868,7 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
 <!-- MOTORES -->
 <section class="view" id="v-youtube" hidden>
  <div class="head"><div><h1>YouTube</h1><p class="sub">Encontre vídeos que estão bombando e crie a sua versão com um toque: roteiro, personagem e thumb.</p></div></div>
- <form class="yt-busca" id="yt-f"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="yt-q" type="search" placeholder="Busque um tema, nicho ou canal" enterkeyhint="search"><button class="btn pri" id="yt-go">Buscar</button></form>
+ <form class="yt-busca" id="yt-f"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="yt-q" type="search" placeholder="Busque um tema ou cole o link de um vídeo" enterkeyhint="search"><button class="btn pri" id="yt-go">Buscar</button></form>
  <div class="qc-ideias yt-sug" id="yt-sug"></div>
  <div class="yt-filtros">
   <div class="mseg" id="yt-tipo"><button type="button" data-v="" class="on">Todos</button><button type="button" data-v="short">Shorts</button><button type="button" data-v="long">Longos</button></div>
@@ -1031,7 +1038,7 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
 <script src="motor/m_anima.js"></script>
 <script src="motor/m_impacto.js"></script>
 <script src="motor/m_arte.js"></script>
-<script src="motor/modelos.js"></script><script src="lib/nacl.min.js"></script><script src="lib/blake2b.js"></script>
+<script src="motor/roteirista.js"></script><script src="motor/modelos.js"></script><script src="lib/nacl.min.js"></script><script src="lib/blake2b.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1051,6 +1058,7 @@ function show(v){V.forEach(k=>$('v-'+k).hidden=k!==v);
  if(v!=='creative'){const f=document.getElementById('c-live');if(f)f.src='about:blank';if(typeof pararTrilha==='function')pararTrilha();try{tts.stop()}catch(e){}playing=false}
  if(typeof motoresVis==='function')motoresVis(v==='motores');
  if(typeof moverPill==='function')requestAnimationFrame(moverPill);
+ if(v==='youtube'&&typeof emAltaYT==='function'&&!YT.lista.length&&!$('yt-q').value)emAltaYT();
  store.set('v',v);}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
@@ -1066,21 +1074,21 @@ function renderProjects(){const p=store.get('proj',[]);$('st-p').textContent=p.l
 $('st-p').textContent=store.get('proj',[]).length;
 
 function cfg(){return store.get('ai',{prov:'coarena',base:PROV.coarena,key:'',model:''})}
-async function ask(prompt,onText){
+async function ask(prompt,onText,opt={}){
  const c=cfg();
  if(!c.key)throw {message:'Configure sua chave de API em Configurações para usar a IA.'};
  if(!c.model)throw {message:'Escolha um modelo em Configurações.'};
  if(onText)onText('…');
  if(c.prov==='claude'){ // Claude: API de Mensagens da Anthropic
   let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-   body:JSON.stringify({model:c.model,max_tokens:4096,messages:[{role:'user',content:prompt}]})})}catch(e){throw {message:'Sem conexão com o Claude. Verifique a internet.'}}
+   body:JSON.stringify({model:c.model,max_tokens:opt.max||4096,...(opt.system?{system:opt.system}:{}),messages:[{role:'user',content:prompt}]})})}catch(e){throw {message:'Sem conexão com o Claude. Verifique a internet.'}}
   let j={};try{j=await r.json()}catch(e){}
   if(!r.ok)throw {message:r.status===401?'Chave da Anthropic inválida.':r.status===429?'Limite do Claude atingido. Aguarde um minuto.':'Erro do Claude: '+String((j.error&&j.error.message)||r.status).slice(0,140)};
   const t=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
   if(!t)throw {message:'O Claude respondeu vazio.'};
   if(onText)onText(t);return t}
  let r;
- try{r=await fetch(c.base.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.key},body:JSON.stringify({model:c.model,messages:[{role:'user',content:prompt}],temperature:.7})})}
+ try{r=await fetch(c.base.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.key},body:JSON.stringify({model:c.model,messages:[...(opt.system?[{role:'system',content:opt.system}]:[]),{role:'user',content:prompt}],temperature:.7,...(opt.max?{max_tokens:opt.max}:{})})})}
  catch(e){throw {message:'Sem conexão com a IA. Verifique a internet.'}}
  let j={};try{j=await r.json()}catch(e){}
  if(!r.ok){const m=(j.error&&(j.error.message||j.error))||('HTTP '+r.status);throw {message:r.status===401?'Chave de API inválida.':r.status===429?'Limite da IA atingido. Aguarde um minuto.':'Erro da IA: '+String(m).slice(0,140)}}
@@ -1436,7 +1444,15 @@ const MD={id:null,fmt:'shorts',dur:'45 segundos',raf:null,t0:0};
   vis.forEach(c=>{try{desenhar(c.querySelector('canvas'),c.dataset.id,now/1000+cards.indexOf(c)*.7)}catch(e){}})};loop=requestAnimationFrame(anim);
  $('pmods').onclick=e=>{const b=e.target.closest('.pm');if(b)abrirModelo(b.dataset.id)};
 })();
-function abrirModelo(id){const m=UMBRA.modelos.PORID[id];if(!m)return;MD.id=id;MD.inspira=null;const cor=`rgb(${m.cor.map(v=>Math.round(v*255)).join(',')})`;
+function textoParaCenas(t){const fr=String(t).replace(/\s+/g,' ').replace(/[*#_]/g,'').split(/(?<=[.!?…])\s+/).map(x=>x.trim()).filter(x=>x.length>1);
+ return fr.map((x,i)=>({n:i+1,vis:'',nar:x,sec:Math.max(2,Math.round(x.split(/\s+/).length*.42+.8))}))}
+function mostrarPlano(p){const el=$('md-plano');el.hidden=false;
+ el.innerHTML=`<h4>${esc(p.titulo||'Plano do vídeo')}</h4><div class="el">${(p.elenco||[]).map(e=>`<span><b>${esc(e.nome||'')}</b> · ${esc(e.arquetipo||'')}${e.tique?' · “'+esc(e.tique)+'”':''}</span>`).join('')}</div>
+ <ol>${(p.niveis||[]).map(n=>`<li><b>${esc(n.faixa||'')}</b> ${esc(n.resumo||'')}</li>`).join('')}</ol>
+ <p><b>Objeto simbólico:</b> ${esc(p.objeto||'')}</p><p><b>Segredo do topo:</b> ${esc(p.segredo||'')}</p><p><b>Virada:</b> ${esc(p.virada||'')}</p>`}
+function abrirModelo(id){const m=UMBRA.modelos.PORID[id];if(!m)return;MD.id=id;MD.inspira=null;MD.plano=null;$('md-plano').hidden=true;$('md-go').querySelector('span').textContent='Criar vídeo com este personagem';
+ $('md-dur').innerHTML=m.roteirista?'<button type="button" data-v="45 segundos">Short 60 s</button><button type="button" data-v="12 minutos">Longo 12 min</button>':'<button type="button" data-v="45 segundos">45 s</button><button type="button" data-v="3 minutos">3 min</button><button type="button" data-v="8 minutos">8 min</button>';
+ $('md-dur').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===MD.dur));if(!$('md-dur').querySelector('.on')){MD.dur='45 segundos';$('md-dur').firstChild.classList.add('on')}const cor=`rgb(${m.cor.map(v=>Math.round(v*255)).join(',')})`;
  $('md').style.setProperty('--c',cor);$('md-n').textContent=m.nome;$('md-ni').textContent=m.nicho;$('md-d').textContent=m.desc;$('md-st').textContent='';
  const E=UMBRA.personagem.ELENCO;$('md-el').innerHTML=[[m.personagem,'Protagonista'],[m.parceiro,'Parceiro']].map(([k,r])=>`<div><canvas width="56" height="56" data-k="${k}"></canvas><span><b style="display:block;font-size:13px">${esc(E[k].nome||k)}</b><span style="color:var(--mute);font-weight:500;font-size:11.5px">${r}</span></span></div>`).join('');
  $('md-el').querySelectorAll('canvas').forEach(cv=>{const t=new UMBRA.Tela(cv,1);t.reiniciar();t.set_source_rgb(.11,.11,.14);t.paint();UMBRA.personagem.desenhar(t,28,92,.5,UMBRA.boneco.pose_animada('em_pe',0),E[cv.dataset.k],'feliz',1,0)});
@@ -1452,7 +1468,19 @@ $('md-f').onsubmit=async e=>{e.preventDefault();const tema=$('md-t').value.trim(
  if(!UMBRA.exportar.suportado()){toast('Este aparelho não gera vídeo. Atualize o "Android System WebView" na Play Store.','err');return}
  const M=UMBRA.modelos,tit=M.titulo(MD.id,tema),bt=$('md-go'),sp=bt.querySelector('span'),rot=sp.textContent;bt.disabled=true;bt.classList.add('busy');sp.textContent='Escrevendo o roteiro…';
  try{let cenas=null;
-  if(cfg().key&&cfg().model){try{const txt=await ask(M.prompt(MD.id,tema,MD.dur)+(MD.inspira?`\nInspiração (NÃO copie frases, crie uma versão original com outra abordagem): título "${MD.inspira.titulo}". Descrição: ${MD.inspira.desc}`:''),t=>{$('md-st').textContent='Escrevendo… '+t.length+' caracteres'});cenas=parseScenes(txt)}catch(err){console.warn(err)}}
+  const MOD=M.PORID[MD.id],RT=UMBRA.roteirista,curto=/seg/.test(MD.dur);GV.elenco=null;
+  const recriar=MD.inspira?`\n\nRECRIAR IDEIA: mantenha IDÊNTICOS o formato, a estrutura, o ritmo, a duração, o tipo de gancho e o padrão do título deste vídeo de referência; mude TODO o texto do roteiro (nada de frases copiadas). Referência: título "${MD.inspira.titulo}". Descrição: ${MD.inspira.desc}`:'';
+  if(MOD.roteirista){
+   if(cfg().key&&cfg().model){
+    if(curto){sp.textContent='Escrevendo o short…';const t=await ask(RT.pedidoShort(tit)+recriar,x=>{$('md-st').textContent='Escrevendo… '+x.length+' caracteres'},{system:RT.SISTEMA,max:1500});cenas=textoParaCenas(t)}
+    else{if(!MD.plano||MD.planoTema!==tit){sp.textContent='Montando o plano dos 7 níveis…';const t=await ask(RT.pedidoPlano(tit)+recriar,null,{system:RT.SISTEMA,max:2500});MD.plano=RT.lerPlano(t);MD.planoTema=tit;
+      if(!MD.plano)throw {message:'Não consegui montar o plano. Tente de novo.'};mostrarPlano(MD.plano);sp.textContent=rot;bt.disabled=false;bt.classList.remove('busy');
+      bt.querySelector('span').textContent='✓ OK, escrever o roteiro completo';$('md-st').textContent='Confira o plano. Se estiver bom, toque em OK.';return}
+     let texto='';const blocos=[[1,2],[3,4],[5,6],[7,7]];
+     for(let i=0;i<blocos.length;i++){sp.textContent=`Escrevendo bloco ${i+1} de ${blocos.length}…`;texto+=' '+await ask(RT.pedidoBloco(tit,MD.plano,blocos[i][0],blocos[i][1],texto)+recriar,null,{system:RT.SISTEMA,max:3500})}
+     cenas=textoParaCenas(texto);GV.elenco=RT.elencoDoPlano(MD.plano);MD.plano=null;bt.querySelector('span').textContent=rot}}
+   else cenas=textoParaCenas(RT.offline(tit,curto?'short':'longo'))}
+  if(!cenas&&cfg().key&&cfg().model){try{const txt=await ask(M.prompt(MD.id,tema,MD.dur)+(MD.inspira?`\nInspiração (NÃO copie frases, crie uma versão original com outra abordagem): título "${MD.inspira.titulo}". Descrição: ${MD.inspira.desc}`:''),t=>{$('md-st').textContent='Escrevendo… '+t.length+' caracteres'});cenas=parseScenes(txt)}catch(err){console.warn(err)}}
   if(!cenas||!cenas.length){const pk=await pacoteIdeia(tit,/seg/.test(MD.dur)?0.75:parseFloat(MD.dur)||1,'','');
    const fr=pk.rot.split(/(?<=[.!?])\s+/).filter(Boolean);cenas=fr.map((x,i)=>({n:i+1,vis:'',nar:x,sec:Math.max(3,Math.round(x.split(/\s+/).length*.4+1))}))}
   scenes=cenas;cur=0;$('c-topic').value=tit;try{renderScenes()}catch(_){}addProject('c',tit);
@@ -1466,36 +1494,52 @@ $('md-f').onsubmit=async e=>{e.preventDefault();const tema=$('md-t').value.trim(
 /* ---------- YouTube dentro do app: buscar, assistir e replicar ---------- */
 const YT={tipo:'',lista:[],atual:null,v:0};
 const YT_SUG=['e se','caso misterioso','curiosidades','história sombria','como ficou rico','100 dias sobrevivendo','psicologia dark','crimes reais','animação stickman','what if'];
-$('yt-sug').innerHTML=YT_SUG.map(t=>`<button type="button">${esc(t)}</button>`).join('');
-$('yt-sug').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('yt-q').value=b.textContent;buscarYT()};
+$('yt-sug').innerHTML='<button type="button" data-alta="1">🔥 Em alta no Brasil</button>'+YT_SUG.map(t=>`<button type="button">${esc(t)}</button>`).join('');
+$('yt-sug').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.alta){emAltaYT();return}$('yt-q').value=b.textContent;buscarYT()};
 $('yt-tipo').onclick=e=>{const b=e.target.closest('button');if(!b)return;YT.tipo=b.dataset.v;$('yt-tipo').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if($('yt-q').value.trim())buscarYT()};
 ['yt-ord','yt-per'].forEach(id=>$(id).onchange=()=>{if($('yt-q').value.trim())buscarYT()});
 $('yt-f').onsubmit=e=>{e.preventDefault();buscarYT()};
+$('yt-q').addEventListener('paste',()=>setTimeout(()=>{if(/youtu/.test($('yt-q').value))buscarYT()},50));
 const nfmt=n=>n>=1e9?(n/1e9).toFixed(1).replace('.',',')+' bi':n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' mi':n>=1e3?Math.round(n/1e3)+' mil':String(n||0);
 const durS=d=>{const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d||'')||[];return (+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)};
 const durF=s=>s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const idade=d=>{const dias=Math.max(1,(Date.now()-new Date(d))/864e5);return dias<1.5?'hoje':dias<30?Math.round(dias)+' dias':dias<365?Math.round(dias/30)+' meses':Math.round(dias/365)+' anos'};
 function ytChave(){return CX.yt||''}
-async function buscarYT(){const q=$('yt-q').value.trim();if(!q){$('yt-q').focus();return}
- if(!ytChave()){$('yt-aviso').hidden=false;$('yt-aviso').innerHTML='Para buscar vídeos, cole a <b>chave da API do YouTube</b> em <b>Configurações › Conexões › YouTube</b>. É grátis e o vídeo de ajuda mostra como pegar.';return}
- $('yt-aviso').hidden=true;$('yt-res').innerHTML=Array(6).fill('<div><div class="yt-sk"></div></div>').join('');$('yt-go').disabled=true;
+function mapaYT(v){const views=+(v.statistics||{}).viewCount||0,dias=Math.max(1,(Date.now()-new Date(v.snippet.publishedAt))/864e5),seg=durS((v.contentDetails||{}).duration);
+ return {id:v.id,t:v.snippet.title,canal:v.snippet.channelTitle,canalId:v.snippet.channelId,desc:v.snippet.description||'',tags:v.snippet.tags||[],pub:v.snippet.publishedAt,views,likes:+(v.statistics||{}).likeCount||0,coment:+(v.statistics||{}).commentCount||0,dia:views/dias,seg,
+  th:(v.snippet.thumbnails.maxres||v.snippet.thumbnails.high||v.snippet.thumbnails.medium||{}).url}}
+function renderYT(novos,juntar){if(YT.tipo==='short')novos=novos.filter(v=>v.seg<=75);else if(YT.tipo==='long')novos=novos.filter(v=>v.seg>75);
+ const ini=juntar?YT.lista.length:0;YT.lista=juntar?YT.lista.concat(novos):novos;
+ const med=YT.lista.map(v=>v.dia).sort((a,b)=>a-b)[Math.floor(YT.lista.length/2)]||1;
+ const html=novos.map((v,j)=>{const i=ini+j,k=v.dia/med,tag=k>=3?'<span class="vir">🔥 Viral</span>':k>=1.6?'<span class="vir m">Em alta</span>':'';
+  return `<button class="yt-c" data-i="${i}"><div class="th"><img loading="lazy" src="${esc(v.th||'')}" alt="">${tag}<span class="dur">${durF(v.seg)}</span></div><b>${esc(v.t)}</b><small>${esc(v.canal)} · ${nfmt(v.views)} views · ${idade(v.pub)}</small><small>≈ ${nfmt(Math.round(v.dia))} views por dia</small></button>`}).join('');
+ if(juntar)$('yt-res').insertAdjacentHTML('beforeend',html);else $('yt-res').innerHTML=html||'<p class="sub">Nada encontrado. Tente outro termo ou aumente o período.</p>';
+ let m=$('yt-mais');if(!m){m=document.createElement('button');m.id='yt-mais';m.className='btn yt-mais';m.type='button';m.textContent='Carregar mais vídeos';$('yt-res').after(m);m.onclick=()=>YT.mais&&YT.mais()}
+ m.hidden=!YT.mais}
+async function detalhesYT(ids){if(!ids.length)return [];const vr=await getJ(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${ids.join(',')}&key=${ytChave()}`);return (vr.items||[]).map(mapaYT)}
+function erroYT(err){$('yt-res').innerHTML='';$('yt-aviso').hidden=false;$('yt-aviso').textContent=err===403?'A chave do YouTube recusou (cota diária esgotada ou API não ativada). Confira em Configurações › Conexões.':err===400?'Chave do YouTube inválida. Confira em Configurações › Conexões.':'Não consegui falar com o YouTube agora. Verifique a internet.'}
+function semChaveYT(){if(ytChave())return false;$('yt-aviso').hidden=false;$('yt-aviso').innerHTML='Para ver os vídeos, cole a <b>chave da API do YouTube</b> em <b>Configurações › Conexões › YouTube</b>. É grátis e o vídeo de ajuda mostra como pegar.';return true}
+const carregandoYT=()=>{$('yt-aviso').hidden=true;$('yt-res').innerHTML=Array(6).fill('<div><div class="yt-sk"></div></div>').join('');const m=$('yt-mais');if(m)m.hidden=true};
+async function emAltaYT(token){if(semChaveYT())return;if(!token)carregandoYT();$('yt-q').value='';
+ try{const r=await getJ(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&chart=mostPopular&regionCode=BR&maxResults=24${token?'&pageToken='+token:''}&key=${ytChave()}`);
+  YT.mais=r.nextPageToken?()=>emAltaYT(r.nextPageToken):null;renderYT((r.items||[]).map(mapaYT),!!token)}catch(e){erroYT(e)}}
+async function canalYT(id,nome,token){if(semChaveYT()||!id)return;if(!token){carregandoYT();fecharYv();show('youtube');$('yt-q').value=nome||'';}
+ try{const sr=await getJ(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&channelId=${id}&order=viewCount&maxResults=24${token?'&pageToken='+token:''}&key=${ytChave()}`);
+  YT.mais=sr.nextPageToken?()=>canalYT(id,nome,sr.nextPageToken):null;renderYT(await detalhesYT((sr.items||[]).map(i=>i.id.videoId).filter(Boolean)),!!token);
+  if(!token)toast('Vídeos mais vistos de '+(nome||'o canal'),'ok')}catch(e){erroYT(e)}}
+async function buscarYT(token){const q=$('yt-q').value.trim();if(!q){emAltaYT();return}if(semChaveYT())return;
+ const link=q.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
+ if(link){carregandoYT();try{const l=await detalhesYT([link[1]]);YT.mais=null;renderYT(l,false);if(l[0])abrirYT(YT.lista[0])}catch(e){erroYT(e)}return}
+ if(!token)carregandoYT();$('yt-go').disabled=true;
  try{const per=$('yt-per').value,dur=YT.tipo==='short'?'&videoDuration=short':YT.tipo==='long'?'&videoDuration=medium':'';
   const pub=per?'&publishedAfter='+new Date(Date.now()-per*864e5).toISOString():'';
-  const sr=await getJ(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=24&regionCode=BR&relevanceLanguage=pt&safeSearch=moderate&order=${$('yt-ord').value}${dur}${pub}&q=${encodeURIComponent(q)}&key=${ytChave()}`);
-  const ids=(sr.items||[]).map(i=>i.id.videoId).filter(Boolean);if(!ids.length){$('yt-res').innerHTML='<p class="sub">Nada encontrado. Tente outro termo ou aumente o período.</p>';return}
-  const vr=await getJ(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${ids.join(',')}&key=${ytChave()}`);
-  YT.lista=(vr.items||[]).map(v=>{const views=+v.statistics.viewCount||0,dias=Math.max(1,(Date.now()-new Date(v.snippet.publishedAt))/864e5),seg=durS(v.contentDetails.duration);
-   return {id:v.id,t:v.snippet.title,canal:v.snippet.channelTitle,desc:v.snippet.description||'',tags:v.snippet.tags||[],pub:v.snippet.publishedAt,views,likes:+v.statistics.likeCount||0,coment:+v.statistics.commentCount||0,dia:views/dias,seg,
-    th:(v.snippet.thumbnails.maxres||v.snippet.thumbnails.high||v.snippet.thumbnails.medium||{}).url}});
-  if(YT.tipo==='short')YT.lista=YT.lista.filter(v=>v.seg<=75);
-  const med=YT.lista.map(v=>v.dia).sort((a,b)=>a-b)[Math.floor(YT.lista.length/2)]||1;
-  $('yt-res').innerHTML=YT.lista.map((v,i)=>{const k=v.dia/med,tag=k>=3?'<span class="vir">🔥 Viral</span>':k>=1.6?'<span class="vir m">Em alta</span>':'';
-   return `<button class="yt-c" data-i="${i}"><div class="th"><img loading="lazy" src="${esc(v.th||'')}" alt="">${tag}<span class="dur">${durF(v.seg)}</span></div><b>${esc(v.t)}</b><small>${esc(v.canal)} · ${nfmt(v.views)} views · ${idade(v.pub)}</small><small>≈ ${nfmt(Math.round(v.dia))} views por dia</small></button>`}).join('');
- }catch(err){$('yt-res').innerHTML='';$('yt-aviso').hidden=false;$('yt-aviso').textContent=err===403?'A chave do YouTube recusou a busca (cota diária esgotada ou API não ativada). Confira em Configurações › Conexões.':err===400?'Chave do YouTube inválida. Confira em Configurações › Conexões.':'Não consegui buscar agora. Verifique a internet.'}
- finally{$('yt-go').disabled=false}}
+  const sr=await getJ(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=24&regionCode=BR&relevanceLanguage=pt&safeSearch=moderate&order=${$('yt-ord').value}${dur}${pub}&q=${encodeURIComponent(q)}${token?'&pageToken='+token:''}&key=${ytChave()}`);
+  YT.mais=sr.nextPageToken?()=>buscarYT(sr.nextPageToken):null;
+  renderYT(await detalhesYT((sr.items||[]).map(i=>i.id.videoId).filter(Boolean)),!!token);
+ }catch(err){erroYT(err)}finally{$('yt-go').disabled=false}}
 $('yt-res').onclick=e=>{const b=e.target.closest('.yt-c');if(b)abrirYT(YT.lista[+b.dataset.i])};
 /* qual modelo combina com o vídeo */
-function modeloPara(t){t=(t||'').toLowerCase();const R=[[/e se|what if/,'ese_moletom'],[/assassin|crime|pol[ií]cia|pres[oa]|caso/,'crimes'],[/terror|assombr|fantasma|lenda|relato|sombri|medo/,'relatos'],[/rico|milion|bilion|dinheiro|fortuna|loteria/,'milionario'],
+function modeloPara(t){t=(t||'').toLowerCase();const R=[[/n[ií]ve(l|is)|sal[aá]rio|classe social|cada idade|dos 20 aos/,'niveis'],[/chinelo|vizinho|parcel|ostenta|cheque especial|dublê|aparência/,'cronica'],[/e se|what if/,'ese_moletom'],[/assassin|crime|pol[ií]cia|pres[oa]|caso/,'crimes'],[/terror|assombr|fantasma|lenda|relato|sombri|medo/,'relatos'],[/rico|milion|bilion|dinheiro|fortuna|loteria/,'milionario'],
  [/golpe|hacker|vírus|virus|invad/,'hacker'],[/sobreviv|dias|ilha|selva/,'sobrevivencia'],[/imp[eé]rio|rei |rainha|guerra|hist[oó]ria|roma|egito/,'reis'],[/espa[cç]o|planeta|universo|buraco negro|nasa/,'espaco'],
  [/alien|ovni|ufo|área 51|varginha/,'ovni'],[/psicolog|mente|manipul|comportamento/,'psicologia'],[/\bia\b|intelig[eê]ncia artificial|robô|robo|futuro/,'ia'],[/jogo|game|minecraft|mario|gta/,'gamer'],
  [/mar|oceano|tubar|submar/,'oceano'],[/mist[eé]rio|sumiu|desaparec|inexplic/,'detetive'],[/vs|contra|venceria/,'versus'],[/empresa|neg[oó]cio|marca|startup/,'negocios'],[/como funciona/,'robos'],[/curiosidade|você sabia|fatos/,'curiosidades']];
@@ -1503,8 +1547,8 @@ function modeloPara(t){t=(t||'').toLowerCase();const R=[[/e se|what if/,'ese_mol
 const nichoArte=id=>({relatos:'terror',terror:'terror',crimes:'misterio',detetive:'misterio',psicologia:'misterio',ovni:'ciencia',espaco:'ciencia',ia:'ciencia',robos:'ciencia',ciencia:'ciencia',milionario:'dinheiro',negocios:'dinheiro',hacker:'misterio',reis:'historia',palitos:'historia',sobrevivencia:'sobrevivencia',oceano:'ciencia',gamer:'curiosidades',curiosidades:'curiosidades',fofos:'curiosidades',versus:'curiosidades'}[id]||'ese');
 const textoThumb=t=>{const l=t.replace(/[#|].*$/,'').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'').replace(/\(.*?\)|\[.*?\]/g,'').replace(/[!?.:]+$/,'').trim().split(/\s+/);return l.slice(0,Math.min(5,l.length)).join(' ')};
 function abrirYT(v){if(!v)return;YT.atual=v;YT.v=0;$('yv-if').src='https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&playsinline=1&rel=0';
- $('yv-t').textContent=v.t;$('yv-meta').innerHTML=`<span>${esc(v.canal)}</span><span>${nfmt(v.views)} views</span><span>${nfmt(v.likes)} curtidas</span><span>${idade(v.pub)}</span><span>${durF(v.seg)}</span>`;
- $('yv-abrir').href='https://www.youtube.com/watch?v='+v.id;$('yv-desc').textContent=v.desc||'Sem descrição.';
+ $('yv-t').textContent=v.t;$('yv-meta').innerHTML=`<button type="button" class="yv-canal" id="yv-canal">${esc(v.canal)}</button><span>${nfmt(v.views)} views</span><span>${nfmt(v.likes)} curtidas</span><span>${idade(v.pub)}</span><span>${durF(v.seg)}</span>`;
+ $('yv-abrir').href='https://www.youtube.com/watch?v='+v.id;$('yv-canal').onclick=()=>canalYT(v.canalId,v.canal);$('yv-desc').textContent=v.desc||'Sem descrição.';
  const pq=[];const eng=v.views?((v.likes+v.coment)/v.views*100):0;
  pq.push(`Ganha cerca de <b>${nfmt(Math.round(v.dia))} views por dia</b> desde que saiu.`);
  if(eng)pq.push(`Engajamento de <b>${eng.toFixed(1).replace('.',',')}%</b> (curtidas + comentários)${eng>4?', muito acima da média':eng>2?', bom':''}.`);
@@ -1530,7 +1574,8 @@ $('yv-rep').onclick=async()=>{const v=YT.atual;if(!v)return;const id=modeloPara(
  abrirModelo(id);$('md-t').value=v.t.replace(/#\S+/g,'').trim();MD.fmt=v.seg<=75?'shorts':'longo';MD.dur=v.seg<=75?'45 segundos':v.seg>420?'8 minutos':'3 minutos';
  [['md-fmt',MD.fmt],['md-dur',MD.dur]].forEach(([k,val])=>$(k).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===val)));
  MD.inspira={titulo:v.t,desc:v.desc.slice(0,900),canal:v.canal};
- $('md-st').innerHTML='Inspirado em <b>'+esc(v.canal)+'</b>. O roteiro sai com a <b>sua versão</b> da ideia, com outras palavras.'};
+ $('md-st').innerHTML='Recriando <b>'+esc(v.canal)+'</b>: mesmo formato, estrutura, duração e estilo de thumb. Só o roteiro muda.';
+ if(UMBRA.modelos.PORID[id].roteirista){MD.dur=v.seg<=75?'45 segundos':'12 minutos';$('md-dur').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===MD.dur))}};
 /* filtro de nicho nos modelos */
 (function(){const L=UMBRA.modelos.MODELOS,ns=['Todos',...new Set(L.map(m=>m.nicho))];const f=document.createElement('div');f.className='qc-ideias pm-filtros';
  f.innerHTML=ns.map((n,i)=>`<button type="button" class="${i?'':'on'}">${esc(n)}</button>`).join('');$('pmods').before(f);
@@ -1597,7 +1642,7 @@ function gvPrevia(){const c=$('gv-pv'),f=GV.fmt;$('gv-pv').parentElement.classLi
  c.width=f==='longo'?960:540;c.height=f==='longo'?540:960;
  const p=UMBRA.extras.PRESETS[gvPreset]||{};
  const MO=GV.modelo?UMBRA.modelos.opcoes(GV.modelo):{};
- UMBRA.previa(c,{roteiro:scenes.map(x=>x.nar).join(' '),formato:f,estilo:$('gv-est').value,tema:p.tema,cenario:MO.cenario||p.cenario||null,elenco:MO.elenco,cenarioFixo:$('gv-cen').value||null,legenda:$('gv-leg').value,vinheta:p.vinheta,grao:$('gv-grao').checked,serie:p.serie,marca:CX.ytCanal||''},1.4).catch(()=>{})}
+ UMBRA.previa(c,{roteiro:scenes.map(x=>x.nar).join(' '),formato:f,estilo:$('gv-est').value,tema:p.tema,cenario:MO.cenario||p.cenario||null,elenco:GV.elenco||MO.elenco,cenarioFixo:$('gv-cen').value||null,legenda:$('gv-leg').value,vinheta:p.vinheta,grao:$('gv-grao').checked,serie:p.serie,marca:CX.ytCanal||''},1.4).catch(()=>{})}
 async function gvVozes(){const sel=$('gv-voz'),n=$('gv-voz-n');
  if(!CX.el){sel.innerHTML='<option value="">Sem narração</option>';n.innerHTML='Conecte a ElevenLabs em Configurações › Conexões para o vídeo sair narrado.';return}
  n.textContent='';const salva=store.get('vozEl',UMBRA.voz.VOZ_PADRAO);
@@ -1640,7 +1685,7 @@ $('gv-go').onclick=async()=>{GV.cancel=false;gvModo('prog');$('gv-bar').style.wi
  const tema=($('c-topic').value||modeloAtual().n).trim();
  const pre=UMBRA.extras.PRESETS[gvPreset]||{};ouvir.pause();
  const MO=GV.modelo?UMBRA.modelos.opcoes(GV.modelo):{};
- try{const r=await UMBRA.gerarVideo({roteiro:scenes.map(x=>x.nar).join(' '),formato:GV.fmt,estilo:$('gv-est').value,tema:pre.tema,cenario:MO.cenario||pre.cenario||null,elenco:MO.elenco,cenarioFixo:$('gv-cen').value||null,
+ try{const r=await UMBRA.gerarVideo({roteiro:scenes.map(x=>x.nar).join(' '),formato:GV.fmt,estilo:$('gv-est').value,tema:pre.tema,cenario:MO.cenario||pre.cenario||null,elenco:GV.elenco||MO.elenco,cenarioFixo:$('gv-cen').value||null,
    legenda:$('gv-leg').value,vinheta:pre.vinheta,grao:$('gv-grao').checked,serie:pre.serie,cta:$('gv-cta').checked,particulas:pre.particulas===false?false:true,
    trilha:$('gv-tri').value||null,qualidade:$('gv-q').value,eleven:$('gv-voz').value&&CX.el?{chave:CX.el,vozId:$('gv-voz').value}:null,
    marca:CX.ytCanal||'',previa:$('gv-pv'),cancelado:()=>GV.cancel},(etapa,k,resta)=>{
