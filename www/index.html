@@ -187,6 +187,7 @@ textarea{resize:vertical;min-height:90px}
 .mod img{width:100%;aspect-ratio:9/12;object-fit:cover;display:block;background:#111}
 .mod div{padding:10px 12px 12px;font-size:13.5px;font-weight:600}.mod span{display:block;color:var(--mute);font-weight:400;font-size:12px}
 .mod.on{border-color:var(--v)}
+.mod img.ph{background:radial-gradient(90% 70% at 70% 20%,#2a1f63,#0c0b14 70%)}
 @keyframes pulse{50%{opacity:.4}}.busy{animation:pulse 1.2s infinite}
 @media(prefers-reduced-motion:reduce){.busy{animation:none}*{transition:none!important}}
 </style>
@@ -658,7 +659,7 @@ $('s-out').onclick=()=>{store.set('sessao',null);if(modoReg)$('l-troca').click()
 const MODS=[['01','E se: sobrevivência','longo'],['02','E se: sobrevivência','shorts'],['03','Explicador 2.5D','shorts'],['04','Cartoon noturno','shorts'],['05','Sticker noir','shorts'],['06','Conversa de celular','shorts'],['07','Mapa E se','longo'],['08','Linha do tempo','longo'],['09','Comparação de escala','shorts'],['10','True crime silhueta','longo'],['11','Arquivo confidencial','shorts'],['12','Quadrinho HQ','shorts'],['13','Ranking top 5','shorts'],['14','Dinheiro e saldo','shorts'],['15','Pixel art retrô','longo'],['16','Terror lanterna','shorts'],['17','Espaço e ciência','longo'],['18','Você sabia','shorts'],['19','A ou B','shorts'],['20','Papel recortado','longo']];
 const ARQ={'01':'01-e-se-sobrevivencia-longo','02':'02-e-se-sobrevivencia-shorts','03':'03-explicador-2d-documentario','04':'04-cartoon-noturno-historia','05':'05-sticker-noir','06':'06-conversa-de-celular','07':'07-mapa-e-se-geografia','08':'08-linha-do-tempo','09':'09-comparacao-de-escala','10':'10-true-crime-silhueta','11':'11-arquivo-confidencial','12':'12-quadrinho-hq','13':'13-ranking-top-5','14':'14-dinheiro-e-saldo','15':'15-pixel-art-retro','16':'16-terror-lanterna','17':'17-espaco-e-ciencia','18':'18-voce-sabia-fatos','19':'19-o-que-voce-faria-a-ou-b','20':'20-papel-recortado-historia'};
 let modSel=store.get('mod','10');
-function renderMods(){$('mods').innerHTML=MODS.map(([id,n,f])=>`<button class="mod${id===modSel?' on':''}" data-id="${id}"><img loading="lazy" src="templates/${ARQ[id]}.jpg" alt=""><div>${id} · ${esc(n)}<span>${f==='shorts'?'Shorts 9:16':'Vídeo longo 16:9'}</span></div></button>`).join('')}
+function renderMods(){$('mods').innerHTML=MODS.map(([id,n,f])=>`<button class="mod${id===modSel?' on':''}" data-id="${id}"><img loading="lazy" src="templates/${ARQ[id]}.jpg" alt="" onerror="this.className='ph';this.removeAttribute('src')"><div>${id} · ${esc(n)}<span>${f==='shorts'?'Shorts 9:16':'Vídeo longo 16:9'}</span></div></button>`).join('')}
 $('mods').onclick=e=>{const b=e.target.closest('.mod');if(!b)return;modSel=b.dataset.id;store.set('mod',modSel);renderMods()};
 renderMods();
 
@@ -741,7 +742,7 @@ $('if').onsubmit=async e=>{e.preventDefault();const t=$('i-txt').value.trim();if
   const p=ultimo=await pacoteIdeia(t,durIdeia,$('i-link').value.trim(),$('i-prod').value.trim());
   const durTxt=durIdeia<1?'Shorts · 45 s':durIdeia+' min';
   $('pk').innerHTML=`
-  <div class="card"><h4>Capa sugerida · modelo ${p.mod}</h4><div class="thumb"><img src="templates/${ARQ[p.mod]}.jpg" alt=""><b>${esc(p.capa)}</b><i></i><small>${esc(durTxt)}</small></div></div>
+  <div class="card"><h4>Capa sugerida · modelo ${p.mod}</h4><div class="thumb"><img src="templates/${ARQ[p.mod]}.jpg" alt="" onerror="this.style.opacity=0"><b>${esc(p.capa)}</b><i></i><small>${esc(durTxt)}</small></div></div>
   <div class="card"><h4>Títulos <button type="button" data-c="tit">Copiar</button></h4>${p.tit.map(x=>`<div class="tit">${esc(x)}</div>`).join('')}</div>
   <div class="card"><h4>Gancho dos 3 primeiros segundos</h4><div class="pre">${esc(p.gancho)}</div></div>
   <div class="card"><h4>Roteiro · ${esc(durTxt)} <button type="button" data-c="rot">Copiar</button></h4><div class="pre">${esc(p.rot)}</div>${p.aviso?`<p class="note">${esc(p.aviso)}</p>`:''}<button class="go" type="button" id="i-anim">Animar no Creative Studio</button></div>
