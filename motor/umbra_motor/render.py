@@ -305,7 +305,7 @@ def desenhar_cena(ctx, tema, cena, tempo, W, H, shorts):
             ctx.fill()
         return
     _objeto(ctx, tema, cena, tempo, ox, oy, (1.0 if cena.get("_cenario") else 1.25) if shorts else 1.05)
-    _rotulo(dict(tema, _vidro=True) if cena.get("_cenario") else tema, cena.get("destaque"), ox, oy - (230 if not shorts else 215), tempo)
+    _rotulo(ctx, dict(tema, _vidro=True) if cena.get("_cenario") else tema, cena.get("destaque"), ox, oy - (230 if not shorts else 215), tempo)
 
 
 def quadro(surface, tema, cena, tempo, W, H, shorts, marca=True):
