@@ -182,12 +182,40 @@ textarea{resize:vertical;min-height:90px}
 .thumb b{position:absolute;left:5%;top:8%;right:30%;font:900 clamp(22px,6vw,44px)/1 -apple-system,Inter,sans-serif;color:#fff;text-transform:uppercase;letter-spacing:-.02em;-webkit-text-stroke:2px #000;paint-order:stroke;text-shadow:0 4px 0 #000}
 .thumb i{position:absolute;right:6%;bottom:10%;width:26%;aspect-ratio:1;border:5px solid #ff3030;border-radius:50%}
 .thumb small{position:absolute;left:5%;bottom:8%;background:#e3262e;color:#fff;font-weight:800;font-size:13px;padding:5px 10px;border-radius:6px}
-.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
 .mod{background:var(--p1);border:1px solid var(--line);border-radius:18px;overflow:hidden;padding:0;text-align:left}
 .mod img{width:100%;aspect-ratio:9/12;object-fit:cover;display:block;background:#111}
 .mod div{padding:10px 12px 12px;font-size:13.5px;font-weight:600}.mod span{display:block;color:var(--mute);font-weight:400;font-size:12px}
 .mod.on{border-color:var(--v)}
 .mod img.ph{background:radial-gradient(90% 70% at 70% 20%,#2a1f63,#0c0b14 70%)}
+/* modelos: galeria limpa */
+.filtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.filtros::-webkit-scrollbar{display:none}
+.filtros .chip{flex:none}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+@media(min-width:900px){.galeria{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}}
+.mc{position:relative;display:block;border:0;padding:0;background:var(--p1);border-radius:22px;overflow:hidden;text-align:left;outline:1px solid var(--line);transition:transform .2s,outline-color .2s}
+.mc:active{transform:scale(.98)}
+.mc.on{outline:2px solid var(--v)}
+.mc img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:radial-gradient(90% 70% at 70% 20%,#2a1f63,#0c0b14 70%)}
+.mc .info{position:absolute;left:0;right:0;bottom:0;padding:44px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+.mc b{display:block;font-size:16px;letter-spacing:-.02em}
+.mc span{display:block;font-size:12.5px;color:#c7c7cc;margin-top:2px}
+.mc .fmt{position:absolute;top:10px;left:10px;font-size:11px;font-weight:600;background:rgba(0,0,0,.6);backdrop-filter:blur(10px);border-radius:99px;padding:4px 9px}
+.mc .ok{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:var(--v);display:none;place-items:center;font-size:14px}
+.mc.on .ok{display:grid}
+.faixa{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,44%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+.faixa::-webkit-scrollbar{display:none}
+.faixa .mc{scroll-snap-align:start}
+.secao{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 12px}
+.secao h2{margin:0}
+.secao button{border:0;background:none;color:var(--v);font-weight:600;font-size:14px;padding:6px 0}
+.pick{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);background:var(--p1);border-radius:18px;padding:10px;text-align:left;margin-bottom:16px}
+.pick img{width:52px;height:64px;object-fit:cover;border-radius:12px;background:#1a1530;flex:none}
+.pick div{flex:1}.pick b{display:block;font-size:15px}.pick span{font-size:12.5px;color:var(--mute)}
+.pick em{font-style:normal;color:var(--v);font-weight:600;font-size:14px}
+@media(min-width:900px){.faixa{grid-auto-columns:200px}}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}.stat b{font-size:24px}.stat span{font-size:12px}
 @keyframes pulse{50%{opacity:.4}}.busy{animation:pulse 1.2s infinite}
 @media(prefers-reduced-motion:reduce){.busy{animation:none}*{transition:none!important}}
 </style>
@@ -229,10 +257,9 @@ textarea{resize:vertical;min-height:90px}
   <button data-v="home" class="on"><svg><use href="#i-home"/></svg><span class="lbl">Início</span></button>
   <div class="grp">Estúdios</div>
   <button data-v="creative"><svg><use href="#i-video"/></svg><span class="lbl">Creative Studio</span></button>
-  <button data-v="code"><svg><use href="#i-code"/></svg><span class="lbl">Vibecoding Studio</span></button>
   <button data-v="ideas"><svg><use href="#i-bulb"/></svg><span class="lbl">Ideias</span></button>
   <div class="grp">Biblioteca</div>
-  <button data-v="templates"><svg><use href="#i-grid"/></svg><span class="lbl">Templates</span></button>
+  <button data-v="templates"><svg><use href="#i-grid"/></svg><span class="lbl">Modelos animados</span></button>
   <button data-v="projects"><svg><use href="#i-folder"/></svg><span class="lbl">Meus projetos</span></button>
   <div class="grp">Conta</div>
   <button data-v="plans"><svg><use href="#i-star"/></svg><span class="lbl">Planos</span></button>
@@ -254,20 +281,20 @@ textarea{resize:vertical;min-height:90px}
    <svg class="art" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="h1" cx=".8" cy=".1" r="1"><stop offset="0" stop-color="#3b2a8f"/><stop offset=".6" stop-color="#0d0a1c"/><stop offset="1" stop-color="#050508"/></radialGradient></defs><rect width="400" height="220" fill="url(#h1)"/><g fill="none" stroke="#9179f7" stroke-opacity=".35"><rect x="210" y="34" width="150" height="88" rx="12"/><rect x="230" y="50" width="150" height="88" rx="12" stroke-opacity=".2"/></g><path d="M268 66v28l24-14z" fill="#f5f5f7" fill-opacity=".9"/><g fill="#9179f7" fill-opacity=".6"><rect x="210" y="132" width="40" height="4" rx="2"/><rect x="256" y="132" width="70" height="4" rx="2" fill-opacity=".3"/></g></svg>
    <span class="arrow">↗</span><h3>Creative Studio</h3><p>Roteiro, narração e legendas em minutos</p>
   </button>
-  <button class="big" data-go="code">
-   <svg class="art" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="h2" cx=".85" cy=".1" r="1"><stop offset="0" stop-color="#1d2f5e"/><stop offset=".6" stop-color="#090c16"/><stop offset="1" stop-color="#050508"/></radialGradient></defs><rect width="400" height="220" fill="url(#h2)"/><g font-family="JetBrains Mono,monospace" font-size="11" fill="#8ab4ff" fill-opacity=".55"><text x="220" y="48">&lt;section&gt;</text><text x="236" y="66">&lt;h1&gt;Olá&lt;/h1&gt;</text><text x="236" y="84" fill="#c7a8ff">.hero { }</text><text x="220" y="102">&lt;/section&gt;</text></g><rect x="300" y="110" width="80" height="60" rx="10" fill="#f5f5f7" fill-opacity=".08" stroke="#f5f5f7" stroke-opacity=".2"/></svg>
-   <span class="arrow">↗</span><h3>Vibecoding Studio</h3><p>Sites e apps a partir de uma frase</p>
+  <button class="big" data-go="ideas">
+   <svg class="art" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="h2" cx=".85" cy=".1" r="1"><stop offset="0" stop-color="#5a2a7a"/><stop offset=".6" stop-color="#120a1c"/><stop offset="1" stop-color="#050508"/></radialGradient></defs><rect width="400" height="220" fill="url(#h2)"/><circle cx="300" cy="80" r="34" fill="none" stroke="#e7b8ff" stroke-opacity=".5" stroke-width="2"/><path d="M288 122h24M292 132h16" stroke="#e7b8ff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/><g fill="#e7b8ff" fill-opacity=".35"><rect x="210" y="150" width="70" height="5" rx="2.5"/><rect x="286" y="150" width="40" height="5" rx="2.5"/></g></svg>
+   <span class="arrow">↗</span><h3>Ideias</h3><p>Uma frase vira título, roteiro, descrição e capa</p>
   </button>
- </div>
- <div class="stats"><div class="stat"><b id="st-p">0</b><span>Projetos criados</span></div><div class="stat"><b>16</b><span>Templates disponíveis</span></div><div class="stat"><b>620</b><span>Créditos restantes</span></div></div>
- <h2>Comece por um template</h2>
- <div class="mini" id="home-tpl"></div>
+</div>
+ <div class="stats"><div class="stat"><b id="st-p">0</b><span>Projetos criados</span></div><div class="stat"><b>20</b><span>Modelos animados</span></div><div class="stat"><b>620</b><span>Créditos restantes</span></div></div>
+ <div class="secao"><h2>Modelos em destaque</h2><button data-go="templates">Ver todos</button></div>
+ <div class="faixa" id="home-mods"></div>
 </section>
 
 <!-- CREATIVE -->
 <section class="view" id="v-creative" hidden>
  <div class="head"><div><h1>Creative Studio</h1><p class="sub">Do tema ao vídeo: roteiro, cenas, narração e legendas.</p></div></div>
- <div class="mini" id="c-tpls" style="margin-bottom:18px"></div>
+ <button class="pick" id="c-pick" type="button"><img id="c-pick-img" alt=""><div><b id="c-pick-n">Modelo</b><span id="c-pick-f"></span></div><em>Trocar</em></button>
  <div class="grid">
   <form class="card" id="cf">
    <label for="c-topic">Tema do vídeo</label>
@@ -295,31 +322,8 @@ textarea{resize:vertical;min-height:90px}
     <button class="btn" id="b-txt" disabled>Roteiro .txt</button>
    </div>
    <div class="status" id="c-st"></div>
-   <div class="scenes" id="scenes"><div class="empty">Escolha um template, escreva o tema e toque em Gerar roteiro.</div></div>
+   <div class="scenes" id="scenes"><div class="empty">Escolha o modelo, escreva o tema e toque em Gerar roteiro.</div></div>
   </div>
- </div>
-</section>
-
-<!-- CODE -->
-<section class="view" id="v-code" hidden>
- <div class="head"><div><h1>Vibecoding Studio</h1><p class="sub">Descreva o site ou app. A UMBRA escreve, mostra e corrige.</p></div></div>
- <div class="mini" id="v-tpls" style="margin-bottom:18px"></div>
- <form class="card" id="vf">
-  <textarea id="v-prompt" rows="2">Landing page para uma barbearia premium chamada Corte Noir, com agenda de horários, preços e botão de WhatsApp</textarea>
-  <div class="bar" style="margin-top:12px">
-   <button class="go" id="v-go" style="margin:0;width:auto">Criar</button>
-   <button class="btn" type="button" id="v-edit" disabled>Pedir alteração</button>
-   <button class="btn" type="button" id="v-fix" disabled>Corrigir bugs</button>
-   <button class="btn" type="button" id="v-zip" disabled>Exportar ZIP</button>
-  </div>
- </form>
- <div class="bar" style="margin-top:16px;justify-content:space-between">
-  <div class="seg" id="v-tabs"><button class="on" data-t="split">Dividido</button><button data-t="code">Código</button><button data-t="prev">Preview</button></div>
-  <span class="status" id="v-st" style="margin:0"></span>
- </div>
- <div class="ws" id="ws">
-  <div class="pane"><div class="ph"><span class="dots"><i></i><i></i><i></i></span>index.html</div><textarea class="ed" id="ed" spellcheck="false" aria-label="Editor de código"></textarea></div>
-  <div class="pane"><div class="ph"><span class="dots"><i></i><i></i><i></i></span>Preview ao vivo</div><iframe id="pv" sandbox="allow-scripts allow-forms" title="Preview"></iframe></div>
  </div>
 </section>
 
@@ -346,11 +350,10 @@ textarea{resize:vertical;min-height:90px}
 
 <!-- TEMPLATES -->
 <section class="view" id="v-templates" hidden>
- <div class="head"><div><h1>Modelos animados</h1><p class="sub">20 estilos prontos para Shorts e vídeos longos, com legenda palavra por palavra.</p></div></div>
- <div class="mods" id="mods"></div>
- <div class="head" style="margin-top:36px"><div><h2 style="margin:0">Pontos de partida</h2><p class="sub">Prompts prontos para os dois estúdios.</p></div>
-  <div class="seg" id="t-seg"><button class="on" data-f="all">Todos</button><button data-f="c">Vídeo</button><button data-f="v">Código</button></div></div>
- <div class="tpls" id="all-tpl"></div>
+ <div class="head"><div><h1>Modelos animados</h1><p class="sub">Escolha o estilo do vídeo. Todos têm legenda palavra por palavra.</p></div></div>
+ <div class="filtros" id="f-fmt"><button class="chip on" data-f="todos">Todos</button><button class="chip" data-f="shorts">Shorts 9:16</button><button class="chip" data-f="longo">Vídeo longo 16:9</button></div>
+ <div class="filtros" id="f-cat"></div>
+ <div class="galeria" id="mods"></div>
 </section>
 
 <!-- PROJECTS -->
@@ -363,9 +366,9 @@ textarea{resize:vertical;min-height:90px}
 <section class="view" id="v-plans" hidden>
  <div class="head"><div><h1>Planos</h1><p class="sub">Créditos valem nos dois estúdios.</p></div></div>
  <div class="plans">
-  <div class="card"><h3>Start</h3><div class="price">R$ 0<small>/mês</small></div><ul><li>100 créditos</li><li>Vídeos até 1 min</li><li>3 projetos de código</li></ul></div>
-  <div class="card feat"><h3>Pro</h3><div class="price">R$ 79<small>/mês</small></div><ul><li>1.000 créditos</li><li>Vídeos até 10 min, 1080p</li><li>Projetos ilimitados e ZIP</li><li>Publicação no YouTube</li></ul></div>
-  <div class="card"><h3>Studio</h3><div class="price">R$ 249<small>/mês</small></div><ul><li>5.000 créditos</li><li>Vídeos 4K e vozes clonadas</li><li>Banco de dados e APK</li><li>Equipe com 5 assentos</li></ul></div>
+  <div class="card"><h3>Start</h3><div class="price">R$ 0<small>/mês</small></div><ul><li>100 créditos</li><li>Vídeos até 1 min</li><li>3 vídeos por dia</li></ul></div>
+  <div class="card feat"><h3>Pro</h3><div class="price">R$ 79<small>/mês</small></div><ul><li>1.000 créditos</li><li>Vídeos até 10 min, 1080p</li><li>Todos os 20 modelos animados</li><li>Publicação no YouTube</li></ul></div>
+  <div class="card"><h3>Studio</h3><div class="price">R$ 249<small>/mês</small></div><ul><li>5.000 créditos</li><li>Vídeos 4K e vozes clonadas</li><li>Fábrica diária de Shorts</li><li>Equipe com 5 assentos</li></ul></div>
  </div>
  <p class="note">Valores de exemplo, a definir com você antes do lançamento na Kiwify.</p>
 </section>
@@ -428,50 +431,8 @@ const PL=()=>(window.Capacitor&&window.Capacitor.Plugins)||{};
 const PROV={coarena:'https://coarena.ai/api/v1',openai:'https://api.openai.com/v1',gemini:'https://generativelanguage.googleapis.com/v1beta/openai',custom:''};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('umbra-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('umbra-'+k,JSON.stringify(v))}catch(e){}}};
 
-/* ---------- templates ---------- */
-const T=[
- {k:'c',n:'Canal dark',d:'Histórias reais com narração envolvente',h:262,p:'Mistérios e histórias reais pouco conhecidas'},
- {k:'c',n:'Curiosidades',d:'Fatos rápidos que prendem a atenção',h:200,p:'5 curiosidades sobre o oceano profundo'},
- {k:'c',n:'Shorts virais',d:'60s, gancho forte, ritmo acelerado',h:330,p:'Por que o céu é azul, explicado em 60 segundos'},
- {k:'c',n:'Documentário',d:'Tom sério e narrativa cronológica',h:30,p:'A ascensão e queda da Blockbuster'},
- {k:'c',n:'Histórias infantis',d:'Contos com moral para crianças',h:140,p:'A tartaruga que queria voar'},
- {k:'c',n:'Motivacional',d:'Discurso inspirador com trilha épica',h:10,p:'Disciplina vence motivação'},
- {k:'c',n:'Top 10',d:'Ranking com contagem regressiva',h:50,p:'Top 10 maiores impérios da história'},
- {k:'c',n:'Tutorial',d:'Passo a passo claro e didático',h:180,p:'Como começar a investir com pouco dinheiro'},
- {k:'v',n:'Landing page',d:'Página de vendas com chamada forte',h:262,p:'Landing page de um curso online de fotografia com depoimentos e preços'},
- {k:'v',n:'Loja virtual',d:'Catálogo, carrinho e checkout',h:330,p:'Loja virtual de tênis com catálogo, filtros e carrinho'},
- {k:'v',n:'Agendamento',d:'Horários, serviços e confirmação',h:200,p:'Sistema de agendamento para salão de beleza com serviços e horários'},
- {k:'v',n:'Cardápio digital',d:'Menu com categorias e pedido',h:20,p:'Cardápio digital de hamburgueria com categorias e pedido pelo WhatsApp'},
- {k:'v',n:'Portfólio',d:'Trabalhos, sobre e contato',h:220,p:'Portfólio elegante de designer com galeria de trabalhos e contato'},
- {k:'v',n:'Dashboard',d:'Métricas, gráficos e tabelas',h:160,p:'Dashboard financeiro com gráficos de receita, despesas e tabela de transações'},
- {k:'v',n:'Link na bio',d:'Página de links estilo Linktree',h:300,p:'Página de link na bio para criador de conteúdo com redes e produtos'},
- {k:'v',n:'App de tarefas',d:'Listas, prioridades e progresso',h:120,p:'App de tarefas com listas, prioridades e barra de progresso'}
-];
-function thumb(t,i){
- const c=`hsl(${t.h} 70% 62%)`,c2=`hsl(${t.h} 60% 18%)`,id='g'+i+Math.random().toString(36).slice(2,6);
- const inner=t.k==='c'
-  ?`<rect x="34" y="22" width="92" height="52" rx="8" fill="none" stroke="${c}" stroke-opacity=".5"/><path d="M73 38v20l17-10z" fill="#f5f5f7" fill-opacity=".9"/><rect x="34" y="82" width="${30+i%3*14}" height="4" rx="2" fill="${c}"/><rect x="${70+i%3*14}" y="82" width="40" height="4" rx="2" fill="${c}" fill-opacity=".3"/>`
-  :`<rect x="26" y="18" width="108" height="64" rx="8" fill="#000" fill-opacity=".35" stroke="${c}" stroke-opacity=".45"/><rect x="34" y="28" width="44" height="6" rx="3" fill="#f5f5f7" fill-opacity=".85"/><rect x="34" y="40" width="70" height="4" rx="2" fill="${c}" fill-opacity=".6"/><rect x="34" y="60" width="30" height="12" rx="6" fill="${c}"/><rect x="90" y="52" width="36" height="22" rx="5" fill="${c}" fill-opacity=".25"/>`;
- return `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="${id}" cx=".8" cy=".1" r="1.1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="#060608"/></radialGradient></defs><rect width="160" height="100" fill="url(#${id})"/>${inner}</svg>`;
-}
-const card=(t,i)=>`<button class="tpl" data-t="${i}"><div class="th">${thumb(t,i)}</div><div class="tx"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></div></button>`;
-let cTpl=0;
-function renderTpl(){
- $('c-tpls').innerHTML=T.map((t,i)=>t.k==='c'?card(t,i):'').join('');
- $('v-tpls').innerHTML=T.map((t,i)=>t.k==='v'?card(t,i):'').join('');
- $('home-tpl').innerHTML=[0,8,2,9,4,11].map(i=>card(T[i],i)).join('');
- const f=document.querySelector('#t-seg .on').dataset.f;
- $('all-tpl').innerHTML=T.map((t,i)=>f==='all'||f===t.k?card(t,i):'').join('');
- document.querySelectorAll('#c-tpls .tpl').forEach(b=>b.classList.toggle('on',+b.dataset.t===cTpl));
-}
-document.addEventListener('click',e=>{const b=e.target.closest('.tpl');if(!b)return;const i=+b.dataset.t,t=T[i];
- if(t.k==='c'){cTpl=i;$('c-topic').value=t.p;if(t.n==='Shorts virais')$('c-dur').value='1 min';show('creative')}
- else{$('v-prompt').value=t.p;show('code')}
- renderTpl();});
-$('t-seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('t-seg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderTpl()};
-
 /* ---------- navigation ---------- */
-const V=['home','creative','code','ideas','templates','projects','plans','admin','settings'];
+const V=['home','creative','ideas','templates','projects','plans','admin','settings'];
 function show(v){V.forEach(k=>$('v-'+k).hidden=k!==v);
  document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  $('app').classList.remove('open');document.querySelector('main').scrollTop=0;
@@ -485,7 +446,7 @@ const hr=new Date().getHours();document.querySelector('#v-home h1').textContent=
 /* ---------- projects ---------- */
 function addProject(type,title){const p=store.get('proj',[]);p.unshift({type,title:title.slice(0,80),at:Date.now()});store.set('proj',p.slice(0,40));$('st-p').textContent=p.length}
 function renderProjects(){const p=store.get('proj',[]);$('st-p').textContent=p.length;
- $('plist').innerHTML=p.length?'<div class="list">'+p.map(x=>`<div class="li"><span class="ic"><svg style="color:var(--v)"><use href="#i-${x.type==='c'?'video':'code'}"/></svg></span><div class="gr">${esc(x.title)}<div>${x.type==='c'?'Creative Studio':'Vibecoding Studio'}</div></div><time>${new Date(x.at).toLocaleDateString('pt-BR')}</time></div>`).join('')+'</div>'
+ $('plist').innerHTML=p.length?'<div class="list">'+p.map(x=>`<div class="li"><span class="ic"><svg style="color:var(--v)"><use href="#i-${x.type==='c'?'video':'code'}"/></svg></span><div class="gr">${esc(x.title)}<div>${x.type==='c'?'Creative Studio':'Ideias'}</div></div><time>${new Date(x.at).toLocaleDateString('pt-BR')}</time></div>`).join('')+'</div>'
  :'<div class="empty">Nenhum projeto ainda. Gere um vídeo ou um site e ele aparece aqui.</div>';}
 $('st-p').textContent=store.get('proj',[]).length;
 
@@ -530,7 +491,7 @@ function renderScenes(){let t=0;
 $('scenes').onclick=e=>{const el=e.target.closest('.scene');if(!el)return;cur=+el.dataset.i;showScene(cur);renderScenes()};
 function showScene(i){const s=scenes[i];if(!s)return;$('s-sc').textContent='CENA '+s.n+' / '+scenes.length;$('s-vis').textContent=s.vis;$('s-cap').textContent=s.nar;$('s-prog').style.width=((i+1)/scenes.length*100)+'%'}
 $('c-go').onclick=async e=>{e.preventDefault();const topic=$('c-topic').value.trim();if(!topic)return;
- const tpl=T[cTpl].n,dur=$('c-dur').value,lang=$('c-lang').selectedOptions[0].textContent;
+ const tpl=modeloAtual().n+' ('+modeloAtual().c+')',dur=$('c-dur').value,lang=$('c-lang').selectedOptions[0].textContent;
  $('c-go').disabled=true;$('c-go').textContent='Gerando…';$('c-st').className='status busy';$('c-st').textContent='Escrevendo roteiro…';
  try{const txt=await ask(`Você é roteirista profissional de YouTube. Escreva um roteiro no formato "${tpl}", duração total de ${dur}, em ${lang}, sobre: ${topic}.
 Use apenas fatos verdadeiros. Gancho forte na primeira cena, ritmo de retenção, final com chamada para inscrição.
@@ -553,36 +514,6 @@ $('b-stop').onclick=()=>{playing=false;stopT();try{tts&&tts.stop()}catch(e){}};
 const srt=s=>[Math.floor(s/3600),Math.floor(s%3600/60),Math.floor(s%60)].map(n=>String(n).padStart(2,'0')).join(':')+',000';
 $('b-srt').onclick=()=>{let t=0;save('umbra-legendas.srt',scenes.map((s,i)=>{const a=t;t+=s.sec;return `${i+1}\n${srt(a)} --> ${srt(t)}\n${s.nar}\n`}).join('\n'),'text/plain')};
 $('b-txt').onclick=()=>save('umbra-roteiro.txt',scenes.map(s=>`CENA ${s.n} (${s.sec}s)\nVISUAL: ${s.vis}\nNARRAÇÃO: ${s.nar}\n`).join('\n'),'text/plain');
-
-/* ---------- vibecoding ---------- */
-let code='',errs=[];
-const starter=`<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#000;color:#f5f5f7;font-family:-apple-system,Inter,sans-serif;text-align:center}h1{font-weight:600;letter-spacing:-.03em;margin:0}p{color:#8e8e93}</style>
-</head><body><div><h1>Descreva seu projeto</h1><p>O preview ao vivo aparece aqui.</p></div></body></html>`;
-const guard=`<script>window.onerror=function(m,s,l){parent.postMessage({umbraErr:m+' (linha '+l+')'},'*')};<\/script>`;
-function preview(){errs=[];$('pv').srcdoc=code.includes('<head>')?code.replace('<head>','<head>'+guard):guard+code}
-function setCode(c){code=c;$('ed').value=c;preview();['v-edit','v-fix','v-zip'].forEach(id=>$(id).disabled=false)}
-let tmr;$('ed').oninput=()=>{clearTimeout(tmr);tmr=setTimeout(()=>{code=$('ed').value;preview()},500)};
-addEventListener('message',e=>{if(e.data&&e.data.umbraErr){errs.push(String(e.data.umbraErr));$('v-st').className='status err';$('v-st').textContent='Erro no preview: '+errs[0]}});
-function clean(t){const m=t.match(/```(?:html)?\s*([\s\S]*?)```/);t=m?m[1]:t;const i=t.search(/<!doctype|<html/i);return (i>0?t.slice(i):t).trim()}
-async function build(instr,title){['v-go','v-edit','v-fix'].forEach(id=>$(id).disabled=true);$('v-st').className='status busy';$('v-st').textContent='Construindo…';
- try{const t=await ask(instr,txt=>{const c=clean(txt);if(c.length>40){$('ed').value=c;$('ed').scrollTop=$('ed').scrollHeight}$('v-st').textContent='Escrevendo código… '+txt.length+' caracteres'});
-  setCode(clean(t));if(title)addProject('v',title);
-  setTimeout(()=>{if(!errs.length){$('v-st').className='status ok';$('v-st').textContent='Pronto · sem erros no preview'}},900);
- }catch(err){$('v-st').className='status err';$('v-st').textContent=err.message||'Erro.'}
- $('v-go').disabled=false;['v-edit','v-fix'].forEach(id=>$(id).disabled=!code||code===starter);}
-const rules=`Responda SOMENTE com um único arquivo HTML completo (<!doctype html>), com CSS e JavaScript embutidos, sem bibliotecas externas e sem imagens remotas (use SVG ou CSS). Visual profissional, bordas arredondadas, fonte -apple-system, responsivo para celular, conteúdo realista em português.`;
-$('v-go').onclick=e=>{e.preventDefault();const p=$('v-prompt').value.trim();if(p)build(`Você é um engenheiro front-end sênior. Crie: ${p}.\n${rules}`,p)};
-$('v-edit').onclick=()=>{const p=$('v-prompt').value.trim();if(p)build(`Altere o código abaixo conforme o pedido: "${p}". Mantenha tudo que funciona.\n${rules}\n\nCÓDIGO ATUAL:\n${code}`)};
-$('v-fix').onclick=()=>build(`Revise e corrija todos os bugs do código abaixo (erros de JavaScript, layout quebrado no celular, botões sem ação).${errs.length?' Erros detectados: '+errs.join('; '):''}\n${rules}\n\nCÓDIGO:\n${code}`);
-$('v-zip').onclick=async()=>{if(!window.JSZip){alert('Exportação indisponível sem internet.');return}
- const z=new JSZip();z.file('index.html',code);
- z.file('manifest.json',JSON.stringify({name:'Projeto UMBRA',short_name:'UMBRA',start_url:'index.html',display:'standalone',background_color:'#000000',theme_color:'#000000'},null,2));
- z.file('README.md','# Projeto criado no UMBRA AI\n\nAbra index.html no navegador.\nPara gerar APK, use o PWABuilder ou o Capacitor com este manifest.json.\n\nPedido: '+$('v-prompt').value+'\n');
- save('umbra-projeto.zip',await z.generateAsync({type:'blob'}))};
-$('v-tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('v-tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
- const t=b.dataset.t,ws=$('ws');ws.children[0].hidden=t==='prev';ws.children[1].hidden=t==='code';ws.style.gridTemplateColumns=t==='split'?'':'minmax(0,1fr)'};
 
 /* ---------- settings ---------- */
 function loadCfg(){const c=cfg();$('s-prov').value=c.prov;$('s-base').value=c.base;$('s-key').value=c.key;$('s-basew').hidden=c.prov!=='custom';
@@ -656,11 +587,48 @@ $('s-out').onclick=()=>{store.set('sessao',null);if(modoReg)$('l-troca').click()
 {const se=store.get('sessao',null);aplicarSessao(se&&se.exp>Date.now()?se:null)}
 
 /* ---------- modelos animados ---------- */
-const MODS=[['01','E se: sobrevivência','longo'],['02','E se: sobrevivência','shorts'],['03','Explicador 2.5D','shorts'],['04','Cartoon noturno','shorts'],['05','Sticker noir','shorts'],['06','Conversa de celular','shorts'],['07','Mapa E se','longo'],['08','Linha do tempo','longo'],['09','Comparação de escala','shorts'],['10','True crime silhueta','longo'],['11','Arquivo confidencial','shorts'],['12','Quadrinho HQ','shorts'],['13','Ranking top 5','shorts'],['14','Dinheiro e saldo','shorts'],['15','Pixel art retrô','longo'],['16','Terror lanterna','shorts'],['17','Espaço e ciência','longo'],['18','Você sabia','shorts'],['19','A ou B','shorts'],['20','Papel recortado','longo']];
+const MODS=[
+ ['01','E se: sobrevivência','longo','Sobrevivência','E se você ficasse 100 dias numa ilha deserta?'],
+ ['02','Sobrevivência rápida','shorts','Sobrevivência','E se você acordasse sozinho numa cidade vazia?'],
+ ['03','Explicador 2.5D','shorts','Curiosidades','Por que o céu é azul, explicado em 60 segundos'],
+ ['04','Cartoon noturno','shorts','História','A noite em que um apagão parou uma cidade inteira'],
+ ['05','Sticker noir','shorts','Mistério e crime','O detetive que resolveu um caso com uma xícara de café'],
+ ['06','Conversa de celular','shorts','Conversa','O print da conversa que derrubou um golpista'],
+ ['07','Mapa E se','longo','Curiosidades','E se o Brasil fosse dividido em dois países?'],
+ ['08','Linha do tempo','longo','História','Como a Nintendo começou vendendo baralho em 1889'],
+ ['09','Comparação de escala','shorts','Curiosidades','O tamanho real do maior navio do mundo'],
+ ['10','True crime silhueta','longo','Mistério e crime','E se você fosse o maior estelionatário do Brasil?'],
+ ['11','Arquivo confidencial','shorts','Mistério e crime','O arquivo secreto que ficou 50 anos escondido'],
+ ['12','Quadrinho HQ','shorts','História','O herói da vida real que salvou 300 pessoas'],
+ ['13','Ranking top 5','shorts','Curiosidades','Top 5 lugares proibidos do mundo'],
+ ['14','Dinheiro e saldo','shorts','Dinheiro','E se você ganhasse 1 milhão hoje?'],
+ ['15','Pixel art retrô','longo','História','A história do videogame que quase faliu a Atari'],
+ ['16','Terror lanterna','shorts','Mistério e crime','O barulho no porão que ninguém explicou'],
+ ['17','Espaço e ciência','longo','Ciência','E se a Lua sumisse amanhã?'],
+ ['18','Você sabia','shorts','Curiosidades','Você sabia que o polvo tem 3 corações?'],
+ ['19','A ou B','shorts','Conversa','Você prefere ser invisível ou ler mentes?'],
+ ['20','Papel recortado','longo','História','A origem da Coca-Cola contada do começo']
+].map(([id,n,f,c,ex])=>({id,n,f,c,ex}));
 const ARQ={'01':'01-e-se-sobrevivencia-longo','02':'02-e-se-sobrevivencia-shorts','03':'03-explicador-2d-documentario','04':'04-cartoon-noturno-historia','05':'05-sticker-noir','06':'06-conversa-de-celular','07':'07-mapa-e-se-geografia','08':'08-linha-do-tempo','09':'09-comparacao-de-escala','10':'10-true-crime-silhueta','11':'11-arquivo-confidencial','12':'12-quadrinho-hq','13':'13-ranking-top-5','14':'14-dinheiro-e-saldo','15':'15-pixel-art-retro','16':'16-terror-lanterna','17':'17-espaco-e-ciencia','18':'18-voce-sabia-fatos','19':'19-o-que-voce-faria-a-ou-b','20':'20-papel-recortado-historia'};
-let modSel=store.get('mod','10');
-function renderMods(){$('mods').innerHTML=MODS.map(([id,n,f])=>`<button class="mod${id===modSel?' on':''}" data-id="${id}"><img loading="lazy" src="templates/${ARQ[id]}.jpg" alt="" onerror="this.className='ph';this.removeAttribute('src')"><div>${id} · ${esc(n)}<span>${f==='shorts'?'Shorts 9:16':'Vídeo longo 16:9'}</span></div></button>`).join('')}
-$('mods').onclick=e=>{const b=e.target.closest('.mod');if(!b)return;modSel=b.dataset.id;store.set('mod',modSel);renderMods()};
+const CATS=['Todas','Mistério e crime','Sobrevivência','Curiosidades','História','Dinheiro','Ciência','Conversa'];
+let modSel=store.get('mod','10'),fFmt='todos',fCat='Todas';
+const modeloAtual=()=>MODS.find(m=>m.id===modSel)||MODS[9];
+const img=id=>`templates/${ARQ[id]}.jpg`;
+const cartao=m=>`<button class="mc${m.id===modSel?' on':''}" data-id="${m.id}"><img loading="lazy" src="${img(m.id)}" alt="" onerror="this.removeAttribute('src')"><span class="fmt">${m.f==='shorts'?'Shorts':'Longo'}</span><span class="ok">✓</span><div class="info"><b>${esc(m.n)}</b><span>${esc(m.c)}</span></div></button>`;
+$('f-cat').innerHTML=CATS.map(c=>`<button class="chip${c===fCat?' on':''}" data-c="${c}">${c}</button>`).join('');
+function renderMods(){
+ const l=MODS.filter(m=>(fFmt==='todos'||m.f===fFmt)&&(fCat==='Todas'||m.c===fCat));
+ $('mods').innerHTML=l.map(cartao).join('')||'<div class="empty">Nenhum modelo com esse filtro.</div>';
+ $('home-mods').innerHTML=['10','02','13','14','17','05','08','19'].map(id=>cartao(MODS.find(m=>m.id===id))).join('');
+ const m=modeloAtual();
+ $('c-pick-img').src=img(m.id);$('c-pick-n').textContent=m.n;$('c-pick-f').textContent=(m.f==='shorts'?'Shorts 9:16':'Vídeo longo 16:9')+' · '+m.c;
+}
+function escolher(id){modSel=id;store.set('mod',id);const m=modeloAtual();
+ $('c-topic').value=m.ex;$('c-dur').value=m.f==='shorts'?'45 segundos':'5 min';renderMods();show('creative')}
+document.addEventListener('click',e=>{const b=e.target.closest('.mc');if(b)escolher(b.dataset.id)});
+$('f-fmt').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;fFmt=b.dataset.f;$('f-fmt').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));renderMods()};
+$('f-cat').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;fCat=b.dataset.c;$('f-cat').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));renderMods()};
+$('c-pick').onclick=()=>show('templates');
 renderMods();
 
 /* ---------- contas (dev) ---------- */
@@ -757,7 +725,7 @@ $('if').onsubmit=async e=>{e.preventDefault();const t=$('i-txt').value.trim();if
 $('pk').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&ultimo){const v=ultimo[b.dataset.c];copiar(Array.isArray(v)?v.join(b.dataset.c==='tags'?', ':'\n'):v);b.textContent='Copiado'}
  if(e.target.id==='i-anim'&&ultimo){$('c-topic').value=$('i-txt').value;$('c-dur').value=durIdeia<1?'45 segundos':durIdeia+' min';show('creative')}};
 
-code=starter;$('ed').value=starter;preview();renderTpl();
+renderMods();
 const sv=store.get('v','home');if(V.includes(sv))show(sv);
 }
 </script>
