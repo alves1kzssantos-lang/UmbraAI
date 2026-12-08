@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#000000">
 <title>UMBRA AI</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fontes/Inter-Regular.otf)}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fontes/Inter-Medium.otf)}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fontes/Inter-SemiBold.otf)}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(fontes/Inter-Bold.otf)}
+</style>
 <style>
 html,body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 /* VOICE premium product app, quiet luxury
@@ -210,7 +215,7 @@ main{overflow-x:hidden}
 .mc{position:relative;display:block;border:0;padding:0;background:var(--p1);border-radius:22px;overflow:hidden;text-align:left;outline:1px solid var(--line);transition:transform .2s,outline-color .2s}
 .mc:active{transform:scale(.98)}
 .mc.on{outline:2px solid var(--v)}
-.mc img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:radial-gradient(90% 70% at 70% 20%,#2a1f63,#0c0b14 70%)}
+.mc img,.mc video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:radial-gradient(90% 70% at 70% 20%,#2a1f63,#0c0b14 70%)}
 .mc .info{position:absolute;left:0;right:0;bottom:0;padding:44px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.92))}
 .mc b{display:block;font-size:16px;letter-spacing:-.02em}
 .mc span{display:block;font-size:12.5px;color:#c7c7cc;margin-top:2px}
@@ -251,8 +256,8 @@ main{overflow-x:hidden}
 .view:not([hidden]) .mc:nth-child(n+5){animation-delay:.16s}
 button,.mc,.chip{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s,opacity .2s}
 button:active,.mc:active,.chip:active{transform:scale(.96)}
-.mc img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.mc:hover img{transform:scale(1.05)}
+.mc img,.mc video{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.mc:hover img,.mc:hover video{transform:scale(1.05)}
 .go.busy{position:relative;color:transparent!important}
 .go.busy::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(0,0,0,.25);border-top-color:#000;animation:gira .7s linear infinite}
 }
@@ -351,7 +356,7 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
 <div id="pl" aria-hidden="true"><button class="x" type="button" id="pl-x" aria-label="Fechar">×</button>
  <div class="tt"><b id="pl-n">Modelo</b><span id="pl-f"></span></div>
  <div class="tela v" id="pl-tela"><iframe id="pl-if" title="Prévia animada" allow="autoplay"></iframe></div>
- <div class="acoes"><button class="btn" type="button" id="pl-re">↻ Repetir</button><button class="btn" type="button" id="pl-voz">🔊 Voz ligada</button><button class="go" type="button" id="pl-usar" style="width:auto;padding:0 22px">Usar este modelo</button></div>
+ <div class="acoes"><button class="btn" type="button" id="pl-re">↻ Repetir</button><button class="btn" type="button" id="pl-voz">🔊 Voz ligada</button><button class="btn" type="button" id="pl-mus">♪ Trilha ligada</button><button class="go" type="button" id="pl-usar" style="width:auto;padding:0 22px">Usar este modelo</button></div>
 </div>
 <div id="toast" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -617,14 +622,14 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
    <select id="s-lang"><option>Português (Brasil)</option><option>English</option><option>Español</option></select>
    <label>Conta</label>
    <div class="list"><div class="li"><span class="av" id="s-av">U</span><div class="gr" id="s-user">Usuário<div>Plano Pro</div></div><button class="btn" type="button" id="av-ed">Trocar foto</button></div>
-    <div id="av-box" hidden><div class="avs" id="avs"></div><label class="btn" for="av-up" style="display:inline-flex;align-items:center;gap:8px">📷 Usar foto da galeria</label><input type="file" id="av-up" accept="image/*" hidden></div><div class="li"><div class="gr">Versão<div>UMBRA AI 1.2</div></div></div><div class="li"><button class="btn" type="button" id="s-out">Sair da conta</button></div></div>
+    <div id="av-box" hidden><div class="avs" id="avs"></div><label class="btn" for="av-up" style="display:inline-flex;align-items:center;gap:8px">📷 Usar foto da galeria</label><input type="file" id="av-up" accept="image/*" hidden></div><div class="li"><div class="gr">Versão<div>UMBRA AI 1.3</div></div></div><div class="li"><button class="btn" type="button" id="s-out">Sair da conta</button></div></div>
   </div>
  </div>
 </section>
 </main>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="lib/jszip.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -641,7 +646,7 @@ function show(v){V.forEach(k=>$('v-'+k).hidden=k!==v);
  $('app').classList.remove('open');document.querySelector('main').scrollTop=0;
  if(v==='projects'){renderProjects();carregarVideos()}
  if(v==='creative'&&typeof palcoVivo==='function'&&!playing)palcoVivo(false);
- if(v!=='creative'){const f=document.getElementById('c-live');if(f)f.src='about:blank';try{tts.stop()}catch(e){}playing=false}
+ if(v!=='creative'){const f=document.getElementById('c-live');if(f)f.src='about:blank';if(typeof pararTrilha==='function')pararTrilha();try{tts.stop()}catch(e){}playing=false}
  store.set('v',v);}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
@@ -709,7 +714,8 @@ function palcoVivo(tocar){const st=document.querySelector('#v-creative .stage');
  st.classList.add('vivo');st.style.aspectRatio=m.f==='shorts'?'9/16':'16/9';if(m.f==='shorts')st.style.maxHeight='70vh';
  let f=$('c-live');if(!f){f=document.createElement('iframe');f.id='c-live';f.title='Prévia animada';st.appendChild(f)}
  window.__umbraTexto=tocar&&scenes.length?textoCenas():null;window.__umbraMarca='';
- f.src=urlModelo(m.id,(tocar?'':'&loop')+'&'+Date.now(),tocar&&scenes.length?textoCenas():null)}
+ f.src=urlModelo(m.id,(tocar?'':'&loop')+'&'+Date.now(),tocar&&scenes.length?textoCenas():null);
+ if(tocar&&scenes.length)tocarTrilha(m.c);else pararTrilha()}
 window.__cenas=l=>{scenes=l;renderScenes()};
 function showScene(i){const s=scenes[i];if(!s)return;$('s-sc').textContent='CENA '+s.n+' / '+scenes.length;$('s-vis').textContent=s.vis;$('s-cap').textContent=s.nar;$('s-prog').style.width=((i+1)/scenes.length*100)+'%'}
 $('c-go').onclick=async e=>{e.preventDefault();const topic=$('c-topic').value.trim();if(!topic)return;
@@ -844,12 +850,17 @@ const CATS=['Todas','Mistério e crime','Sobrevivência','Curiosidades','Histór
 let modSel=store.get('mod','10'),fFmt='todos',fCat='Todas';
 const modeloAtual=()=>MODS.find(m=>m.id===modSel)||MODS[9];
 const img=id=>`templates/${ARQ[id]}.jpg`;
-const cartao=m=>`<button class="mc${m.id===modSel?' on':''}" data-id="${m.id}"><img loading="lazy" src="${img(m.id)}" alt="" onerror="this.removeAttribute('src')"><span class="fmt">${m.f==='shorts'?'Shorts':'Longo'}</span><span class="ok">✓</span><div class="info"><b>${esc(m.n)}</b><span>${esc(m.c)}</span></div></button>`;
+const cartao=m=>`<button class="mc${m.id===modSel?' on':''}" data-id="${m.id}"><video class="pv" muted loop playsinline preload="none" poster="${img(m.id)}" data-src="previas/${m.id}.mp4"></video><span class="fmt">${m.f==='shorts'?'Shorts':'Longo'}</span><span class="ok">✓</span><div class="info"><b>${esc(m.n)}</b><span>${esc(m.c)}</span></div></button>`;
 $('f-cat').innerHTML=CATS.map(c=>`<button class="chip${c===fCat?' on':''}" data-c="${c}">${c}</button>`).join('');
+// prévias em vídeo: só tocam quando o cartão aparece na tela (economiza bateria)
+const obsPv='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
+ if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{rootMargin:'120px'}):null;
+function ligarPrevias(){document.querySelectorAll('video.pv').forEach(v=>{if(obsPv)obsPv.observe(v);else{v.src=v.dataset.src;v.play().catch(()=>{})}})}
 function renderMods(){
  const l=MODS.filter(m=>(fFmt==='todos'||m.f===fFmt)&&(fCat==='Todas'||m.c===fCat));
  $('mods').innerHTML=l.map(cartao).join('')||'<div class="empty">Nenhum modelo com esse filtro.</div>';
  $('home-mods').innerHTML=['10','02','13','14','17','05','08','19'].map(id=>cartao(MODS.find(m=>m.id===id))).join('');
+ ligarPrevias();
  const m=modeloAtual();
  $('c-pick-img').src=img(m.id);$('c-pick-n').textContent=m.n;$('c-pick-f').textContent=(m.f==='shorts'?'Shorts 9:16':'Vídeo longo 16:9')+' · '+m.c;
 }
@@ -891,16 +902,22 @@ $('vid-at').onclick=carregarVideos;
 /* ---------- player animado dos modelos (o modelo de verdade, dentro do app) ---------- */
 let plTexto=null,plMod=null,plVoz=store.get('plvoz',true),plAlvo=null;
 const urlModelo=(id,extra,texto)=>'modelos/'+ARQ[id]+'.html?'+Date.now()+'#app'+(extra||'')+(texto?'&d='+encodeURIComponent(JSON.stringify({t:texto,m:''})):'');
+// trilhas próprias do app (compostas para o UMBRA, livres de direitos), uma por clima
+const TRILHA={'Mistério e crime':'misterio','Sobrevivência':'aventura','Dinheiro':'epico','Curiosidades':'curioso','Ciência':'curioso','História':'epico','Conversa':'suspense'};
+const musica=new Audio();musica.loop=true;musica.volume=.32;let musOn=store.get('mus',true);
+function tocarTrilha(cat){if(!musOn)return;const src='trilhas/'+(TRILHA[cat]||'suspense')+'.m4a';if(!musica.src.endsWith(src))musica.src=src;musica.currentTime=0;musica.play().catch(()=>{})}
+function pararTrilha(){musica.pause()}
 function abrirPlayer(id,texto,titulo){const m=MODS.find(x=>x.id===id);plMod=id;
  window.__umbraTexto=texto||null;window.__umbraMarca='';
  $('pl-n').textContent=titulo||m.n;$('pl-f').textContent=(m.f==='shorts'?'Shorts 9:16':'Vídeo longo 16:9')+' · '+m.c;
  $('pl-tela').className='tela '+(m.f==='shorts'?'v':'h');plAlvo=$('pl-if');plTexto=texto||null;plAlvo.src=urlModelo(id,'&'+Date.now(),plTexto);
  $('pl-voz').textContent=plVoz?'🔊 Voz ligada':'🔇 Sem voz';$('pl-usar').hidden=!!texto;
- $('pl').classList.add('on');$('pl').setAttribute('aria-hidden','false')}
-function fecharPlayer(){$('pl').classList.remove('on');$('pl').setAttribute('aria-hidden','true');try{tts.stop()}catch(e){}setTimeout(()=>{if(!$('pl').classList.contains('on'))$('pl-if').src='about:blank'},300);plAlvo=null}
+ $('pl').classList.add('on');$('pl').setAttribute('aria-hidden','false');$('pl-mus').textContent=musOn?'♪ Trilha ligada':'♪ Sem trilha';tocarTrilha(m.c)}
+function fecharPlayer(){pararTrilha();$('pl').classList.remove('on');$('pl').setAttribute('aria-hidden','true');try{tts.stop()}catch(e){}setTimeout(()=>{if(!$('pl').classList.contains('on'))$('pl-if').src='about:blank'},300);plAlvo=null}
 $('pl-x').onclick=fecharPlayer;
 $('pl-re').onclick=()=>{try{tts.stop()}catch(e){}$('pl-if').src=urlModelo(plMod,'&'+Date.now(),plTexto)};
 $('pl-voz').onclick=()=>{plVoz=!plVoz;store.set('plvoz',plVoz);$('pl-voz').textContent=plVoz?'🔊 Voz ligada':'🔇 Sem voz';if(!plVoz)try{tts.stop()}catch(e){}};
+$('pl-mus').onclick=()=>{musOn=!musOn;store.set('mus',musOn);$('pl-mus').textContent=musOn?'♪ Trilha ligada':'♪ Sem trilha';if(musOn)tocarTrilha(MODS.find(x=>x.id===plMod).c);else pararTrilha()};
 $('pl-usar').onclick=()=>{const id=plMod;fecharPlayer();escolher(id)};
 // o modelo avisa cada cena: a voz fala a frase no mesmo tempo
 window.addEventListener('message',e=>{const d=e.data||{};if(!d.umbra)return;
@@ -909,7 +926,7 @@ window.addEventListener('message',e=>{const d=e.data||{};if(!d.umbra)return;
  if(d.umbra==='cena'){if(e.source===($('c-live')||{}).contentWindow){cur=d.k;renderScenes();$('s-prog').style.width=((d.k+1)/d.n*100)+'%'}
   const falar=plAlvo&&e.source===plAlvo.contentWindow?plVoz:playing;
   if(falar&&d.texto){try{tts.stop()}catch(x){}tts.speak(d.texto,{voice:$('c-voice').value,language:$('c-lang').value}).catch(()=>{})}}
- if(d.umbra==='fim'&&e.source===($('c-live')||{}).contentWindow){playing=false;$('b-stop').disabled=true;$('b-play').disabled=false}});
+ if(d.umbra==='fim'&&e.source===($('c-live')||{}).contentWindow){pararTrilha();playing=false;$('b-stop').disabled=true;$('b-play').disabled=false}});
 
 renderMods();
 
