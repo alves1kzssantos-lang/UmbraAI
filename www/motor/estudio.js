@@ -84,13 +84,22 @@
       for (let i = 0; i < boca.length; i++) boca[i] = Math.min(1, boca[i] / (max * 0.6));
     }
     const opQuadro = { marca: o.marca || '', legenda: o.legenda || 'caixa', particulas: o.particulas === false ? false : o.particulas === 'poeira' ? 'poeira' : true, vinheta: o.vinheta == null ? true : o.vinheta, grao: !!o.grao, tremor: o.tremor !== false };
-    const t0 = performance.now();
+    const t0 = performance.now(); let aux = null, auxT = null;
     const blob = await U.exportar.exportar({
       canvas, fps, quadros: mapa.length, audio, audioCfg, cancelado: o.cancelado,
       desenhar: i => {
         const [ci, t] = mapa[i];
         U._falaAgora = boca ? boca[i] : null;
+        // fluidez: no começo da cena, a anterior continua andando e se dissolve na nova
+        const mx = U.anima ? U.anima.mistura(cenas[ci]) : 0;
+        if (mx && t < mx && ci > 0) {
+          if (!aux) { aux = document.createElement('canvas'); aux.width = canvas.width; aux.height = canvas.height; auxT = new U.Tela(aux, escala); }
+          const ant = cenas[ci - 1]; U._falaAgora = null;
+          U.cena.quadro(auxT, tema, ant, ant.duracao + t, W, H, shorts, { ...opQuadro, legenda: false, marca: '' });
+          U._falaAgora = boca ? boca[i] : null;
+        }
         U.cena.quadro(ctx, tema, cenas[ci], t, W, H, shorts, cenas[ci]._semLegenda ? { ...opQuadro, legenda: false, marca: '' } : opQuadro);
+        if (mx && t < mx && ci > 0) { const k = t / mx, a = 1 - k * k * (3 - 2 * k); ctx.c.save(); ctx.c.setTransform(1, 0, 0, 1, 0, 0); ctx.c.globalAlpha = a; ctx.c.drawImage(aux, 0, 0); ctx.c.restore(); }
         if (pv && i % 3 === 0) { pv.setTransform(1, 0, 0, 1, 0, 0); pv.globalAlpha = 1; pv.drawImage(canvas, 0, 0, o.previa.width, o.previa.height); }
       },
       progresso: k => {

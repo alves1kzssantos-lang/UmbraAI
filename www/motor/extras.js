@@ -418,6 +418,33 @@
     return { tam, esp, larg };
   }
   const legendas = {
+    /** Profissional: palavras surgem suaves enquanto são faladas e um destaque desliza de uma para a outra. */
+    pro(ctx, tema, cena, tempo, W, H, shorts) {
+      const tp = cena._palavras; if (!tp || !tp.length) return;
+      const por = shorts ? 4 : 7, atual = Math.max(0, tp.filter(([, a]) => a <= tempo).length - 1), ini = Math.floor(atual / por) * por, jan = tp.slice(ini, ini + por);
+      const tam0 = shorts ? 88 : 62, maxW = W * (shorts ? 0.86 : 0.72), cor = tema.destaque || [0.49, 0.42, 0.94];
+      ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(tam0);
+      const pal = jan.map(([p]) => p.toUpperCase()), larg = pal.map(p => ctx.text_extents(p).x_advance), esp = tam0 * 0.32;
+      // quebra em até 2 linhas equilibradas
+      let linhas = [pal.map((_, i) => i)], total = larg.reduce((a, b) => a + b, 0) + esp * (pal.length - 1);
+      if (total > maxW && pal.length > 1) { let acc = 0, corte = 1; for (let i = 0; i < pal.length; i++) { acc += larg[i] + esp; if (acc > total / 2) { corte = Math.max(1, i + (acc - total / 2 < larg[i] / 2 ? 1 : 0)); break; } } linhas = [pal.map((_, i) => i).slice(0, corte), pal.map((_, i) => i).slice(corte)].filter(l => l.length); }
+      const lw = linhas.map(l => l.reduce((a, i) => a + larg[i], 0) + esp * (l.length - 1)), k = Math.min(1, maxW / Math.max(...lw)), tam = tam0 * k, lh = tam * 1.28;
+      const yBase = H * (shorts ? 0.815 : 0.86) - (linhas.length - 1) * lh / 2;
+      const caixas = []; linhas.forEach((l, li) => { let x = (W - lw[li] * k) / 2; l.forEach(i => { caixas[i] = [x, yBase + li * lh, larg[i] * k]; x += (larg[i] + esp) * k; }); });
+      const ai = atual - ini, ta = tp[atual][1], prev = Math.max(0, ai - 1), m = Math.min(1, Math.max(0, (tempo - ta) / 0.14)), e = 1 - Math.pow(1 - m, 3);
+      const de = caixas[ai === 0 ? 0 : prev], para = caixas[ai];
+      if (para) { // destaque que desliza
+        const x = de[0] + (para[0] - de[0]) * e, y = de[1] + (para[1] - de[1]) * e, w = de[2] + (para[2] - de[2]) * e, pad = tam * 0.2;
+        U.util.rrect(ctx, x - pad, y - tam * 0.86, w + pad * 2, tam * 1.12, tam * 0.24); ctx.set_source_rgba(...cor, 0.95); ctx.fill();
+      }
+      const raw = ctx.c, sc = Math.hypot(raw.getTransform().a, raw.getTransform().b);
+      raw.save(); raw.shadowColor = 'rgba(0,0,0,0.55)'; raw.shadowBlur = tam * 0.28 * sc; raw.shadowOffsetY = tam * 0.06 * sc;
+      ctx.set_font_size(tam);
+      pal.forEach((p, i) => { const [x, y] = caixas[i], ti = tp[ini + i][1], ap = Math.min(1, Math.max(0, (tempo - ti + 0.08) / 0.16)), dito = ini + i <= atual;
+        const a = dito ? 1 : 0.42, dy = dito ? (1 - ap) * tam * 0.18 : 0;
+        ctx.set_source_rgba(1, 1, 1, a); ctx.move_to(x, y + dy); ctx.show_text(p); });
+      raw.restore();
+    },
     /** Contorno grosso, palavra atual amarela e maior (estilo dos canais grandes). */
     contorno(ctx, tema, cena, tempo, W, H, shorts) {
       const { atual, ini, janela } = janelaPalavras(cena, tempo, shorts ? 3 : 5);
@@ -470,16 +497,16 @@
 
   // ======================= ESTILOS PRONTOS =======================
   const PRESETS = {
-    ese: { nome: 'E se? Clássico', estilo: 'cartoon', tema: 'papel', legenda: 'contorno', trilha: 'curioso', particulas: true, vinheta: true },
-    dark: { nome: 'Dark Mistério', estilo: 'cartoon', tema: 'umbra', legenda: 'contorno', trilha: 'misterio', cenario: 'noite', vinheta: 'forte', grao: true },
-    doc: { nome: 'Documentário', estilo: 'cartoon', tema: 'papel', legenda: 'minimal', trilha: 'documentario', vinheta: true, grao: true },
+    ese: { nome: 'E se? Clássico', estilo: 'cartoon', tema: 'papel', legenda: 'pro', trilha: 'curioso', particulas: true, vinheta: true },
+    dark: { nome: 'Dark Mistério', estilo: 'cartoon', tema: 'umbra', legenda: 'pro', trilha: 'misterio', cenario: 'noite', vinheta: 'forte', grao: true },
+    doc: { nome: 'Documentário', estilo: 'cartoon', tema: 'papel', legenda: 'pro', trilha: 'documentario', vinheta: true, grao: true },
     lousa: { nome: 'Lousa Explicativa', estilo: 'palito', tema: 'lousa', legenda: 'caixa', trilha: 'curioso', vinheta: false },
     papel: { nome: 'Papel Minimal', estilo: 'palito', tema: 'papel', legenda: 'caixa', trilha: 'lofi', vinheta: false },
     neon: { nome: 'Neon Noturno', estilo: 'cartoon', tema: 'umbra', legenda: 'neon', trilha: 'espacial', cenario: 'noite', vinheta: 'forte' },
-    serie: { nome: 'Sobrevivência 100 Dias', estilo: 'cartoon', tema: 'papel', legenda: 'contorno', trilha: 'sobrevivencia', serie: true, vinheta: true },
-    grana: { nome: 'Dinheiro & Negócios', estilo: 'cartoon', tema: 'papel', legenda: 'karaoke', trilha: 'dinheiro', cenario: 'cidade', vinheta: true },
-    rapido: { nome: 'Curiosidades Rápidas', estilo: 'cartoon', tema: 'papel', legenda: 'contorno', trilha: 'aventura', particulas: true, vinheta: true },
-    terror: { nome: 'Terror Leve', estilo: 'cartoon', tema: 'umbra', legenda: 'minimal', trilha: 'sombrio', cenario: 'tempestade', vinheta: 'forte', grao: true },
+    serie: { nome: 'Sobrevivência 100 Dias', estilo: 'cartoon', tema: 'papel', legenda: 'pro', trilha: 'sobrevivencia', serie: true, vinheta: true },
+    grana: { nome: 'Dinheiro & Negócios', estilo: 'cartoon', tema: 'papel', legenda: 'pro', trilha: 'dinheiro', cenario: 'cidade', vinheta: true },
+    rapido: { nome: 'Curiosidades Rápidas', estilo: 'cartoon', tema: 'papel', legenda: 'pro', trilha: 'aventura', particulas: true, vinheta: true },
+    terror: { nome: 'Terror Leve', estilo: 'cartoon', tema: 'umbra', legenda: 'pro', trilha: 'sombrio', cenario: 'tempestade', vinheta: 'forte', grao: true },
   };
   U.extras = { layouts, tremor, particulas, pos, legendas, PRESETS };
 })(window.UMBRA = window.UMBRA || {});

@@ -22,8 +22,10 @@
     '1440': { nome: '2K QHD · máxima nitidez', fps: 30, escala: 1440 },
   };
   const CAMERAS = { cinema: 'Cinematográfica', dinamica: 'Dinâmica', estavel: 'Estável' };
-  const TRANSICOES = ['cortina', 'iris', 'flash', 'zoom', 'deslizar', 'chicote', 'glitch', 'luz'];
-  const NOMES_TRANSICAO = { auto: 'Automática (varia)', cortina: 'Cortina', iris: 'Íris', flash: 'Flash', zoom: 'Zoom', deslizar: 'Deslizar', chicote: 'Chicote', glitch: 'Glitch', luz: 'Luz' };
+  const TRANSICOES = ['dissolver', 'cortina', 'iris', 'flash', 'zoom', 'deslizar', 'chicote', 'glitch', 'luz'];
+  /** transições que misturam a cena anterior com a nova (fluidez de verdade) */
+  const MISTURA = { dissolver: 0.5, zoom: 0.42, deslizar: 0.42, luz: 0.45, chicote: 0.3 };
+  const NOMES_TRANSICAO = { auto: 'Automática (fluida)', dissolver: 'Dissolver', cortina: 'Cortina', iris: 'Íris', flash: 'Flash', zoom: 'Zoom', deslizar: 'Deslizar', chicote: 'Chicote', glitch: 'Glitch', luz: 'Luz' };
   const DUR = 0.32; // duração da transição, em segundos
 
   const cfg = () => (U.motores && U.motores.cfg && U.motores.cfg.anima) || {};
@@ -38,7 +40,7 @@
     else if (cena.gancho || cena.numero) t = 'flash';
     else if (cena.layout === 'cta') t = 'iris';
     else if (cena.layout === 'lista') t = 'chicote';
-    else t = ['cortina', 'zoom', 'deslizar', 'luz', 'chicote', 'iris'][(cena._indice || 0) % 6];
+    else t = ['dissolver', 'zoom', 'dissolver', 'deslizar', 'luz', 'dissolver', 'chicote', 'iris'][(cena._indice || 0) % 8];
     return (cena._transicao = t);
   }
 
@@ -90,8 +92,7 @@
         ctx.save(); ctx.set_source_rgb(0.02, 0.02, 0.03); ctx.rectangle(0, 0, W, H); ctx.new_sub_path(); ctx.arc(W / 2, H * 0.45, Math.max(1, r), 0, 2 * PI); ctx.c.fill('evenodd'); ctx.c.beginPath(); ctx.restore();
         break; }
       case 'flash': { ctx.set_source_rgba(1, 1, 1, (1 - p) * 0.9); ctx.paint(); break; }
-      case 'zoom': { ctx.set_source_rgba(0, 0, 0, (1 - eo(p)) * 0.6); ctx.paint(); break; }
-      case 'deslizar': { ctx.set_source_rgba(0, 0, 0, (1 - p) * 0.35); ctx.paint(); break; }
+      case 'zoom': case 'deslizar': break; // a mistura com a cena anterior já faz a passagem
       case 'chicote': { // rastros de movimento
         const a = (1 - p) * 0.55; for (let i = 0; i < 14; i++) { const y = (i * 137) % H, h = 6 + (i * 31) % 26; ctx.rectangle(0, y, W, h); ctx.set_source_rgba(1, 1, 1, a * (0.3 + (i % 3) * 0.2)); ctx.fill(); }
         break; }
@@ -112,5 +113,8 @@
     return { fps: q.fps, escala: q.escala ? q.escala / Math.min(W, H) : 1 };
   }
 
-  U.anima = { QUALIDADES, CAMERAS, TRANSICOES, NOMES_TRANSICAO, camera, transicao, transicaoDe, movimento, saida, DUR };
+  /** quanto tempo a cena anterior continua visível se misturando na nova (0 = sem mistura) */
+  function mistura(cena) { if (!(cena._indice > 0) || cfg().fluidez === false) return 0; return MISTURA[transicaoDe(cena)] || 0; }
+
+  U.anima = { mistura, MISTURA, QUALIDADES, CAMERAS, TRANSICOES, NOMES_TRANSICAO, camera, transicao, transicaoDe, movimento, saida, DUR };
 })(window.UMBRA = window.UMBRA || {});

@@ -99,10 +99,10 @@ Cada nível com uns 260 a 340 palavras, atualizando Trabalho, Moradia, Transport
   };
   function offline(tema, modo) {
     const t = String(tema || 'Sua vida em cada nível de salário').trim();
-    if (modo === 'short') return [
-      `O cara de chinelo entrou na concessionária e ninguém quis atender.`, `O vendedor olhou o pé dele. Depois olhou o relógio.`, `Ele perguntou o preço do carro mais caro.`, `Riram baixinho. Mandaram esperar.`,
-      `Do outro lado, o Rodrigo de terno parcelou um SUV em sessenta vezes.`, `Assinou sorrindo. O banco sorriu mais.`, `O homem de chinelo pagou à vista. No Pix.`, `E saiu dirigindo enquanto o Rodrigo ainda esperava a aprovação do crédito.`,
-      `Porque quem parece rico nem sempre é. E quem é rico quase nunca parece.`, `E foi assim que o cara de chinelo entrou na concessionária e ninguém quis atender.`].join(' ');
+    if (modo === 'short') { const tm = t.replace(/[.!?]+$/, ''), tl = tm.charAt(0).toLowerCase() + tm.slice(1);
+      return [`${tm}.`, `Parece uma história comum. Não é.`, `O Rodrigo vê primeiro e já tira o celular do bolso.`, `Ele posta, comenta, compara.`, `Parcela o que não precisa em quarenta e oito vezes, só para não ficar para trás.`,
+        `Do outro lado da rua, o Seu Zé observa de chinelo.`, `Não posta nada. Não parcela nada.`, `No dia vinte, o cartão do Rodrigo trava no mercado.`, `O Seu Zé paga a conta dele. À vista.`,
+        `Porque quem parece rico nem sempre é. E quem é rico quase nunca parece.`, `E tudo isso começou porque alguém viu ${tl}.`].join(' '); }
     const out = [`${t}.`, `Você começa no Nível 1. E existe um segredo no último nível que quase ninguém conta.`,
       `Presa na geladeira por um ímã, tem uma folha de caderno com uma meta escrita à mão.`];
     for (let i = 0; i < 7; i++) {

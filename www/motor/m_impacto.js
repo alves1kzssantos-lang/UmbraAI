@@ -74,7 +74,7 @@
   /** Som de cada objeto. */
   const OBJETO = { relogio: [[0.3, 'tictac', 0.55]], foguete: [[1.1, 'decolagem', 0.7]], carro: [[0.4, 'motor', 0.6]], aviao: [[0.3, 'decolagem', 0.45]], diamante: [[0.45, 'brilho', 0.6]],
     coroa: [[0.4, 'fanfarra', 0.5]], trofeu: [[0.4, 'fanfarra', 0.5]], moedas: [[0.35, 'moeda', 0.6], [0.6, 'moeda', 0.45]], livro: [[0.3, 'whoosh', 0.3]], microfone: [[0.3, 'clique', 0.5]], lampada: [[0.4, 'ding', 0.45]], celular: [[0.3, 'digitar', 0.35]] };
-  const TRANS = { cortina: 'whoosh', iris: 'swell', flash: 'camera', zoom: 'whoosh', deslizar: 'whoosh', chicote: 'whoosh', glitch: 'glitch', luz: 'swell' };
+  const TRANS = { dissolver: 'whoosh', cortina: 'whoosh', iris: 'swell', flash: 'camera', zoom: 'whoosh', deslizar: 'whoosh', chicote: 'whoosh', glitch: 'glitch', luz: 'swell' };
 
   /** Planeja os eventos sonoros: os do som.js + ambiente, objetos, transições e gancho. */
   function eventos(cenas, base) {

@@ -118,7 +118,9 @@
     const fundo = cena._cenario && U.cenarios.CATALOGO[cena._cenario];
     if (fundo) {
       const rnd = U.util.aleatorio(cena._indice || 0);
+      if (cena._espelho) { ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1); }
       chao = fundo(ctx, W, H, tempo + (cena._inicio || 0), rnd);
+      if (cena._espelho) ctx.restore();
       if (shorts) chao = Math.min(chao, H * 0.76);
       s *= shorts ? 1.45 : 1.2;
       if (cena.noite) {
@@ -179,6 +181,7 @@
       return;
     }
     if (lay === 'titulo') {
+      if (U._legPro) return; // com a legenda profissional, o título de palavras-chave sairia repetido
       let frase = cena.destaque || tituloCurto(cena.texto);
       if (frase) {
         frase = frase.toUpperCase();
@@ -209,6 +212,7 @@
     }
     if (U.impacto) { const [tx, ty] = U.impacto.tremor(cena, tempo); if (tx || ty) ctx.translate(tx, ty); } // Motor 2: tremor no impacto
     if (U.extras) U.extras.tremor(ctx, cena, tempo, opcoes);
+    U._legPro = opcoes && opcoes.legenda === 'pro';
     desenharCena(ctx, tema, cena, tempo, W, H, shorts);
     if (U.extras) U.extras.particulas(ctx, cena, tempo, W, H, opcoes);
     ctx.restore(); ctx.alpha(1);
@@ -246,6 +250,21 @@
       c._indice = i; c._inicio = t0; c._palavras = temposPalavras(c.texto, c.duracao);
       t0 += c.duracao;
     });
+    // variedade: nunca 3 cenas seguidas no mesmo cenário; repetições ganham outro enquadramento (espelhado)
+    if (!cenario && estilo === 'cartoon') {
+      const ALT = { cidade: ['noite', 'escritorio', 'casa'], noite: ['cidade', 'tempestade', 'casa'], casa: ['cidade', 'escritorio', 'noite'], escritorio: ['cidade', 'casa', 'noite'],
+        praia: ['ilha', 'cidade', 'fundo_mar'], ilha: ['praia', 'floresta', 'fundo_mar'], floresta: ['montanha', 'ilha', 'deserto'], montanha: ['floresta', 'neve', 'deserto'],
+        deserto: ['montanha', 'cidade', 'espaco'], espaco: ['laboratorio', 'noite', 'deserto'], laboratorio: ['espaco', 'escritorio', 'escola'], escola: ['casa', 'laboratorio', 'cidade'],
+        castelo: ['tempestade', 'floresta', 'noite'], tempestade: ['castelo', 'noite', 'cidade'], fundo_mar: ['praia', 'ilha', 'espaco'], estadio: ['cidade', 'noite', 'praia'], neve: ['montanha', 'floresta', 'cidade'] };
+      const mundo = Array.isArray(cenarioPadrao) ? cenarioPadrao : null; let run = 0, alt = 0;
+      cenas.forEach((c, i) => {
+        const ant = i > 0 ? cenas[i - 1]._cenario : null;
+        run = c._cenario === ant ? run + 1 : 0;
+        if (run >= 2) { const op = (mundo ? mundo.filter(x => x !== c._cenario) : []).concat(ALT[c._cenario] || []).filter(x => U.cenarios.CATALOGO[x] && x !== c._cenario);
+          if (op.length) { c._cenario = op[alt++ % op.length]; run = 0; } }
+        c._espelho = run % 2 === 1 && !['escola', 'laboratorio'].includes(c._cenario);
+      });
+    }
     return cenas;
   }
   U.cena = { TEMAS, FORMATOS, quadro, aplicarEstilo, temposPalavras, texto, caber, rotulo, objeto };
