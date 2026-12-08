@@ -166,16 +166,48 @@ h1{font-size:30px!important}
 @media(min-width:761px){#topo,#tabs{display:none!important}}
 
  /* login */
-.login{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 80% at 80% 0%,#1b1440 0%,#050508 55%,#000 100%);display:grid;place-items:center;padding:24px}
+.login{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center;padding:24px 16px;overflow:hidden}
 .login[hidden]{display:none}
-.lbox{width:min(400px,100%);text-align:center}
-.lbox .lg{width:76px;height:76px;margin:0 auto 18px;filter:drop-shadow(0 10px 30px rgba(124,108,240,.45))}
-.lbox h2{font-size:32px;letter-spacing:-.04em;margin:0}
-.lbox p{color:var(--mute);margin:6px 0 26px}
-.lbox form{text-align:left;background:rgba(20,20,24,.7);border:1px solid var(--line);border-radius:26px;padding:22px;backdrop-filter:blur(20px)}
-.lbox .erro{color:var(--bad);font-size:13px;min-height:18px;margin-top:10px}
-.lbox .alt{font-size:13px;color:var(--mute);margin-top:16px}
-.lbox .troca{display:block;width:100%;margin-top:12px;background:none;border:1px solid var(--line);border-radius:16px;min-height:50px;font-weight:600;color:var(--ink)}
+.l-mural{position:absolute;inset:-10% -20%;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;transform:rotate(-8deg) scale(1.05);opacity:.8}
+.l-col{display:flex;flex-direction:column;gap:14px;animation:lsobe 60s linear infinite}.l-col.l2{animation-duration:80s;animation-direction:reverse}
+.l-col img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:18px}
+@keyframes lsobe{to{transform:translateY(-50%)}}
+.l-veu{position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 45%,rgba(0,0,0,.25),rgba(0,0,0,.85) 90%),linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.55));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.lbox{position:relative;width:min(420px,100%);animation:lentra .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lentra{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.l-marca{display:flex;align-items:center;gap:14px;margin:0 4px 18px}
+.l-marca .lg{width:58px;height:58px;flex:none;filter:drop-shadow(0 8px 26px rgba(124,108,240,.6));animation:lflut 5s ease-in-out infinite}
+@keyframes lflut{50%{transform:translateY(-4px) rotate(-4deg)}}
+.l-marca h2{font-size:30px;letter-spacing:-.045em;margin:0;line-height:1}.l-marca h2 span{background:linear-gradient(100deg,#b7a8ff,#7c63f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.l-marca p{color:#b9b9c6;margin:5px 0 0;font-size:14.5px}
+.lbox form{text-align:left;background:rgba(18,18,22,.72);border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:18px 18px 20px;backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 40px 100px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
+.l-seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.05);border-radius:15px;padding:4px;margin-bottom:6px}
+.l-seg button{position:relative;z-index:1;border:0;background:none;color:var(--mute);font-weight:600;font-size:13.5px;padding:10px 4px;border-radius:11px;transition:color .25s}
+.l-seg button.on{color:#fff}
+.l-pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:11px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.l-in{position:relative;display:flex;align-items:center}
+.l-in>svg{position:absolute;left:14px;width:18px;height:18px;fill:none;stroke:#8e8e93;stroke-width:1.8;stroke-linecap:round;pointer-events:none;transition:stroke .2s}
+.l-in input{padding-left:42px;height:50px;background:rgba(255,255,255,.05)}
+.l-in input:focus{background:rgba(124,108,240,.08)}.l-in:focus-within>svg{stroke:#b7a8ff}
+.l-olho{position:absolute;right:6px;width:40px;height:40px;border:0;background:none;border-radius:10px;display:grid;place-items:center}
+.l-olho svg{width:20px;height:20px;fill:none;stroke:#8e8e93;stroke-width:1.8}.l-olho.on svg{stroke:#b7a8ff}
+.l-forca{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--mute)}
+.l-forca i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.l-forca i:after{content:"";position:absolute;inset:0;width:var(--f,0%);background:var(--fc,#ff453a);border-radius:2px;transition:width .3s,background .3s}
+.l-lembrar{display:flex!important;align-items:center;gap:9px;margin:14px 2px 0!important;font-size:13.5px!important;color:#c7c7cc!important}
+.l-lembrar input{width:18px;height:18px;accent-color:#7c6cf0;padding:0}
+.lbox .go{position:relative;overflow:hidden;width:100%;height:52px;margin-top:16px;border:0;border-radius:16px;font-size:16px;font-weight:700;color:#000;background:linear-gradient(180deg,#fff,#e9e9ef);box-shadow:0 10px 30px rgba(255,255,255,.12)}
+.lbox .go:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(124,108,240,.25),transparent);animation:lbrilho 3.2s 1s infinite}
+@keyframes lbrilho{to{left:130%}}
+.lbox .go:disabled{opacity:.75}.lbox .go.busy span:before{content:"";display:inline-block;width:15px;height:15px;border:2px solid rgba(0,0,0,.2);border-top-color:#000;border-radius:50%;margin-right:9px;vertical-align:-2px;animation:gira .7s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.lbox .erro{color:#ff6961;font-size:13px;min-height:18px;margin-top:10px;text-align:center}
+.lbox form.treme{animation:treme .4s}
+@keyframes treme{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lbox .alt{font-size:12.5px;color:var(--mute);margin-top:6px;text-align:center;line-height:1.45}
+.l-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:16px}
+.l-chips span{font-size:12px;font-weight:600;color:#d1d1d6;padding:7px 11px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(10px)}
+@media (prefers-reduced-motion:reduce){.l-col,.lbox .go:after,.l-marca .lg{animation:none}}
 .acc{display:grid;gap:10px}
 .acc .card{padding:16px}
 .acc .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -288,6 +320,37 @@ main{overflow-x:hidden}
 .id-bt{display:flex;gap:6px;margin-top:8px}.id-bt .btn{flex:1;min-height:38px;font-size:13px}
 .ident-pv .id-item:nth-child(3){grid-column:1/-1}
 @media(max-width:760px){.ident-grid{grid-template-columns:minmax(0,1fr)}.ident-pv{grid-template-columns:minmax(0,1fr)}.id-item canvas.id-av{width:60%;margin:0 auto}.ident-pv .id-item:nth-child(3){grid-column:auto}}
+.estilos{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.estilos::-webkit-scrollbar{display:none}
+.estilos button{flex:none;border:0;background:none;padding:0;color:var(--mute);font-size:11px;font-weight:600;text-align:center;scroll-snap-align:start}
+.estilos canvas{display:block;border-radius:10px;border:2px solid transparent;margin-bottom:4px;background:#111;transition:border-color .2s,transform .2s}
+.estilos button.on{color:var(--ink)}.estilos button.on canvas{border-color:#30d158;transform:scale(1.04)}
+#es-av canvas{width:58px;height:58px;border-radius:50%}#es-bn canvas,#es-cp canvas{width:104px;height:58px}
+.id-dica{font-size:12.5px;color:var(--mute);margin:10px 0 0;line-height:1.4}
+.qc{position:relative;margin:0 0 14px;padding:16px;border-radius:24px;background:linear-gradient(160deg,rgba(124,108,240,.2),rgba(18,18,22,.9) 45%);border:1px solid rgba(124,108,240,.28);box-shadow:0 20px 60px rgba(124,108,240,.12)}
+.qc-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.qc-top b{font-size:16px;letter-spacing:-.01em}
+.qc-ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(140deg,#9a8bff,#5141d6);font-size:15px;animation:qcg 3s ease-in-out infinite}
+@keyframes qcg{50%{box-shadow:0 0 22px rgba(124,108,240,.7)}}
+.qc textarea{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.08);resize:none;font-size:16px;line-height:1.4}
+.qc-ideias{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 0;padding:0 16px;scrollbar-width:none}.qc-ideias::-webkit-scrollbar{display:none}
+.qc-ideias button{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#d1d1d6;border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:500}
+.qc-ideias button:active{transform:scale(.96)}
+.qc-bar{display:flex;align-items:center;gap:10px;margin-top:12px}
+.qc-fmt{display:flex;gap:3px;background:rgba(0,0,0,.35);border-radius:12px;padding:3px}
+.qc-fmt button{white-space:nowrap;border:0;background:none;color:var(--mute);font-weight:600;font-size:12.5px;padding:7px 10px;border-radius:9px}.qc-fmt button.on{background:rgba(255,255,255,.12);color:#fff}
+.qc-go{margin-left:auto;border:0;border-radius:14px;padding:12px 16px;font-weight:700;font-size:15px;color:#000;background:#fff;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.qc-go span{transition:transform .2s}.qc-go:active span{transform:translateX(4px)}
+.atalhos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.atalhos button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 12px;border-radius:18px;border:1px solid var(--line);background:var(--p1);color:var(--ink);text-align:left;min-width:0;transition:transform .15s,background .2s}
+.atalhos button:active{transform:scale(.96);background:var(--p2)}
+.atalhos i{font-style:normal;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:16px;margin-bottom:8px;background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
+.atalhos b{font-size:13.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.atalhos small{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:560px){.atalhos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#tabs .tab-pill{position:absolute;top:6px;bottom:6px;left:6px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:transform .4s cubic-bezier(.3,1.3,.5,1),opacity .2s;pointer-events:none}
+#tabs button.on{background:none!important}
+#tabs button.on svg{animation:tabp .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tabp{40%{transform:translateY(-3px) scale(1.12)}}
+.ilimitado{background:linear-gradient(100deg,#b7a8ff,#7c63f5);-webkit-background-clip:text;background-clip:text;color:transparent}
 .faixa{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,44%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
 .faixa::-webkit-scrollbar{display:none}
 .faixa .mc{scroll-snap-align:start}
@@ -479,7 +542,7 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
    <label for="gv-tri">Trilha</label><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><select id="gv-tri"></select><button class="btn" type="button" id="gv-ouvir" aria-label="Ouvir trilha">▶</button></div>
    <label for="gv-voz">Narração (ElevenLabs)</label><select id="gv-voz"><option value="">Sem narração</option></select>
    <p class="note" id="gv-voz-n"></p>
-   <label for="gv-q">Qualidade</label><select id="gv-q"><option value="1080">Full HD 1080p</option><option value="1080-60">Full HD 60 fps (ultra fluido)</option><option value="720">HD 720p (mais rápido)</option></select>
+   <label for="gv-q">Qualidade</label><select id="gv-q"><option value="1080">Full HD 1080p</option><option value="1080-60">Full HD 60 fps (ultra fluido)</option><option value="1440">2K QHD (máxima nitidez)</option><option value="720">HD 720p (mais rápido)</option></select>
    <div class="chk"><label><input type="checkbox" id="gv-cta" checked> Cartão final "Inscreva-se"</label><label><input type="checkbox" id="gv-grao"> Grão de filme</label></div>
    <button class="go" type="button" id="gv-go" style="margin-top:16px">Gerar vídeo</button>
   </div>
@@ -510,18 +573,25 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
 </defs></svg>
 
 <div class="login" id="login">
+ <div class="l-mural" aria-hidden="true"><div class="l-col"><img src="exemplos/dark.jpg" alt=""><img src="exemplos/grana.jpg" alt=""><img src="exemplos/terror.jpg" alt=""><img src="exemplos/serie.jpg" alt=""><img src="exemplos/neon.jpg" alt=""><img src="exemplos/lousa.jpg" alt=""><img src="exemplos/ese.jpg" alt=""><img src="exemplos/rapido.jpg" alt=""><img src="exemplos/dark.jpg" alt=""><img src="exemplos/grana.jpg" alt=""><img src="exemplos/terror.jpg" alt=""><img src="exemplos/serie.jpg" alt=""><img src="exemplos/neon.jpg" alt=""><img src="exemplos/lousa.jpg" alt=""><img src="exemplos/ese.jpg" alt=""><img src="exemplos/rapido.jpg" alt=""></div><div class="l-col l2"><img src="exemplos/serie.jpg" alt=""><img src="exemplos/neon.jpg" alt=""><img src="exemplos/lousa.jpg" alt=""><img src="exemplos/ese.jpg" alt=""><img src="exemplos/rapido.jpg" alt=""><img src="exemplos/dark.jpg" alt=""><img src="exemplos/grana.jpg" alt=""><img src="exemplos/terror.jpg" alt=""><img src="exemplos/serie.jpg" alt=""><img src="exemplos/neon.jpg" alt=""><img src="exemplos/lousa.jpg" alt=""><img src="exemplos/ese.jpg" alt=""><img src="exemplos/rapido.jpg" alt=""><img src="exemplos/dark.jpg" alt=""><img src="exemplos/grana.jpg" alt=""><img src="exemplos/terror.jpg" alt=""></div><div class="l-col"><img src="exemplos/lousa.jpg" alt=""><img src="exemplos/ese.jpg" alt=""><img src="exemplos/rapido.jpg" alt=""><img src="exemplos/dark.jpg" alt=""><img src="exemplos/grana.jpg" alt=""><img src="exemplos/terror.jpg" alt=""><img src="exemplos/serie.jpg" alt=""><img src="exemplos/neon.jpg" alt=""><img src="exemplos/lousa.jpg" alt=""><img src="exemplos/ese.jpg" alt=""><img src="exemplos/rapido.jpg" alt=""><img src="exemplos/dark.jpg" alt=""><img src="exemplos/grana.jpg" alt=""><img src="exemplos/terror.jpg" alt=""><img src="exemplos/serie.jpg" alt=""><img src="exemplos/neon.jpg" alt=""></div></div>
+ <div class="l-veu" aria-hidden="true"></div>
  <div class="lbox">
-  <svg class="lg" viewBox="0 0 100 100"><use href="#mark"/></svg>
-  <h2>umbra</h2><p>Entre para continuar criando.</p>
-  <form id="lf" autocomplete="on">
-   <label for="l-user">Usuário ou e-mail</label><input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false">
-   <label for="l-pass">Senha</label><input id="l-pass" type="password" autocomplete="current-password">
-   <div id="l-mail" hidden><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="email"></div>
-   <button class="go" id="l-go">Entrar</button>
-   <div class="erro" id="l-err"></div>
-   <button type="button" class="troca" id="l-troca">Criar conta</button>
-   <div class="alt" id="l-alt">Comprou na Kiwify? Entre com o e-mail da compra e o código do pedido.</div>
+  <div class="l-marca"><svg class="lg" viewBox="0 0 100 100"><use href="#mark"/></svg><div><h2>umbra <span>AI</span></h2><p id="l-sub">Seu canal dark no piloto automático.</p></div></div>
+  <form id="lf" autocomplete="on" novalidate>
+   <div class="l-seg" role="tablist"><i class="l-pill"></i><button type="button" data-m="entrar" class="on">Entrar</button><button type="button" data-m="criar">Criar conta</button><button type="button" data-m="kiwify">Comprei</button></div>
+   <label for="l-user" id="l-ul">Usuário ou e-mail</label>
+   <div class="l-in"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="seu usuário"></div>
+   <div id="l-mail" hidden><label for="l-email">E-mail</label><div class="l-in"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><input id="l-email" type="email" autocomplete="email" placeholder="voce@email.com"></div></div>
+   <label for="l-pass" id="l-pl">Senha</label>
+   <div class="l-in"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="l-pass" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" class="l-olho" id="l-olho" aria-label="Mostrar senha"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+   <div class="l-forca" id="l-forca" hidden><i></i><span></span></div>
+   <label class="l-lembrar"><input type="checkbox" id="l-lem" checked> Manter conectado por 30 dias</label>
+   <button class="go" id="l-go"><span>Entrar</span></button>
+   <div class="erro" id="l-err" role="alert"></div>
+   <button type="button" class="troca" id="l-troca" hidden>Criar conta</button>
+   <div class="alt" id="l-alt">Entre com o usuário e a senha da sua conta.</div>
   </form>
+  <div class="l-chips"><span>🎬 Vídeo pronto no celular</span><span>🎙️ Voz real</span><span>▶ Publica no YouTube</span></div>
  </div>
 </div>
 <div class="app" id="app">
@@ -548,7 +618,7 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
 </aside>
 <div class="scrim" id="scrim"></div>
 <header id="topo"><button class="marca" type="button" id="topo-menu" aria-label="Abrir menu"><svg width="28" height="28"><use href="#mark"/></svg><b>umbra</b><small>AI</small></button><button class="av" type="button" data-v="settings" aria-label="Minha conta">U</button></header>
-<nav id="tabs" aria-label="Navegação">
+<nav id="tabs" aria-label="Navegação"><i class="tab-pill" aria-hidden="true"></i>
  <button type="button" data-v="home" class="on"><svg><use href="#i-home"/></svg>Início</button>
  <button type="button" data-v="templates"><svg><use href="#i-grid"/></svg>Modelos</button>
  <button type="button" data-v="creative" class="criar"><span class="bola">+</span>Criar</button>
@@ -560,6 +630,18 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
 <!-- HOME -->
 <section class="view" id="v-home">
  <div class="head"><div><h1>Boa noite.</h1><p class="sub">O que vamos criar hoje?</p></div></div>
+ <form class="qc" id="qc">
+  <div class="qc-top"><span class="qc-ic">✦</span><b>Sobre o que é o seu próximo vídeo?</b></div>
+  <textarea id="qc-t" rows="2" placeholder="Ex.: E se você acordasse com 1 milhão de reais na conta?"></textarea>
+  <div class="qc-ideias" id="qc-ideias"></div>
+  <div class="qc-bar"><div class="qc-fmt" id="qc-fmt"><button type="button" data-d="45 segundos" class="on">Shorts</button><button type="button" data-d="3 min">3 min</button><button type="button" data-d="10 min">10 min</button></div><button class="qc-go" id="qc-go">Criar vídeo <span>→</span></button></div>
+ </form>
+ <div class="atalhos">
+  <button data-go="creative"><i style="--c:#7c6cf0">🎬</i><b>Estúdio</b><small>Roteiro e cenas</small></button>
+  <button data-go="ideas"><i style="--c:#ff375f">🔥</i><b>Ideias virais</b><small>Formatos prontos</small></button>
+  <button data-go="motores"><i style="--c:#30d158">🎨</i><b>Avatar e banner</b><small>Identidade do canal</small></button>
+  <button data-go="projects"><i style="--c:#ff9f0a">▶</i><b>Publicar</b><small>Seus vídeos</small></button>
+ </div>
  <div class="hero">
   <button class="big" data-go="creative">
    <svg class="art" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="h1" cx=".8" cy=".1" r="1"><stop offset="0" stop-color="#3b2a8f"/><stop offset=".6" stop-color="#0d0a1c"/><stop offset="1" stop-color="#050508"/></radialGradient></defs><rect width="400" height="220" fill="url(#h1)"/><g fill="none" stroke="#9179f7" stroke-opacity=".35"><rect x="210" y="34" width="150" height="88" rx="12"/><rect x="230" y="50" width="150" height="88" rx="12" stroke-opacity=".2"/></g><path d="M268 66v28l24-14z" fill="#f5f5f7" fill-opacity=".9"/><g fill="#9179f7" fill-opacity=".6"><rect x="210" y="132" width="40" height="4" rx="2"/><rect x="256" y="132" width="70" height="4" rx="2" fill-opacity=".3"/></g></svg>
@@ -725,12 +807,12 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
     <label for="id-nicho">Nicho</label><select id="id-nicho"></select>
     <label for="id-slogan">Frase do banner</label><input id="id-slogan" maxlength="48" placeholder="Automática pelo nicho">
     <label for="id-cap">Texto da capa</label><input id="id-cap" maxlength="40" placeholder="Ex.: Ninguém voltou desse lugar">
-    <button class="btn pri" type="button" id="id-var" style="width:100%;margin-top:16px">↻ Outra versão</button>
+    <button class="btn pri" type="button" id="id-var" style="width:100%;margin-top:16px">✦ Surpreenda-me</button><p class="id-dica">Toque num estilo embaixo de cada peça para trocar. Cada nicho muda cores, cenário, personagem e objeto.</p>
    </div>
    <div class="ident-pv">
-    <div class="id-item"><div class="id-h"><b>Avatar</b><span>800 × 800</span></div><canvas id="id-av" class="id-av"></canvas><div class="id-bt"><button class="btn" data-s="av" data-a="salvar">Salvar</button><button class="btn" data-s="av" data-a="comp">Compartilhar</button></div></div>
-    <div class="id-item larga"><div class="id-h"><b>Banner</b><span>2560 × 1440 · área segura respeitada</span></div><canvas id="id-bn"></canvas><div class="id-bt"><button class="btn" data-s="bn" data-a="salvar">Salvar</button><button class="btn" data-s="bn" data-a="comp">Compartilhar</button></div></div>
-    <div class="id-item larga"><div class="id-h"><b>Capa</b><span>1280 × 720</span></div><canvas id="id-cp"></canvas><div class="id-bt"><button class="btn" data-s="cp" data-a="salvar">Salvar</button><button class="btn" data-s="cp" data-a="comp">Compartilhar</button></div></div>
+    <div class="id-item"><div class="id-h"><b>Avatar</b><span>800 × 800</span></div><canvas id="id-av" class="id-av"></canvas><div class="estilos" id="es-av"></div><div class="id-bt"><button class="btn" data-s="av" data-a="salvar">Salvar</button><button class="btn" data-s="av" data-a="comp">Compartilhar</button></div></div>
+    <div class="id-item larga"><div class="id-h"><b>Banner</b><span>2560 × 1440 · área segura respeitada</span></div><canvas id="id-bn"></canvas><div class="estilos" id="es-bn"></div><div class="id-bt"><button class="btn" data-s="bn" data-a="salvar">Salvar</button><button class="btn" data-s="bn" data-a="comp">Compartilhar</button></div></div>
+    <div class="id-item larga"><div class="id-h"><b>Capa</b><span>1280 × 720</span></div><canvas id="id-cp"></canvas><div class="estilos" id="es-cp"></div><div class="id-bt"><button class="btn" data-s="cp" data-a="salvar">Salvar</button><button class="btn" data-s="cp" data-a="comp">Compartilhar</button></div></div>
    </div>
   </div>
  </div>
@@ -866,6 +948,7 @@ function show(v){V.forEach(k=>$('v-'+k).hidden=k!==v);
  if(v==='creative'&&typeof palcoVivo==='function'&&!playing)palcoVivo(false);
  if(v!=='creative'){const f=document.getElementById('c-live');if(f)f.src='about:blank';if(typeof pararTrilha==='function')pararTrilha();try{tts.stop()}catch(e){}playing=false}
  if(typeof motoresVis==='function')motoresVis(v==='motores');
+ if(typeof moverPill==='function')requestAnimationFrame(moverPill);
  store.set('v',v);}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
@@ -1054,23 +1137,39 @@ async function entrar(u,p,registrar,email){
  if(u===DEV.u&&await pbkdf2(p,DEV.sal,DEV.it)===DEV.h)return{usuario:u,papel:'dev',plano:'Studio'};
  throw 'Usuário ou senha incorretos.';
 }
-let modoReg=false;
-$('l-troca').onclick=()=>{modoReg=!modoReg;$('l-mail').hidden=!modoReg;$('l-go').textContent=modoReg?'Criar minha conta':'Entrar';
- $('l-troca').textContent=modoReg?'Já tenho conta':'Criar conta';$('l-alt').textContent=modoReg?'Use pelo menos 8 caracteres na senha. Sua conta começa com um período de teste.':'Comprou na Kiwify? Entre com o e-mail da compra e o código do pedido.';
- document.querySelector('.lbox p').textContent=modoReg?'Crie sua conta em segundos.':'Entre para continuar criando.';$('l-err').textContent=''};
+let modoReg=false,modoL='entrar';
+const TXT_L={entrar:{sub:'Seu canal dark no piloto automático.',u:'Usuário ou e-mail',p:'Senha',go:'Entrar',alt:'Entre com o usuário e a senha da sua conta.'},
+ criar:{sub:'Crie sua conta em segundos.',u:'Escolha um usuário',p:'Crie uma senha',go:'Criar minha conta',alt:'Use pelo menos 8 caracteres na senha. Sua conta começa com um período de teste.'},
+ kiwify:{sub:'Bem-vindo! Seu acesso já está liberado.',u:'E-mail da compra na Kiwify',p:'Código do pedido',go:'Liberar meu acesso',alt:'O código do pedido está no e-mail de confirmação da Kiwify.'}};
+function setModo(m){modoL=m;modoReg=m==='criar';const T=TXT_L[m],i=['entrar','criar','kiwify'].indexOf(m);
+ document.querySelectorAll('.l-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));document.querySelector('.l-pill').style.transform=`translateX(${i*100}%)`;
+ $('l-sub').textContent=T.sub;$('l-ul').textContent=T.u;$('l-pl').textContent=T.p;$('l-go').querySelector('span').textContent=T.go;$('l-alt').textContent=T.alt;
+ $('l-mail').hidden=!modoReg;$('l-forca').hidden=!modoReg;$('l-err').textContent='';
+ $('l-user').placeholder=m==='kiwify'?'voce@email.com':'seu usuário';$('l-pass').type=m==='kiwify'?'text':'password';$('l-pass').placeholder=m==='kiwify'?'Ex.: 7HQ2KX':'••••••••';
+ $('l-pass').autocomplete=modoReg?'new-password':'current-password'}
+document.querySelector('.l-seg').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setModo(b.dataset.m)};
+$('l-troca').onclick=()=>setModo(modoReg?'entrar':'criar');
+$('l-olho').onclick=()=>{const v=$('l-pass').type==='password';$('l-pass').type=v?'text':'password';$('l-olho').classList.toggle('on',v)};
+$('l-pass').addEventListener('input',()=>{if(!modoReg)return;const p=$('l-pass').value;let f=0;if(p.length>=8)f++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))f++;if(/\d/.test(p))f++;if(/[^\w]/.test(p)||p.length>=12)f++;
+ const el=$('l-forca');el.style.setProperty('--f',(f*25)+'%');el.style.setProperty('--fc',['#ff453a','#ff453a','#ff9f0a','#ffd60a','#30d158'][f]);el.querySelector('span').textContent=['Muito fraca','Fraca','Razoável','Boa','Forte'][f]});
 function aplicarSessao(se){
  $('login').hidden=!!se;
  $('nav-admin').hidden=!(se&&se.papel==='dev');
  if(!se)return;
  if(typeof pintarAvatar==='function')pintarAvatar();else{const ini=(se.usuario||'U')[0].toUpperCase();document.querySelectorAll('.av').forEach(a=>a.textContent=ini)}
+ {const ilim=se&&(se.papel==='dev'||se.plano==='Studio'||se.ilimitado);const cr=document.querySelector('.credit');if(cr)cr.innerHTML=ilim?'<p style="margin:0">Créditos</p><b class="ilimitado">∞ Ilimitado</b><p>Acesso total liberado</p><div class="meter"><i style="width:100%"></i></div>':'<p style="margin:0">Créditos</p><b>620</b><p>de 1.000 · Plano '+esc(se&&se.plano||'Pro')+'</p><div class="meter"><i></i></div>';
+  const st=document.querySelectorAll('.stats .stat b')[2];if(st){st.textContent=ilim?'∞':'620';st.classList.toggle('ilimitado',!!ilim);st.nextElementSibling.textContent=ilim?'Sem limite de vídeos':'Créditos restantes'}}
+ {const h=new Date().getHours(),h1=document.querySelector('#v-home h1');if(h1&&se.usuario)h1.textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+', '+String(se.usuario).split(/[ @]/)[0]+'.'}
  document.querySelector('.me div').innerHTML=`<b>${esc(se.usuario)}</b><br><span>${se.papel==='dev'?'Desenvolvedor':'Plano '+esc(se.plano||'Pro')}</span>`;
  $('s-user').innerHTML=`${esc(se.usuario)}<div>${se.papel==='dev'?'Desenvolvedor · acesso total':'Plano '+esc(se.plano||'Pro')}</div>`;
 }
-$('lf').onsubmit=async e=>{e.preventDefault();$('l-err').textContent='';$('l-go').disabled=true;const rot=$('l-go').textContent;$('l-go').textContent=modoReg?'Criando…':'Entrando…';
- try{const se=await entrar($('l-user').value,$('l-pass').value,modoReg,$('l-email').value.trim());se.exp=Date.now()+7*864e5;store.set('sessao',se);aplicarSessao(se);$('l-pass').value='';boasVindas(se)}
- catch(err){$('l-err').textContent=String(err)}
- $('l-go').disabled=false;$('l-go').textContent=rot};
-$('s-out').onclick=()=>{store.set('sessao',null);if(modoReg)$('l-troca').click();$('l-user').value='';$('l-pass').value='';$('l-email').value='';aplicarSessao(null);show('home')};
+$('lf').onsubmit=async e=>{e.preventDefault();$('l-err').textContent='';
+ if(!$('l-user').value.trim()||!$('l-pass').value){$('l-err').textContent='Preencha os dois campos.';$('lf').classList.remove('treme');void $('lf').offsetWidth;$('lf').classList.add('treme');return}
+ const sp=$('l-go').querySelector('span'),rot=sp.textContent;$('l-go').disabled=true;$('l-go').classList.add('busy');sp.textContent=modoReg?'Criando…':'Entrando…';
+ try{const se=await entrar($('l-user').value.trim(),$('l-pass').value,modoReg,$('l-email').value.trim());se.exp=Date.now()+($('l-lem').checked?30:1)*864e5;store.set('sessao',se);aplicarSessao(se);$('l-pass').value='';boasVindas(se)}
+ catch(err){$('l-err').textContent=String(err&&err.message||err);$('lf').classList.remove('treme');void $('lf').offsetWidth;$('lf').classList.add('treme')}
+ $('l-go').disabled=false;$('l-go').classList.remove('busy');sp.textContent=rot};
+$('s-out').onclick=()=>{store.set('sessao',null);setModo('entrar');$('l-user').value='';$('l-pass').value='';$('l-email').value='';aplicarSessao(null);show('home')};
 {const se=store.get('sessao',null);aplicarSessao(se&&se.exp>Date.now()?se:null)}
 
 /* ---------- modelos animados ---------- */
@@ -1178,16 +1277,26 @@ const salvarMotores=()=>store.set('motores',MCFG);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)motoresVis(false);else if(!$('v-motores').hidden)motoresVis(true)});
 
  // identidade do canal
- const ID=Object.assign({nome:'',nicho:'misterio',slogan:'',capa:'',v:0},store.get('ident',{}));
+ const ID=Object.assign({nome:'',nicho:'misterio',slogan:'',capa:'',va:0,vb:0,vc:0},store.get('ident',{}));
  $('id-nicho').innerHTML=Object.entries(R.NICHOS).map(([k,n])=>`<option value="${k}">${n.nome}</option>`).join('');
  $('id-nome').value=ID.nome;$('id-nicho').value=ID.nicho;$('id-slogan').value=ID.slogan;$('id-cap').value=ID.capa;
+ const CAPA_PADRAO={misterio:'Ninguém sabe a verdade',dinheiro:'E se você fosse rico',sobrevivencia:'100 dias sozinho',historia:'O rei que sumiu',ciencia:'Isso mudou tudo',curiosidades:'Você não sabia disso',terror:'Não entre aqui',ese:'E se fosse com você'};
+ const PECAS={av:{f:'avatar',k:'va',nomes:R.ESTILOS_AVATAR},bn:{f:'banner',k:'vb',nomes:R.ESTILOS_BANNER},cp:{f:'capa',k:'vc',nomes:R.ESTILOS_CAPA}};
+ const opc=(p,v)=>({nome:ID.nome||'Meu Canal',nicho:ID.nicho,slogan:ID.slogan||null,titulo:ID.capa||CAPA_PADRAO[ID.nicho],variacao:v});
+ Object.entries(PECAS).forEach(([p,P])=>{$('es-'+p).innerHTML=P.nomes.map((n,i)=>`<button type="button" data-i="${i}"><canvas width="${p==='av'?116:208}" height="116"></canvas>${n}</button>`).join('');
+  $('es-'+p).onclick=e=>{const b=e.target.closest('button');if(!b)return;ID[P.k]=+b.dataset.i;store.set('ident',ID);desenharPeca(p);marcarEstilos(p)}});
+ function marcarEstilos(p){$('es-'+p).querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===ID[PECAS[p].k]))}
+ function desenharPeca(p){try{R[PECAS[p].f]($('id-'+p),opc(p,ID[PECAS[p].k]))}catch(e){console.warn(e)}}
+ let fila=0;const tmp=document.createElement('canvas');
+ function miniaturas(){const meu=++fila,tarefas=[];Object.entries(PECAS).forEach(([p,P])=>P.nomes.forEach((_,i)=>tarefas.push([p,i])));
+  const passo=()=>{if(meu!==fila||!tarefas.length)return;const [p,i]=tarefas.shift();
+   try{const c=$('es-'+p).querySelectorAll('canvas')[i];R[PECAS[p].f](tmp,{...opc(p,i),escala:c.width/({av:800,bn:2560,cp:1280}[p])});c.getContext('2d').drawImage(tmp,0,0,c.width,c.height)}catch(e){}
+   setTimeout(passo,16)};setTimeout(passo,60)}
  let idT=null;
- function desenharIdent(){const nome=ID.nome||'Meu Canal',N=R.NICHOS[ID.nicho];
-  try{R.avatar($('id-av'),{nome,nicho:ID.nicho,variacao:ID.v});R.banner($('id-bn'),{nome,nicho:ID.nicho,slogan:ID.slogan||null,variacao:ID.v});
-   R.capa($('id-cp'),{titulo:ID.capa||{misterio:'Ninguém sabe a verdade',dinheiro:'E se você fosse rico',sobrevivencia:'100 dias sozinho',historia:'O rei que sumiu',ciencia:'Isso mudou tudo',curiosidades:'Você não sabia disso',terror:'Não entre aqui',ese:'E se fosse com você'}[ID.nicho],nicho:ID.nicho,variacao:ID.v})}catch(e){console.warn(e)}}
- const mudou=()=>{ID.nome=$('id-nome').value.trim();ID.nicho=$('id-nicho').value;ID.slogan=$('id-slogan').value.trim();ID.capa=$('id-cap').value.trim();store.set('ident',ID);clearTimeout(idT);idT=setTimeout(desenharIdent,250)};
+ function desenharIdent(){['av','bn','cp'].forEach(p=>{desenharPeca(p);marcarEstilos(p)});miniaturas()}
+ const mudou=()=>{ID.nome=$('id-nome').value.trim();ID.nicho=$('id-nicho').value;ID.slogan=$('id-slogan').value.trim();ID.capa=$('id-cap').value.trim();store.set('ident',ID);clearTimeout(idT);idT=setTimeout(desenharIdent,350)};
  ['id-nome','id-slogan','id-cap'].forEach(id=>$(id).oninput=mudou);$('id-nicho').onchange=mudou;
- $('id-var').onclick=()=>{ID.v=(ID.v+1)%3;store.set('ident',ID);desenharIdent()};
+ $('id-var').onclick=()=>{ID.va=Math.floor(Math.random()*6);ID.vb=Math.floor(Math.random()*6);ID.vc=Math.floor(Math.random()*6);store.set('ident',ID);['av','bn','cp'].forEach(p=>{desenharPeca(p);marcarEstilos(p)})};
  document.querySelector('.ident-pv').onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;
   const cv={av:'id-av',bn:'id-bn',cp:'id-cp'}[b.dataset.s],tipo={av:'avatar',bn:'banner',cp:'capa'}[b.dataset.s];
   const nome=`${(ID.nome||'canal').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').toLowerCase()}-${tipo}.png`;
@@ -1200,6 +1309,19 @@ const salvarMotores=()=>store.set('motores',MCFG);
   catch(err){if(!/cancel|abort/i.test(String(err&&err.message)))toast('Não consegui: '+(err.message||err),'err')}
   b.classList.remove('busy');b.disabled=false};
 })();
+/* ---------- criação rápida na tela inicial ---------- */
+const IDEIAS_RAPIDAS=['E se você acordasse com 1 milhão na conta?','O golpe que enganou um país inteiro','100 dias sozinho numa ilha','O mistério do avião que sumiu','Por que ninguém mora nessa cidade?','A história do homem mais rico que já existiu'];
+$('qc-ideias').innerHTML=IDEIAS_RAPIDAS.map(t=>`<button type="button">${esc(t)}</button>`).join('');
+$('qc-ideias').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('qc-t').value=b.textContent;$('qc-t').focus()};
+let qcDur='45 segundos';
+$('qc-fmt').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;qcDur=b.dataset.d;$('qc-fmt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+$('qc').onsubmit=e=>{e.preventDefault();const t=$('qc-t').value.trim();if(!t){$('qc-t').focus();toast('Escreva o tema do vídeo.','err');return}
+ $('c-topic').value=t;const d=$('c-dur');if(d)[...d.options].forEach(o=>{if((o.value||o.text)===qcDur)d.value=o.value});
+ show('creative');setTimeout(()=>{$('c-go').click()},250)};
+/* indicador que desliza na barra de abas */
+function moverPill(){const t=$('tabs'),on=t.querySelector('button.on:not(.criar)'),p=t.querySelector('.tab-pill');if(!p)return;
+ if(!on){p.style.opacity=0;return}p.style.opacity=1;p.style.width=on.offsetWidth+'px';p.style.transform=`translateX(${on.offsetLeft-6}px)`}
+window.addEventListener('resize',moverPill);setTimeout(moverPill,300);
 function ligarPrevias(){document.querySelectorAll('video.pv').forEach(v=>{if(obsPv)obsPv.observe(v);else{v.src=v.dataset.src;v.play().catch(()=>{})}})}
 function renderMods(){
  const l=MODS.filter(m=>(fFmt==='todos'||m.f===fFmt)&&(fCat==='Todas'||m.c===fCat));

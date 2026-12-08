@@ -2,7 +2,7 @@
  *  celular, por hardware quando existe) + mp4-muxer. Sem servidor, sem upload, sem marca d'água. */
 (function (U) {
   'use strict';
-  const VIDEO = [['avc1.640028', 'avc'], ['avc1.4d0028', 'avc'], ['avc1.42e028', 'avc'], ['avc1.42001f', 'avc'], ['vp09.00.40.08', 'vp9'], ['av01.0.08M.08', 'av1']];
+  const VIDEO = [['avc1.640033', 'avc'], ['avc1.640028', 'avc'], ['avc1.4d0028', 'avc'], ['avc1.42e028', 'avc'], ['avc1.42001f', 'avc'], ['vp09.00.40.08', 'vp9'], ['av01.0.08M.08', 'av1']];
   const AUDIO = [{ codec: 'mp4a.40.2', mux: 'aac', sampleRate: 44100 }, { codec: 'opus', mux: 'opus', sampleRate: 48000 }];
 
   function suportado() { return typeof VideoEncoder !== 'undefined' && typeof Mp4Muxer !== 'undefined'; }
@@ -33,7 +33,7 @@
    */
   async function exportar(o) {
     const { canvas, fps } = o, W = canvas.width, H = canvas.height;
-    const v = await escolherVideo(W, H, fps, (W * H >= 1920 * 1080 * 0.9 ? 8_000_000 : 5_000_000) * (fps > 30 ? 1.6 : 1));
+    const v = await escolherVideo(W, H, fps, (W * H >= 2560 * 1440 * 0.9 ? 14_000_000 : W * H >= 1920 * 1080 * 0.9 ? 8_000_000 : 5_000_000) * (fps > 30 ? 1.6 : 1));
     if (!v) throw new Error('Este aparelho não consegue codificar vídeo (WebCodecs indisponível). Atualize o "Android System WebView" na Play Store.');
     const a = o.audio ? o.audioCfg : null;
     const alvo = new Mp4Muxer.ArrayBufferTarget();

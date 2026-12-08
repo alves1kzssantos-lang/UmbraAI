@@ -36,7 +36,7 @@
     const formato = o.formato === 'longo' ? 'longo' : 'shorts', shorts = formato === 'shorts';
     const [W, H] = U.cena.FORMATOS[formato];
     const sai = U.anima ? U.anima.saida(o.qualidade || (U.motores && U.motores.cfg.anima && U.motores.cfg.anima.qualidade), W, H) : { fps: 30, escala: o.qualidade === '720' ? 720 / Math.min(W, H) : 1 };
-    const escala = sai.escala, fps = sai.fps, tema = U.cena.TEMAS[o.tema || 'papel'];
+    let escala = sai.escala; const fps = sai.fps, tema = U.cena.TEMAS[o.tema || 'papel'];
     await garantirFontes();
 
     progresso('Lendo o roteiro', 0);
@@ -45,7 +45,7 @@
     if (o.cta !== false) { // cartão final "Inscreva-se"
       cenas.push({ texto: o.textoCta || 'Gostou? Se inscreva!', layout: 'cta', pose: 'em_pe', objeto: null, efeito: 'pop in', duracao: 3.2, lado: 1, marca: o.marca || '', _semVoz: true, _semLegenda: true });
     }
-    if (cenas.length > 400) throw new Error('Roteiro grande demais para o celular (máx. ~400 frases). Divida em partes.');
+    if (cenas.length > 2000) throw new Error('Roteiro grande demais (mais de 2.000 frases). Divida em partes.');
 
     const audioCfg = await U.exportar.escolherAudio();
     const sr = audioCfg ? audioCfg.sr : 44100;
@@ -68,6 +68,8 @@
       audio = await U.som.mixar({ duracao, sr, cenas, voz, trilha, efeitos: o.efeitos !== false });
     }
 
+    // 2K só se o aparelho conseguir codificar; senão cai para Full HD sozinho
+    if (escala > 1.01 && !(await U.exportar.escolherVideo(Math.round(W * escala / 2) * 2, Math.round(H * escala / 2) * 2, fps, 14_000_000))) { escala = 1; progresso('Seu aparelho não grava 2K; gerando em Full HD', 0); }
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(W * escala / 2) * 2; canvas.height = Math.round(H * escala / 2) * 2;
     const ctx = new U.Tela(canvas, escala);

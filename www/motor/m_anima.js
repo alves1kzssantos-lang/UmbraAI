@@ -19,6 +19,7 @@
     '720': { nome: '720p · leve', fps: 30, escala: 720 },
     '1080': { nome: 'Full HD 1080p', fps: 30, escala: null },
     '1080-60': { nome: 'Full HD 60 fps · ultra fluido', fps: 60, escala: null },
+    '1440': { nome: '2K QHD · máxima nitidez', fps: 30, escala: 1440 },
   };
   const CAMERAS = { cinema: 'Cinematográfica', dinamica: 'Dinâmica', estavel: 'Estável' };
   const TRANSICOES = ['cortina', 'iris', 'flash', 'zoom', 'deslizar', 'chicote', 'glitch', 'luz'];

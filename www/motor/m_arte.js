@@ -221,17 +221,17 @@
     ese: { nome: 'E se?', cen: 'cidade', obj: 'interrogacao', pose: 'pensando', cor: [0.3, 0.6, 1], cor2: [1, 0.85, 0.2], fundo: [0.02, 0.04, 0.1], slogan: 'E se fosse com você?', traje: 'heroi' },
   };
 
-  function telaDe(canvas, W, H) { canvas.width = W; canvas.height = H; const ctx = new U.Tela(canvas, 1); ctx.reiniciar(); return ctx; }
+  function telaDe(canvas, W, H, esc = 1) { canvas.width = Math.round(W * esc); canvas.height = Math.round(H * esc); const ctx = new U.Tela(canvas, esc); ctx.reiniciar(); return ctx; }
   const TEMA = () => U.cena.TEMAS.papel;
   /** Desenha o cenário do nicho cobrindo W×H (cenários são pensados em 1920×1080 ou 1080×1920). */
   function cenario(ctx, nome, W, H, tempo = 2.2, semente = 3) {
     const f = U.cenarios.CATALOGO[nome] || U.cenarios.CATALOGO.cidade;
     return f(ctx, W, H, tempo, U.util.aleatorio(semente));
   }
-  function personagem(ctx, x, chao, s, pose, traje, emocao, tempo = 1.3) {
+  function personagem(ctx, x, chao, s, pose, traje, emocao, tempo = 1.3, comSombra = true) {
     const P = U.boneco.pose_animada(pose, tempo), T = U.personagem.ELENCO[traje] || U.personagem.ELENCO.heroi;
     const y = chao - (U.personagem.COXA + U.personagem.CANELA) * s * 0.97;
-    sombra(ctx, x, chao + 6 * s, 70 * s, 12 * s, 0.3);
+    if (comSombra) sombra(ctx, x, chao + 6 * s, 70 * s, 12 * s, 0.3);
     U.personagem.desenhar(ctx, x, y, s, P, T, emocao || U.boneco.EMOCAO_POR_POSE[pose] || 'feliz', 1, 0);
   }
   function textoContorno(ctx, txt, x, y, tam, cor, contorno = [0, 0, 0], larg = 0.16, centro = true) {
@@ -245,67 +245,152 @@
   function escurecer(ctx, W, H, cor, a0, a1, vertical = true) { ctx.set_source(vertical ? lin(ctx, 0, 0, 0, H, [[0, cor, a0], [1, cor, a1]]) : lin(ctx, 0, 0, W, 0, [[0, cor, a0], [1, cor, a1]])); ctx.paint(); }
   function vinheta(ctx, W, H, a = 0.6) { ctx.set_source(rad(ctx, W / 2, H / 2, Math.hypot(W, H) * 0.6, [[0.45, [0, 0, 0], 0], [1, [0, 0, 0], a]])); ctx.paint(); }
 
-  /** Avatar 800×800 (o YouTube corta em círculo). variacao: 0 personagem, 1 objeto, 2 monograma. */
-  function avatar(canvas, { nome = 'Canal', nicho = 'misterio', variacao = 0 } = {}) {
-    const N = NICHOS[nicho] || NICHOS.misterio, W = 800, H = 800, ctx = telaDe(canvas, W, H), v = ((variacao % 3) + 3) % 3;
-    ctx.save(); ctx.scale(800 / 1080, 800 / 1080); ctx.translate(0, -560); cenario(ctx, N.cen, 1080, 1920, 2.2, 5 + variacao); ctx.restore();
-    escurecer(ctx, W, H, N.fundo, 0.35, 0.85);
-    ctx.set_source(rad(ctx, W / 2, H * 0.46, 380, [[0, N.cor, 0.55], [1, N.cor, 0]])); ctx.paint();
-    if (v === 0) {
-      ctx.save(); ctx.translate(W / 2, 0); ctx.scale(2.2, 2.2); ctx.translate(-W / 2, 0); personagem(ctx, W / 2, 500, 1.25, N.pose, N.traje, null); ctx.restore();
-      escurecer(ctx, W, H, N.fundo, 0, 0.0);
-    } else if (v === 1) {
-      ctx.save(); ctx.translate(W / 2, H / 2 + 10); ctx.scale(1.35, 1.35); U.objetos.CATALOGO[N.obj] ? U.objetos.CATALOGO[N.obj](ctx, TEMA(), 1, 2.4) : null; ctx.restore();
-    } else {
-      const ini = (nome.trim()[0] || 'U').toUpperCase();
-      ctx.arc(W / 2, H / 2, 250, 0, 2 * PI); ctx.set_source_rgba(...N.fundo, 0.55); ctx.fill_preserve(); ctx.set_source(lin(ctx, 200, 200, 600, 600, [[0, N.cor], [1, N.cor2]])); ctx.set_line_width(16); ctx.stroke();
-      ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(330); const w = ctx.text_extents(ini).x_advance;
-      ctx.move_to(W / 2 - w / 2, H / 2 + 118); ctx.text_path(ini); ctx.set_source(lin(ctx, 0, 250, 0, 520, [[0, [1, 1, 1]], [1, N.cor]])); ctx.fill();
+  // ---------- peças comuns ----------
+  const cor255 = c => c.map(v => Math.min(1, v));
+  function raios(ctx, cx, cy, n, r, cor, a = 0.12, giro = 0) { for (let i = 0; i < n; i++) { const a0 = giro + i * 2 * PI / n, a1 = a0 + PI / n * 0.55; ctx.move_to(cx, cy); ctx.line_to(cx + cos(a0) * r, cy + sin(a0) * r); ctx.line_to(cx + cos(a1) * r, cy + sin(a1) * r); ctx.close_path(); } ctx.set_source(rad(ctx, cx, cy, r, [[0, cor, a], [1, cor, 0]])); ctx.fill(); }
+  function poeira(ctx, W, H, cor, n = 60, semente = 1) { const r = U.util.aleatorio(semente); for (let i = 0; i < n; i++) { const x = r.random() * W, y = r.random() * H, t = 1 + r.random() * 3; ctx.arc(x, y, t, 0, 2 * PI); ctx.set_source_rgba(...cor, 0.15 + r.random() * 0.45); ctx.fill(); } }
+  /** contorno de luz atrás do personagem (destaca do fundo, estilo thumbnail profissional) */
+  function auraPersonagem(ctx, x, chao, s, pose, traje, emocao, cor) {
+    // silhueta do personagem numa camada transparente, pintada na cor da luz e desfocada em 3 passadas
+    // feito numa camada 4× menor: o desfoque fica leve até no celular
+    const R = 0.25, CW = ctx.c.canvas.width, CH = ctx.c.canvas.height, off = document.createElement('canvas');
+    off.width = Math.max(8, Math.round(CW * R)); off.height = Math.max(8, Math.round(CH * R)); off.getContext('2d', { alpha: true });
+    const o = new U.Tela(off, 1); o.reiniciar(); const m = ctx.c.getTransform(); o.c.setTransform(m.a * R, m.b * R, m.c * R, m.d * R, m.e * R, m.f * R);
+    personagem(o, x, chao, s, pose, traje, emocao, 1.3, false); o.c.setTransform(1, 0, 0, 1, 0, 0); o.c.globalCompositeOperation = 'source-in'; o.c.fillStyle = U.util.css(...cor); o.c.fillRect(0, 0, off.width, off.height);
+    const k = Math.hypot(m.a, m.b) * R;
+    for (const [d, a] of [[18, 0.4], [8, 0.6], [2.5, 1]]) { ctx.c.save(); ctx.c.setTransform(1, 0, 0, 1, 0, 0); ctx.c.filter = `blur(${Math.max(0.5, d * k)}px)`; ctx.c.globalAlpha = a; ctx.c.drawImage(off, 0, 0, CW, CH); ctx.c.restore(); }
+    ctx.c.filter = 'none';
+    personagem(ctx, x, chao, s, pose, traje, emocao);
+  }
+  function objetoEm(ctx, nome, x, y, k, tempo = 2.4) { const f = U.objetos.CATALOGO[nome]; if (!f) return; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.set_line_width(6); ctx.set_line_join(1); ctx.set_line_cap(1); f(ctx, TEMA(), 1, tempo); ctx.restore(); }
+  function seta(ctx, x0, y0, x1, y1, cor = [1, 0.15, 0.15], larg = 22) {
+    const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
+    ctx.save(); ctx.translate(x0, y0); ctx.rotate(a);
+    ctx.move_to(0, -larg / 2); ctx.curve_to(L * 0.4, -larg * 0.8, L * 0.6, -larg / 2, L - larg * 2, -larg / 2); ctx.line_to(L - larg * 2, -larg * 1.6); ctx.line_to(L, 0); ctx.line_to(L - larg * 2, larg * 1.6); ctx.line_to(L - larg * 2, larg / 2); ctx.curve_to(L * 0.6, larg / 2, L * 0.4, larg * 0.8, 0, larg / 2); ctx.close_path();
+    ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(larg * 0.45); ctx.set_line_join(1); ctx.stroke_preserve(); ctx.set_source_rgb(...cor); ctx.fill(); ctx.restore();
+  }
+  function circulo(ctx, x, y, r, cor = [1, 0.12, 0.12]) { ctx.arc(x, y, r, 0, 2 * PI); ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(r * 0.16); ctx.stroke(); ctx.arc(x, y, r, 0, 2 * PI); ctx.set_source_rgb(...cor); ctx.set_line_width(r * 0.1); ctx.stroke(); }
+  function textoNeon(ctx, txt, x, y, tam, cor, centro = true) {
+    ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(tam); const w = ctx.text_extents(txt).x_advance, x0 = centro ? x - w / 2 : x;
+    for (const [lw, a] of [[tam * 0.28, 0.12], [tam * 0.16, 0.25], [tam * 0.08, 0.6]]) { ctx.move_to(x0, y); ctx.text_path(txt); ctx.set_source_rgba(...cor, a); ctx.set_line_width(lw); ctx.set_line_join(1); ctx.stroke(); }
+    ctx.move_to(x0, y); ctx.text_path(txt); ctx.set_source_rgb(...cor.map(v => Math.min(1, v * 0.4 + 0.65))); ctx.fill(); return w;
+  }
+  function caixaTexto(ctx, txt, x, y, tam, fundo, tinta = [0.05, 0.05, 0.06], rot = -0.03, centro = false) {
+    ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(tam); const w = ctx.text_extents(txt).x_advance, x0 = centro ? x - w / 2 : x;
+    ctx.save(); ctx.translate(x0 + w / 2, y - tam * 0.35); ctx.rotate(rot); rrect(ctx, -w / 2 - tam * 0.25, -tam * 0.62, w + tam * 0.5, tam * 1.18, tam * 0.16);
+    ctx.set_source_rgba(0, 0, 0, 0.5); ctx.save(); ctx.translate(tam * 0.06, tam * 0.08); ctx.fill(); ctx.restore();
+    rrect(ctx, -w / 2 - tam * 0.25, -tam * 0.62, w + tam * 0.5, tam * 1.18, tam * 0.16); ctx.set_source_rgb(...fundo); ctx.fill();
+    ctx.set_source_rgb(...tinta); ctx.move_to(-w / 2, tam * 0.35); ctx.show_text(txt); ctx.restore(); return w;
+  }
+  function fundoCenario(ctx, nome, W, H, base, sem, borrar = 0) {
+    if (borrar) ctx.c.filter = `blur(${borrar * Math.hypot(ctx.c.getTransform().a, ctx.c.getTransform().b)}px)`;
+    ctx.save(); const k = Math.max(W / base[0], H / base[1]); ctx.translate((W - base[0] * k) / 2, (H - base[1] * k) / 2); ctx.scale(k, k); cenario(ctx, nome, base[0], base[1], 2.2 + sem * 0.7, 5 + sem); ctx.restore();
+    ctx.c.filter = 'none';
+  }
+
+  const ESTILOS_AVATAR = ['Personagem', 'Objeto', 'Monograma', 'Emblema', 'Neon', 'Dupla'];
+  /** Avatar 800×800 (o YouTube corta em círculo). 6 estilos. */
+  function avatar(canvas, { nome = 'Canal', nicho = 'misterio', variacao = 0, escala = 1 } = {}) {
+    const N = NICHOS[nicho] || NICHOS.misterio, W = 800, H = 800, ctx = telaDe(canvas, W, H, escala), v = ((variacao % 6) + 6) % 6;
+    const ini = (nome.trim()[0] || 'U').toUpperCase();
+    if (v === 4) { ctx.set_source_rgb(...N.fundo.map(x => x * 0.6)); ctx.paint();
+      for (let i = -8; i <= 8; i++) { ctx.move_to(W / 2 + i * 60, H * 0.62); ctx.line_to(W / 2 + i * 220, H); } for (let j = 0; j < 6; j++) { const y = H * 0.62 + (j * j) * 12; ctx.move_to(0, y); ctx.line_to(W, y); }
+      ctx.set_source_rgba(...N.cor, 0.35); ctx.set_line_width(2); ctx.stroke(); }
+    else { fundoCenario(ctx, N.cen, W, H, [1080, 1920], variacao, v === 0 || v === 5 ? 6 : 0); escurecer(ctx, W, H, N.fundo, 0.3, 0.9); }
+    ctx.set_source(rad(ctx, W / 2, H * 0.46, 400, [[0, N.cor, 0.6], [1, N.cor, 0]])); ctx.paint();
+    raios(ctx, W / 2, H * 0.45, 18, 560, cor255(N.cor.map(x => x + 0.2)), v === 4 ? 0.05 : 0.14, variacao * 0.3);
+    if (v === 0) { ctx.save(); ctx.translate(W / 2, 0); ctx.scale(2.15, 2.15); ctx.translate(-W / 2, 0); auraPersonagem(ctx, W / 2, 505, 1.25, N.pose, N.traje, null, cor255(N.cor.map(x => x + 0.25))); ctx.restore(); }
+    else if (v === 1) objetoEm(ctx, N.obj, W / 2, H / 2 + 10, 1.4);
+    else if (v === 2) { ctx.arc(W / 2, H / 2, 250, 0, 2 * PI); ctx.set_source_rgba(...N.fundo, 0.65); ctx.fill_preserve(); ctx.set_source(lin(ctx, 200, 200, 600, 600, [[0, N.cor], [1, N.cor2]])); ctx.set_line_width(16); ctx.stroke();
+      ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(330); const w = ctx.text_extents(ini).x_advance; ctx.move_to(W / 2 - w / 2, H / 2 + 118); ctx.text_path(ini); ctx.set_source(lin(ctx, 0, 250, 0, 520, [[0, [1, 1, 1]], [1, N.cor]])); ctx.fill(); }
+    else if (v === 3) { // escudo
+      const esc = () => { ctx.move_to(W / 2, 140); ctx.curve_to(W / 2 + 120, 190, W / 2 + 220, 180, W / 2 + 250, 170); ctx.curve_to(W / 2 + 260, 420, W / 2 + 180, 580, W / 2, 680); ctx.curve_to(W / 2 - 180, 580, W / 2 - 260, 420, W / 2 - 250, 170); ctx.curve_to(W / 2 - 220, 180, W / 2 - 120, 190, W / 2, 140); ctx.close_path(); };
+      esc(); ctx.set_source(lin(ctx, 0, 140, 0, 680, [[0, N.cor.map(x => x * 0.55)], [1, N.fundo]])); ctx.fill(); esc(); ctx.set_source(lin(ctx, 150, 140, 650, 680, OURO)); ctx.set_line_width(22); ctx.stroke();
+      objetoEm(ctx, N.obj, W / 2, 370, 0.85);
+      rrect(ctx, W / 2 - 150, 520, 300, 74, 37); ctx.set_source(lin(ctx, 0, 520, 0, 594, OURO)); ctx.fill(); ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(42); const t = nome.toUpperCase().slice(0, 20), tw = ctx.text_extents(t).x_advance, k = Math.min(1, 260 / tw);
+      ctx.save(); ctx.translate(W / 2, 572); ctx.scale(k, k); ctx.set_source_rgb(0.25, 0.14, 0); ctx.move_to(-tw / 2, 0); ctx.show_text(t); ctx.restore(); }
+    else if (v === 4) { ctx.arc(W / 2, H / 2 - 20, 270, 0, 2 * PI); for (const [lw, a] of [[40, 0.1], [22, 0.25], [8, 0.9]]) { ctx.arc(W / 2, H / 2 - 20, 270, 0, 2 * PI); ctx.set_source_rgba(...N.cor, a); ctx.set_line_width(lw); ctx.stroke(); }
+      textoNeon(ctx, ini, W / 2, H / 2 + 100, 330, cor255(N.cor.map(x => x + 0.15))); }
+    else { ctx.save(); ctx.translate(W * 0.38, 0); ctx.scale(1.7, 1.7); ctx.translate(-W * 0.38, 0); auraPersonagem(ctx, W * 0.38, 560, 1.25, N.pose, N.traje, null, cor255(N.cor.map(x => x + 0.25))); ctx.restore(); objetoEm(ctx, N.obj, W * 0.7, H * 0.38, 0.8); }
+    poeira(ctx, W, H, [1, 1, 1], 40, variacao + 2);
+    vinheta(ctx, W, H, 0.5);
+    ctx.arc(W / 2, H / 2, 392, 0, 2 * PI); ctx.set_source(lin(ctx, 0, 0, W, H, [[0, N.cor], [1, N.cor2]])); ctx.set_line_width(14); ctx.stroke();
+    return canvas;
+  }
+
+  const ESTILOS_BANNER = ['Central', 'Lateral', 'Cinema', 'Neon', 'Coleção', 'Minimal'];
+  /** Banner 2560×1440 com a área segura (1546×423 no centro). 6 estilos. */
+  function banner(canvas, { nome = 'Meu Canal', nicho = 'misterio', slogan = null, frequencia = 'NOVOS VÍDEOS TODA SEMANA', variacao = 0, escala = 1 } = {}) {
+    const N = NICHOS[nicho] || NICHOS.misterio, W = 2560, H = 1440, ctx = telaDe(canvas, W, H, escala), v = ((variacao % 6) + 6) % 6;
+    const sx = (W - 1546) / 2, sy = (H - 423) / 2, sw = 1546, sh = 423, cy = sy + sh / 2, NOME = nome.toUpperCase(), sl = slogan || N.slogan;
+    const claro = cor255(N.cor.map(x => x + 0.2));
+    // fundo
+    if (v === 3) { ctx.set_source(lin(ctx, 0, 0, 0, H, [[0, [0.02, 0.01, 0.05]], [0.55, N.fundo.map(x => x * 2)], [1, [0.01, 0.01, 0.02]]])); ctx.paint();
+      ctx.set_source(rad(ctx, W / 2, cy - 60, 420, [[0, N.cor2, 0.9], [0.6, N.cor2, 0.25], [1, N.cor2, 0]])); ctx.paint();
+      for (let i = -24; i <= 24; i++) { ctx.move_to(W / 2 + i * 40, cy + 120); ctx.line_to(W / 2 + i * 260, H); } for (let j = 0; j < 9; j++) { const y = cy + 120 + j * j * 6; ctx.move_to(0, y); ctx.line_to(W, y); }
+      ctx.set_source_rgba(...N.cor, 0.5); ctx.set_line_width(2.5); ctx.stroke(); }
+    else if (v === 5) { ctx.set_source(lin(ctx, 0, 0, W, H, [[0, N.fundo], [1, N.fundo.map(x => x * 2.2)]])); ctx.paint(); poeira(ctx, W, H, N.cor, 160, 4); }
+    else { fundoCenario(ctx, N.cen, W, H, [1920, 1080], variacao, v === 2 ? 3 : 0);
+      if (v === 1) escurecer(ctx, W, H, N.fundo, 0.95, 0.2, false); else escurecer(ctx, W, H, N.fundo, 0.5, 0.8); }
+    if (v !== 3 && v !== 5) { ctx.set_source(rad(ctx, W / 2, cy, 950, [[0, N.cor, 0.38], [1, N.cor, 0]])); ctx.paint(); raios(ctx, W / 2, cy, 28, 1500, claro, 0.09, variacao); }
+    if (v === 2) { ctx.rectangle(0, 0, W, sy - 20); ctx.rectangle(0, sy + sh + 20, W, H); ctx.set_source_rgba(0, 0, 0, 0.82); ctx.fill(); }
+    vinheta(ctx, W, H, 0.65);
+    // conteúdo
+    let cx = W / 2, centro = true, larg = sw - 680;
+    if (v === 0) { auraPersonagem(ctx, sx + 140, sy + sh + 30, 1.75, N.pose, N.traje, null, claro); objetoEm(ctx, N.obj, sx + sw - 120, cy, 0.62); }
+    if (v === 1) { auraPersonagem(ctx, sx + sw - 150, sy + sh + 30, 1.8, N.pose, N.traje, null, claro); objetoEm(ctx, N.obj, sx + sw - 430, cy, 0.6); cx = sx + 30; centro = false; larg = sw - 760; }
+    if (v === 2) { personagem(ctx, sx - 60, sy + sh + 30, 1.6, N.pose, N.traje, null); personagem(ctx, sx + sw + 60, sy + sh + 30, 1.6, 'apontando', 'amigo', null); larg = sw - 200; }
+    if (v === 4) { const objs = Object.keys(HQ); [[-0.47, -0.1, 0.42], [-0.38, 0.32, 0.36], [0.47, -0.15, 0.45], [0.38, 0.3, 0.38], [-0.62, 0.12, 0.3], [0.62, 0.1, 0.32]].forEach(([dx, dy, k], i) => objetoEm(ctx, i === 0 ? N.obj : objs[(i * 3 + variacao) % objs.length], W / 2 + dx * sw, cy + dy * sh * 1.6, k)); larg = sw - 520; }
+    if (v === 5) larg = sw - 300;
+    const nomeTam = caberTexto(ctx, NOME, v === 5 ? 150 : 175, larg), yN = cy + nomeTam * 0.2;
+    if (v === 3) textoNeon(ctx, NOME, cx, yN, nomeTam, claro);
+    else if (v === 5) { ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(nomeTam); const w = ctx.text_extents(NOME).x_advance; ctx.set_source_rgb(1, 1, 1); ctx.move_to(cx - w / 2, yN); ctx.show_text(NOME);
+      rrect(ctx, cx - 60, yN + 34, 120, 8, 4); ctx.set_source(lin(ctx, cx - 60, 0, cx + 60, 0, [[0, N.cor], [1, N.cor2]])); ctx.fill(); }
+    else textoContorno(ctx, NOME, cx, yN, nomeTam, [[1, 1, 1], claro], [0.02, 0.02, 0.03], 0.12, centro);
+    const slTam = caberTexto(ctx, sl, 60, larg); ctx.select_font_face('Inter', 0, v === 5 ? 0 : 1); ctx.set_font_size(slTam); const ws = ctx.text_extents(sl).x_advance;
+    ctx.set_source_rgba(1, 1, 1, 0.9); ctx.move_to(centro ? cx - ws / 2 : cx, yN + slTam * (v === 5 ? 2.1 : 1.5)); ctx.show_text(sl);
+    if (v !== 5) { ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(28); const fw = ctx.text_extents(frequencia).x_advance, fx0 = centro ? cx - fw / 2 - 30 : cx, fy = yN + slTam * 1.5 + 40;
+      rrect(ctx, fx0, fy, fw + 60, 54, 27); ctx.set_source(lin(ctx, fx0, 0, fx0 + fw + 60, 0, [[0, N.cor], [1, N.cor2]])); ctx.fill();
+      ctx.set_source_rgb(0.03, 0.03, 0.05); ctx.move_to(fx0 + 30, fy + 37); ctx.show_text(frequencia); }
+    return canvas;
+  }
+
+  const ESTILOS_CAPA = ['Reação', 'Espelhada', 'Seta e círculo', 'Versus', 'Destaque', 'Ranking'];
+  /** Capa (thumbnail) 1280×720 no padrão dos canais grandes. 6 estilos. */
+  function capa(canvas, { titulo = 'E se você…', nicho = 'misterio', variacao = 0, cenario: cen = null, objeto = null, escala = 1 } = {}) {
+    const N = NICHOS[nicho] || NICHOS.misterio, W = 1280, H = 720, ctx = telaDe(canvas, W, H, escala), v = ((variacao % 6) + 6) % 6;
+    const claro = cor255(N.cor.map(x => x + 0.25)), ob = objeto || N.obj, AMAR = [[1, 0.96, 0.45], [1, 0.74, 0.08]];
+    const palavras = titulo.toUpperCase().split(/\s+/).filter(Boolean);
+    const linhasDe = (max) => { const L = []; palavras.forEach(p => { const l = L[L.length - 1]; if (l && (l + ' ' + p).length <= max) L[L.length - 1] = l + ' ' + p; else L.push(p); }); return L.slice(0, 3); };
+    if (v === 3) { // VERSUS: duas metades
+      ctx.save(); ctx.move_to(0, 0); ctx.line_to(W * 0.56, 0); ctx.line_to(W * 0.44, H); ctx.line_to(0, H); ctx.close_path(); ctx.clip();
+      fundoCenario(ctx, cen || N.cen, W, H, [1920, 1080], variacao, 0); ctx.set_source_rgba(...N.cor2.map(x => x * 0.5), 0.55); ctx.paint(); ctx.restore();
+      ctx.save(); ctx.move_to(W * 0.56, 0); ctx.line_to(W, 0); ctx.line_to(W, H); ctx.line_to(W * 0.44, H); ctx.close_path(); ctx.clip();
+      fundoCenario(ctx, 'noite', W, H, [1920, 1080], variacao + 1, 0); ctx.set_source_rgba(...N.cor.map(x => x * 0.5), 0.55); ctx.paint(); ctx.restore();
+      ctx.move_to(W * 0.56, 0); ctx.line_to(W * 0.44, H); ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(14); ctx.stroke();
+      auraPersonagem(ctx, W * 0.22, H * 1.08, 1.55, 'apontando', N.traje, 'feliz', [1, 1, 1]);
+      auraPersonagem(ctx, W * 0.8, H * 1.08, 1.55, 'surpreso', 'vilao', 'surpreso', [1, 1, 1]);
+      ctx.arc(W / 2, H * 0.5, 92, 0, 2 * PI); ctx.set_source(rad(ctx, W / 2, H * 0.45, 100, [[0, [1, 0.9, 0.3]], [1, [0.9, 0.2, 0.1]]])); ctx.fill_preserve(); ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(10); ctx.stroke();
+      textoContorno(ctx, 'VS', W / 2, H * 0.5 + 34, 96, [1, 1, 1], [0, 0, 0], 0.12);
+      const L = linhasDe(18); L.slice(0, 1).forEach(l => { const t = caberTexto(ctx, l, 84, W * 0.9); textoContorno(ctx, l, W / 2, 110, t, AMAR, [0, 0, 0], 0.16); });
+      vinheta(ctx, W, H, 0.35); return canvas;
     }
-    vinheta(ctx, W, H, 0.55);
-    ctx.arc(W / 2, H / 2, 392, 0, 2 * PI); ctx.set_source(lin(ctx, 0, 0, W, H, [[0, N.cor], [1, N.cor2]])); ctx.set_line_width(14); ctx.stroke(); // anel
-    return canvas;
-  }
-
-  /** Banner 2560×1440 com a área segura (1546×423 no centro) para nome e slogan. */
-  function banner(canvas, { nome = 'Meu Canal', nicho = 'misterio', slogan = null, frequencia = 'NOVOS VÍDEOS TODA SEMANA', variacao = 0 } = {}) {
-    const N = NICHOS[nicho] || NICHOS.misterio, W = 2560, H = 1440, ctx = telaDe(canvas, W, H), v = ((variacao % 3) + 3) % 3;
-    ctx.save(); ctx.scale(W / 1920, W / 1920); ctx.translate(0, -(1080 * W / 1920 - H) / (W / 1920) * 0.5); cenario(ctx, N.cen, 1920, 1080, 2.2 + variacao, 7 + variacao); ctx.restore();
-    if (v === 1) escurecer(ctx, W, H, N.fundo, 0.92, 0.25, false); else escurecer(ctx, W, H, N.fundo, 0.55, 0.75);
-    ctx.set_source(rad(ctx, W / 2, H / 2, 900, [[0, N.cor, 0.35], [1, N.cor, 0]])); ctx.paint();
-    vinheta(ctx, W, H, 0.7);
-    const sx = (W - 1546) / 2, sy = (H - 423) / 2, sw = 1546, sh = 423;
-    // personagem e objeto nas laterais da área segura
-    if (v !== 2) personagem(ctx, v === 1 ? sx + sw - 140 : sx + 150, sy + sh + 30, 1.75, N.pose, N.traje, null);
-    if (U.objetos.CATALOGO[N.obj]) { ctx.save(); ctx.translate(v === 1 ? sx + sw - 430 : sx + sw - 120, sy + sh / 2); ctx.scale(0.62, 0.62); U.objetos.CATALOGO[N.obj](ctx, TEMA(), 1, 2.4); ctx.restore(); }
-    const cx = v === 1 ? sx + 40 : W / 2, centro = v !== 1, larg = v === 2 ? sw - 340 : v === 1 ? sw - 720 : sw - 640;
-    const nomeTam = caberTexto(ctx, nome.toUpperCase(), 170, larg);
-    textoContorno(ctx, nome.toUpperCase(), cx, sy + sh * 0.56, nomeTam, [[1, 1, 1], N.cor], [0.02, 0.02, 0.03], 0.12, centro);
-    const sl = (slogan || N.slogan), slTam = caberTexto(ctx, sl, 64, larg);
-    ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(slTam); const ws = ctx.text_extents(sl).x_advance;
-    ctx.set_source_rgba(1, 1, 1, 0.92); ctx.move_to(centro ? cx - ws / 2 : cx, sy + sh * 0.56 + slTam * 1.45); ctx.show_text(sl);
-    ctx.set_font_size(30); const fw = ctx.text_extents(frequencia).x_advance, fx0 = centro ? cx - fw / 2 - 30 : cx, fy = sy + sh * 0.56 + slTam * 1.45 + 46;
-    rrect(ctx, fx0, fy, fw + 60, 56, 28); ctx.set_source(lin(ctx, fx0, 0, fx0 + fw + 60, 0, [[0, N.cor], [1, N.cor2]])); ctx.fill();
-    ctx.set_source_rgb(0.03, 0.03, 0.05); ctx.move_to(fx0 + 30, fy + 39); ctx.show_text(frequencia);
-    return canvas;
-  }
-
-  /** Capa (thumbnail) 1280×720 no estilo dos canais grandes: texto curto gigante + personagem + objeto. */
-  function capa(canvas, { titulo = 'E SE VOCÊ…', nicho = 'misterio', variacao = 0, cenario: cen = null, objeto = null } = {}) {
-    const N = NICHOS[nicho] || NICHOS.misterio, W = 1280, H = 720, ctx = telaDe(canvas, W, H), v = ((variacao % 3) + 3) % 3;
-    ctx.save(); ctx.scale(W / 1920, H / 1080); cenario(ctx, cen || N.cen, 1920, 1080, 2.4 + variacao, 11 + variacao); ctx.restore();
-    escurecer(ctx, W, H, N.fundo, v === 1 ? 0.15 : 0.75, v === 1 ? 0.75 : 0.1, v === 1);
-    const lado = v === 2 ? -1 : 1; // personagem à direita (ou esquerda)
-    const px = lado > 0 ? W * 0.74 : W * 0.26;
-    ctx.set_source(rad(ctx, px, H * 0.5, 420, [[0, N.cor, 0.5], [1, N.cor, 0]])); ctx.paint();
-    personagem(ctx, px, H * 1.08, 1.62, N.pose === 'pensando' ? 'surpreso' : N.pose, N.traje, 'surpreso');
-    const ob = U.objetos.CATALOGO[objeto || N.obj]; if (ob) { ctx.save(); ctx.translate(px + lado * 215, H * 0.24); ctx.scale(0.5, 0.5); ob(ctx, TEMA(), 1, 2.4); ctx.restore(); }
-    const palavras = titulo.toUpperCase().split(/\s+/).filter(Boolean), linhas = [];
-    palavras.forEach(p => { const l = linhas[linhas.length - 1]; if (l && (l + ' ' + p).length <= 11) linhas[linhas.length - 1] = l + ' ' + p; else linhas.push(p); });
-    const usar = linhas.slice(0, 3), tx = lado > 0 ? 60 : W * 0.46, maxW = W * 0.5;
-    usar.forEach((l, i) => { const tam = caberTexto(ctx, l, 128, maxW), cor = i === usar.length - 1 ? [[1, 0.95, 0.4], [1, 0.75, 0.1]] : [1, 1, 1];
-      textoContorno(ctx, l, tx, H * 0.3 + i * 132, tam, cor, [0, 0, 0], 0.14, false); });
-    vinheta(ctx, W, H, 0.45);
+    fundoCenario(ctx, cen || N.cen, W, H, [1920, 1080], variacao, v === 4 ? 4 : 0);
+    const esq = v !== 1; // texto à esquerda e personagem à direita
+    escurecer(ctx, W, H, N.fundo, esq ? 0.85 : 0.1, esq ? 0.1 : 0.85, false);
+    const px = esq ? W * 0.74 : W * 0.26;
+    ctx.set_source(rad(ctx, px, H * 0.5, 460, [[0, N.cor, 0.55], [1, N.cor, 0]])); ctx.paint(); raios(ctx, px, H * 0.45, 16, 900, claro, 0.1, variacao);
+    if (v === 2) { objetoEm(ctx, ob, W * 0.5, H * 0.52, 0.85); auraPersonagem(ctx, W * 0.84, H * 1.12, 1.55, 'surpreso', N.traje, 'surpreso', [1, 1, 1]); circulo(ctx, W * 0.5, H * 0.52, 140); seta(ctx, W * 0.2, H * 0.8, W * 0.39, H * 0.6); }
+    else { auraPersonagem(ctx, px, H * 1.08, 1.62, v === 5 ? 'comemorando' : 'surpreso', N.traje, v === 5 ? 'feliz' : 'surpreso', [1, 1, 1]); objetoEm(ctx, ob, px + (esq ? 1 : -1) * 220, H * 0.24, 0.5); }
+    const L = linhasDe(v === 2 ? 14 : 11), tx = v === 2 ? 50 : esq ? 56 : W * 0.47, maxW = v === 2 ? W * 0.42 : W * 0.5;
+    if (v === 5) { // ranking: número gigante
+      ctx.save(); ctx.translate(70, 300); ctx.rotate(-0.06); textoContorno(ctx, '#1', 0, 0, 260, AMAR, [0, 0, 0], 0.12, false); ctx.restore();
+      L.slice(0, 2).forEach((l, i) => { const t = caberTexto(ctx, l, 92, maxW); textoContorno(ctx, l, 64, 450 + i * 100, t, [1, 1, 1], [0, 0, 0], 0.15, false); });
+    } else if (v === 4) { // destaque: última linha em caixa colorida
+      L.forEach((l, i) => { const t = caberTexto(ctx, l, 112, maxW), y = H * 0.3 + i * 140;
+        if (i === L.length - 1) caixaTexto(ctx, l, tx, y, t * 0.92, [1, 0.86, 0.1]); else textoContorno(ctx, l, tx, y, t, [1, 1, 1], [0, 0, 0], 0.15, false); });
+    } else L.forEach((l, i) => { const t = caberTexto(ctx, l, v === 2 ? 96 : 124, maxW); textoContorno(ctx, l, tx, (v === 2 ? H * 0.22 : H * 0.3) + i * (v === 2 ? 104 : 132), t, i === L.length - 1 ? AMAR : [1, 1, 1], [0, 0, 0], 0.15, false); });
+    vinheta(ctx, W, H, 0.4);
     return canvas;
   }
 
@@ -313,5 +398,5 @@
   const png = canvas => new Promise(r => canvas.toBlob(r, 'image/png'));
 
   instalar();
-  U.arte = { HQ, NOMES_HQ, NICHOS, instalar, avatar, banner, capa, png, nota, moeda, estrela };
+  U.arte = { HQ, NOMES_HQ, NICHOS, ESTILOS_AVATAR, ESTILOS_BANNER, ESTILOS_CAPA, instalar, avatar, banner, capa, png, nota, moeda, estrela };
 })(window.UMBRA = window.UMBRA || {});

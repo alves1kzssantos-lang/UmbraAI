@@ -92,10 +92,12 @@
     stroke() { this.stroke_preserve(); this.new_path(); }
     clip() { this.c.clip(); this.new_path(); }
     paint() {
-      this.c.save();
-      this.c.setTransform(1, 0, 0, 1, 0, 0);
-      this.c.fillRect(0, 0, this.canvas.width, this.canvas.height);
-      this.c.restore();
+      // cobre a tela inteira no espaço de desenho atual (assim gradientes ficam no lugar em qualquer escala)
+      const m = this.c.getTransform(), inv = m.inverse(), W = this.canvas.width, H = this.canvas.height;
+      if (!isFinite(inv.a)) { this.c.save(); this.c.setTransform(1, 0, 0, 1, 0, 0); this.c.fillRect(0, 0, W, H); this.c.restore(); return; }
+      const P = [[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => [inv.a * x + inv.c * y + inv.e, inv.b * x + inv.d * y + inv.f]);
+      const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
+      this.c.fillRect(x0 - 2, y0 - 2, Math.max(...xs) - x0 + 4, Math.max(...ys) - y0 + 4);
     }
     paint_with_alpha(a) { const g = this.c.globalAlpha; this.c.globalAlpha = g * a; this.paint(); this.c.globalAlpha = g; }
     /** Opacidade para tudo o que for desenhado em seguida (substitui push_group/paint_with_alpha). */
