@@ -85,11 +85,124 @@ def _personagem(ctx, x, chao, s, pose="em_pe", traje="heroi", emocao="feliz", ol
     personagem.desenhar(ctx, x, y, s, p, tr, emocao, olhar, 0)
 
 
-def avatar(caminho, traje="heroi", cor=(0.25, 0.55, 0.95), tam=800):
+ESTILOS_AVATAR = ["raios", "gradiente", "cena", "anel", "noite", "minimal"]
+
+
+def avatar(caminho, traje="heroi", cor=(0.25, 0.55, 0.95), tam=800, estilo="raios", cenario="praia", emocao="feliz"):
+    """Foto de perfil do canal em 6 estilos. O personagem fica centralizado para o recorte redondo do YouTube."""
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, tam, tam)
     ctx = cairo.Context(s)
-    _raios(ctx, tam, tam, tam / 2, tam * 0.45, cor, tuple(min(1, c + 0.12) for c in cor))
-    _personagem(ctx, tam * 0.5, tam * 1.55, tam / 300, "em_pe", traje, "feliz", 0)
+    claro = tuple(min(1, c + 0.14) for c in cor)
+    if estilo == "raios":
+        _raios(ctx, tam, tam, tam / 2, tam * 0.45, cor, claro)
+    elif estilo == "gradiente":
+        g = cairo.LinearGradient(0, 0, tam, tam)
+        g.add_color_stop_rgb(0, *claro)
+        g.add_color_stop_rgb(1, *[c * 0.45 for c in cor])
+        ctx.set_source(g)
+        ctx.paint()
+    elif estilo == "cena":
+        cenarios.CATALOGO.get(cenario, cenarios.praia)(ctx, tam, tam, 0.5, random.Random(5))
+    elif estilo == "anel":
+        ctx.set_source_rgb(0.04, 0.04, 0.05)
+        ctx.paint()
+        g = cairo.RadialGradient(tam / 2, tam / 2, tam * 0.2, tam / 2, tam / 2, tam * 0.5)
+        g.add_color_stop_rgba(0, *cor, 0.0)
+        g.add_color_stop_rgba(0.85, *cor, 0.55)
+        g.add_color_stop_rgba(1, *cor, 0.0)
+        ctx.set_source(g)
+        ctx.paint()
+        ctx.arc(tam / 2, tam / 2, tam * 0.44, 0, 2 * math.pi)
+        ctx.set_source_rgb(*claro)
+        ctx.set_line_width(tam * 0.03)
+        ctx.stroke()
+    elif estilo == "noite":
+        cenarios.CATALOGO["noite"](ctx, tam, tam, 0.5, random.Random(5))
+    else:  # minimal
+        ctx.set_source_rgb(0.96, 0.95, 0.93)
+        ctx.paint()
+        ctx.arc(tam / 2, tam * 0.56, tam * 0.36, 0, 2 * math.pi)
+        ctx.set_source_rgb(*cor)
+        ctx.fill()
+    ctx.save()
+    ctx.arc(tam / 2, tam / 2, tam / 2, 0, 2 * math.pi)
+    ctx.clip()
+    _personagem(ctx, tam * 0.5, tam * 1.55, tam / 300, "em_pe", traje, emocao, 0)
+    ctx.restore()
+    s.write_to_png(caminho)
+    return caminho
+
+
+def ilustracao(caminho, cenario="praia", pose="em_pe", traje="heroi", emocao="feliz", objeto=None, W=1600, H=1000, t=0.6):
+    """Ilustração de página inteira (e-book, página de vendas): cenário + personagem + objeto opcional."""
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(s)
+    chao = cenarios.CATALOGO.get(cenario, cenarios.praia)(ctx, W, H, t, random.Random(len(caminho)))
+    if objeto in objetos.CATALOGO:
+        tema = dict(tinta=(0.05, 0.05, 0.06), papel=(1, 1, 1), papel2=(0.96, 0.96, 0.96), destaque=(1, 0.8, 0.2), fonte="Inter", linha=7)
+        ctx.save()
+        ctx.translate(W * 0.68, H * 0.5)
+        ctx.scale(H / 1000, H / 1000)
+        ctx.set_line_width(7)
+        objetos.CATALOGO[objeto](ctx, tema, 1.0, t)
+        ctx.restore()
+    _personagem(ctx, W * (0.36 if objeto else 0.5), chao, H / 760, pose, traje, emocao, 1 if objeto else -1, t)
+    s.write_to_png(caminho)
+    return caminho
+
+
+def mockup_ebook(caminho, capa_png, W=1600, H=1200, fundo=(0.04, 0.04, 0.05)):
+    """Mockup do e-book em pé, com lombada, páginas e sombra, para a página de vendas da Kiwify."""
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(s)
+    g = cairo.RadialGradient(W * 0.55, H * 0.35, 50, W * 0.5, H * 0.5, W * 0.8)
+    g.add_color_stop_rgb(0, *[min(1, c + 0.16) for c in fundo])
+    g.add_color_stop_rgb(1, *fundo)
+    ctx.set_source(g)
+    ctx.paint()
+    capa = cairo.ImageSurface.create_from_png(capa_png)
+    cw, ch = capa.get_width(), capa.get_height()
+    bh = H * 0.74
+    bw = bh * cw / ch
+    x0, y0 = (W - bw) / 2 + 30, (H - bh) / 2 - 20
+    # sombra no chão
+    ctx.save()
+    ctx.translate(W / 2 + 60, y0 + bh + 10)
+    ctx.scale(1, 0.09)
+    g2 = cairo.RadialGradient(0, 0, 10, 0, 0, bw * 0.75)
+    g2.add_color_stop_rgba(0, 0, 0, 0, 0.75)
+    g2.add_color_stop_rgba(1, 0, 0, 0, 0)
+    ctx.arc(0, 0, bw * 0.75, 0, 2 * math.pi)
+    ctx.set_source(g2)
+    ctx.fill()
+    ctx.restore()
+    # páginas (borda direita)
+    for k in range(14):
+        ctx.rectangle(x0 + bw - 4 + k * 1.6, y0 + 10 + k * 0.9, 6, bh - 20)
+        ctx.set_source_rgb(0.93 - k * 0.012, 0.92 - k * 0.012, 0.9 - k * 0.012)
+        ctx.fill()
+    # capa com leve inclinação
+    ctx.save()
+    ctx.translate(x0, y0)
+    ctx.transform(cairo.Matrix(1, -0.025, 0, 1, 0, 0))
+    ctx.scale(bw / cw, bh / ch)
+    ctx.set_source_surface(capa, 0, 0)
+    ctx.paint()
+    ctx.restore()
+    # lombada e brilho
+    gl = cairo.LinearGradient(x0, 0, x0 + 40, 0)
+    gl.add_color_stop_rgba(0, 0, 0, 0, 0.55)
+    gl.add_color_stop_rgba(0.4, 1, 1, 1, 0.18)
+    gl.add_color_stop_rgba(1, 0, 0, 0, 0)
+    ctx.rectangle(x0, y0 - 10, 40, bh + 10)
+    ctx.set_source(gl)
+    ctx.fill()
+    gb = cairo.LinearGradient(x0, y0, x0 + bw, y0 + bh)
+    gb.add_color_stop_rgba(0, 1, 1, 1, 0.12)
+    gb.add_color_stop_rgba(0.5, 1, 1, 1, 0)
+    ctx.rectangle(x0, y0 - 10, bw, bh + 10)
+    ctx.set_source(gb)
+    ctx.fill()
     s.write_to_png(caminho)
     return caminho
 

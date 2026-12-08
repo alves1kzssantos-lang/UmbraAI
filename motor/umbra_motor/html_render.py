@@ -112,6 +112,15 @@ def renderizar(tid, roteiro, saida, formato=None, fps=30, modelo_voz=None, marca
     linhas = _linhas(roteiro)
     tmp = tempfile.mkdtemp(prefix="umbra_html_")
     audios = []
+    voz_unica = None
+    if vozmod.eleven_ativo():
+        try:
+            voz_unica, durs = vozmod.narrar_cenas([l["narracao"] for l in linhas], tmp)
+            for l, d in zip(linhas, durs):
+                l["dur"] = d
+            modelo_voz = None
+        except Exception as e:
+            aviso(f"ElevenLabs falhou ({e}); usando a voz offline.")
     if modelo_voz:
         for i, l in enumerate(linhas):
             w = os.path.join(tmp, f"v{i:03d}.wav")
@@ -147,7 +156,7 @@ def renderizar(tid, roteiro, saida, formato=None, fps=30, modelo_voz=None, marca
         ff.stdin.close()
         ff.wait()
         os.remove(pagina)
-    voz_wav = None
+    voz_wav = voz_unica
     if audios:
         partes = []
         for j2, (w, d) in enumerate(audios):

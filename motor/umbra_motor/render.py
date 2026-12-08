@@ -365,6 +365,16 @@ def renderizar(cenas, saida, formato="longo", tema="papel", fps=30, modelo_voz=N
     tm = TEMAS[tema]
     tmp = tempfile.mkdtemp(prefix="umbra_")
     audios = []
+    voz_unica = None
+    if vozmod.eleven_ativo():
+        aviso("Gerando narração com ElevenLabs (uma tomada contínua)…")
+        try:
+            voz_unica, durs = vozmod.narrar_cenas([c["texto"] for c in cenas], tmp)
+            for c, d in zip(cenas, durs):
+                c["duracao"] = d
+            modelo_voz = None
+        except Exception as e:
+            aviso(f"ElevenLabs falhou ({e}); usando a voz offline.")
     if modelo_voz:
         aviso("Gerando narração offline…")
         for i, c in enumerate(cenas):
@@ -412,7 +422,7 @@ def renderizar(cenas, saida, formato="longo", tema="papel", fps=30, modelo_voz=N
             fh.writelines(f"file '{p}'\n" for p in partes)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista, voz_wav], check=True)
         trilhas.append(voz_wav)
-    return _juntar_audio(video_mudo, saida, trilhas[0] if trilhas else None, cenas, total, musica, efeitos, trilha_fundo)
+    return _juntar_audio(video_mudo, saida, voz_unica or (trilhas[0] if trilhas else None), cenas, total, musica, efeitos, trilha_fundo)
 
 
 def _juntar_audio(video_mudo, saida, voz_wav, cenas_ou_linhas, total, musica=None, efeitos=True, trilha_fundo="sombrio", html=False):

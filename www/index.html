@@ -40,6 +40,7 @@ button{cursor:pointer}
 .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#9179f7,#4f3fd2);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
 .me div{font-size:13px;line-height:1.3}.me span{color:var(--mute)}
 .toggle{display:none}
+.scrim{display:none}
 /* main */
 main{overflow:auto;height:100%;position:relative}
 main::before{content:"";position:fixed;inset:-20% -10% auto 40%;height:60vh;background:radial-gradient(closest-side,rgba(124,108,240,.13),transparent);pointer-events:none}
@@ -141,7 +142,7 @@ textarea{resize:vertical;min-height:90px}
 .app.open .credit{display:block}.app.open .me{justify-content:flex-start;margin-top:0;padding:12px 8px 0}
 .app.open .brand{justify-content:flex-start;padding:2px 10px 22px}
 .app.open .nav button{justify-content:flex-start;padding:10px 12px}
-.scrim{display:none}.app.open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15}
+.app.open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15}
 .hero{grid-template-columns:minmax(0,1fr)}.big{min-height:180px}
 .view{padding-left:16px;padding-right:max(16px,env(safe-area-inset-right,0px))}
 .tpls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -181,6 +182,8 @@ textarea{resize:vertical;min-height:90px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--p2);border-radius:99px;padding:8px 14px;font-size:13.5px;color:#c7c7cc;white-space:nowrap}
 .chip.on{border-color:var(--v);color:var(--ink);background:color-mix(in srgb,var(--v) 20%,transparent)}
+#i-sug .chip{white-space:normal;text-align:left;line-height:1.35}
+main{overflow-x:hidden}
 .pk{display:grid;gap:12px;margin-top:16px}
 .pk .card h4{margin:0 0 10px;font-size:13px;color:var(--mute);font-weight:500;display:flex;justify-content:space-between;align-items:center}
 .pk .card h4 button{border:0;background:var(--p3);border-radius:9px;padding:5px 10px;font-size:12px;color:var(--ink)}
@@ -381,6 +384,16 @@ textarea{resize:vertical;min-height:90px}
    <div class="seg" id="g-fase" style="margin:8px 0 6px"><button data-f="shorts">Fase 1 · Shorts</button><button data-f="longos">Fase 2 · Vídeos longos</button></div>
    <div id="g-slots"></div>
    <p class="note" id="g-dica"></p>
+  </div>
+  <div class="card">
+   <h3 class="ih">Piloto automático</h3>
+   <p class="note" style="margin:4px 0 6px">Todo dia às 06:17 a fábrica cria os vídeos do dia e agenda no YouTube nos horários da agenda. Este botão faz o mesmo agora.</p>
+   <label for="pa-repo">Repositório no GitHub</label><input id="pa-repo" placeholder="usuario/UmbraAI" autocapitalize="none" spellcheck="false">
+   <label for="pa-tok">Token do GitHub (permissão Actions)</label><input id="pa-tok" type="password" autocomplete="off" placeholder="github_pat_...">
+   <label for="pa-canal">Canal</label><input id="pa-canal" value="dias-contados.json" autocapitalize="none" spellcheck="false">
+   <label class="chk" style="margin-top:12px"><input type="checkbox" id="pa-pub" checked style="width:auto"> Já agendar no YouTube</label>
+   <button class="go" type="button" id="pa-go">Produzir e agendar agora</button>
+   <p class="status" id="pa-st"></p>
   </div>
   <div class="card">
    <h3 class="ih">Nota do gancho</h3>
@@ -783,6 +796,17 @@ function meta(){
 {const m=store.get('meta',null);if(m){$('g-ins').value=m.ins;$('g-hrs').value=m.hrs;$('g-ins-d').value=m.id;$('g-hrs-d').value=m.hd}}
 ['g-ins','g-hrs','g-ins-d','g-hrs-d'].forEach(id=>$(id).oninput=meta);
 agenda();notaGancho();meta();
+{const pa=store.get('piloto',{});$('pa-repo').value=pa.repo||'';$('pa-tok').value=pa.tok||'';if(pa.canal)$('pa-canal').value=pa.canal;if(pa.pub===false)$('pa-pub').checked=false}
+$('pa-go').onclick=async()=>{
+ const repo=$('pa-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,''),tok=$('pa-tok').value.trim(),canal=$('pa-canal').value.trim(),pub=$('pa-pub').checked;
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!tok){$('pa-st').className='status err';$('pa-st').textContent='Preencha o repositório (usuario/nome) e o token.';return}
+ store.set('piloto',{repo,tok,canal,pub});$('pa-go').disabled=true;$('pa-st').className='status busy';$('pa-st').textContent='Enviando para a fábrica…';
+ try{
+  const r=await fetch(`https://api.github.com/repos/${repo}/actions/workflows/fabrica.yml/dispatches`,{method:'POST',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{canal,publicar:pub?'true':'false'}})});
+  if(r.status===204){$('pa-st').className='status ok';$('pa-st').textContent=pub?'Pronto. Os vídeos ficam prontos em alguns minutos e já entram agendados no YouTube.':'Pronto. Os vídeos aparecem em Releases no GitHub em alguns minutos.'}
+  else{const j=await r.json().catch(()=>({}));throw r.status===401?'Token inválido.':r.status===404?'Repositório ou fábrica não encontrados.':(j.message||'Erro '+r.status)}
+ }catch(err){$('pa-st').className='status err';$('pa-st').textContent=typeof err==='string'?err:'Sem conexão com o GitHub.'}
+ $('pa-go').disabled=false};
 $('i-txt').addEventListener('input',()=>{formatoPronto=null;$('fprontos').querySelectorAll('.mc').forEach(x=>x.classList.remove('on'))});
 $('i-sug').innerHTML=SUG.map(t=>`<button type="button" class="chip">${esc(t)}</button>`).join('');
 $('i-sug').onclick=e=>{const b=e.target.closest('.chip');if(b){$('i-txt').value=b.textContent;$('i-go').click()}};
