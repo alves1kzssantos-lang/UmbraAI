@@ -33,10 +33,12 @@ def proximo_horario(hora="17:30", fuso="America/Sao_Paulo", a_partir=None):
     return alvo.astimezone(dt.timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def enviar(video, titulo, descricao="", tags=None, capa=None, publicar_em=None, idioma="pt", privado=False, categoria="24"):
+def enviar(video, titulo, descricao="", tags=None, capa=None, publicar_em=None, idioma="pt", privado=False, categoria="24",
+           publico_agora=False):
     from googleapiclient.http import MediaFileUpload
     yt = cliente()
-    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}
+    status = {"privacyStatus": "public" if publico_agora and not privado else "private", "selfDeclaredMadeForKids": False,
+              "containsSyntheticMedia": True}
     if publicar_em and not privado:
         status["publishAt"] = publicar_em
     corpo = {"snippet": {"title": titulo[:100], "description": descricao[:5000], "tags": (tags or [])[:30],

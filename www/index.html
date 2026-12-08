@@ -44,7 +44,7 @@ button{cursor:pointer}
 .me{display:flex;align-items:center;gap:10px;padding:12px 8px 0}
 .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#9179f7,#4f3fd2);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
 .me div{font-size:13px;line-height:1.3}.me span{color:var(--mute)}
-.toggle{display:none}
+.toggle,#tog{display:none!important}
 .scrim{display:none}
 /* main */
 main{overflow:auto;height:100%;position:relative}
@@ -135,24 +135,36 @@ textarea{resize:vertical;min-height:90px}
 @media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}.ws{grid-template-columns:minmax(0,1fr);height:auto}.pane:first-child{height:320px}.pane:last-child{height:460px}}
 /* phone: icon rail */
 @media(max-width:760px){
-.app{grid-template-columns:72px minmax(0,1fr)}
-.side{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:10px;align-items:stretch;transition:width .25s;width:72px}
-.side .lbl,.grp,.brand b,.brand small,.credit,.me div{display:none}
-.brand{justify-content:center;padding:2px 0 18px}
-.nav button{justify-content:center;padding:12px 0;min-height:48px}
-.me{justify-content:center;padding:10px 0 0;margin-top:auto}
-.toggle{display:flex}
-.app.open .side{position:fixed;inset:0 auto 0 0;width:270px;box-shadow:20px 0 60px rgba(0,0,0,.7)}
-.app.open .side .lbl,.app.open .grp,.app.open .brand b,.app.open .brand small,.app.open .me div{display:block}
-.app.open .credit{display:block}.app.open .me{justify-content:flex-start;margin-top:0;padding:12px 8px 0}
-.app.open .brand{justify-content:flex-start;padding:2px 10px 22px}
-.app.open .nav button{justify-content:flex-start;padding:10px 12px}
-.app.open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15}
+.app{grid-template-columns:minmax(0,1fr)}
+/* menu lateral vira gaveta; a navegação principal fica na barra de baixo, como apps nativos */
+.side{position:fixed;inset:0 auto 0 0;width:min(300px,84vw);z-index:60;transform:translateX(-105%);transition:transform .38s cubic-bezier(.2,.8,.2,1);box-shadow:30px 0 80px rgba(0,0,0,.7)}
+.app.open .side{transform:none}
+.app.open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);z-index:55}
+.toggle,#tog{display:none!important}
+main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .hero{grid-template-columns:minmax(0,1fr)}.big{min-height:180px}
-.view{padding-left:16px;padding-right:max(16px,env(safe-area-inset-right,0px))}
+.view{padding:calc(70px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
 .tpls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .row2{grid-template-columns:minmax(0,1fr)}
+#topo{display:flex}
+#tabs{display:grid}
+h1{font-size:30px!important}
 }
+#topo{display:flex;position:fixed;top:0;left:0;right:0;z-index:30;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:linear-gradient(#000 30%,rgba(0,0,0,.72));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#topo .marca{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0}
+#topo .marca b{font-size:21px;font-weight:700;letter-spacing:-.04em}
+#topo .marca small{font-size:10px;font-weight:600;color:var(--v);border:1px solid color-mix(in srgb,var(--v) 50%,transparent);border-radius:6px;padding:1px 5px}
+#topo .av{width:36px;height:36px;border:0}
+#tabs{display:grid;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:30;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px;border-radius:26px;background:rgba(22,22,25,.78);backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.09);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#tabs button{border:0;background:none;color:#8e8e93;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:18px;font-size:10.5px;font-weight:600}
+#tabs button svg{width:22px;height:22px}
+#tabs button.on{color:#fff;background:rgba(255,255,255,.07)}
+#tabs button.on svg{color:var(--v)}
+#tabs .criar{color:#fff}
+#tabs .criar span.bola{width:46px;height:46px;margin-top:-22px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#9a8bff,var(--v2));box-shadow:0 10px 26px rgba(124,108,240,.55),0 0 0 4px #000;font-size:26px;font-weight:400;line-height:1}
+#tabs .criar.on{background:none}
+@media(min-width:761px){#topo,#tabs{display:none!important}}
+
  /* login */
 .login{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 80% at 80% 0%,#1b1440 0%,#050508 55%,#000 100%);display:grid;place-items:center;padding:24px}
 .login[hidden]{display:none}
@@ -283,6 +295,14 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
 .stage.vivo{padding:0;overflow:hidden;background:#000}
 .stage.vivo iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .stage.vivo>:not(iframe){display:none}
+/* folha (modal de baixo para cima) */
+.folha{position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.folha.on{opacity:1;pointer-events:auto}
+.folha-in{width:min(100%,560px);max-height:92vh;overflow:auto;background:var(--p1);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));transform:translateY(40px);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.folha.on .folha-in{transform:none}
+.folha-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.folha-top b{font-size:18px}
+.folha .x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--p2);font-size:18px}
+@media (min-width:761px){.folha{align-items:center}.folha-in{border-radius:26px}}
 /* conexões */
 .cx{display:grid;gap:10px}
 .cx-it{border:1px solid var(--line);border-radius:18px;background:var(--p2);overflow:hidden}
@@ -358,6 +378,16 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
  <div class="tela v" id="pl-tela"><iframe id="pl-if" title="Prévia animada" allow="autoplay"></iframe></div>
  <div class="acoes"><button class="btn" type="button" id="pl-re">↻ Repetir</button><button class="btn" type="button" id="pl-voz">🔊 Voz ligada</button><button class="btn" type="button" id="pl-mus">♪ Trilha ligada</button><button class="go" type="button" id="pl-usar" style="width:auto;padding:0 22px">Usar este modelo</button></div>
 </div>
+<div id="pb" class="folha" aria-hidden="true"><div class="folha-in">
+ <div class="folha-top"><b>Publicar no YouTube</b><button class="x" type="button" id="pb-x" aria-label="Fechar">×</button></div>
+ <img id="pb-capa" alt="" style="width:100%;border-radius:14px;aspect-ratio:16/9;object-fit:cover" hidden>
+ <label for="pb-tit">Título</label><input id="pb-tit" maxlength="100">
+ <label for="pb-desc">Descrição</label><textarea id="pb-desc" rows="4" placeholder="Cole a descrição do pacote de Ideias"></textarea>
+ <label for="pb-tags">Tags (separadas por vírgula)</label><input id="pb-tags" placeholder="e se, curiosidades, animação">
+ <label for="pb-quando">Quando</label><select id="pb-quando"><option value="agora">Publicar agora (público)</option><option value="agendar">Agendar</option><option value="privado">Enviar como privado</option></select>
+ <input id="pb-data" type="datetime-local" hidden style="margin-top:8px">
+ <button class="go" type="button" id="pb-go" style="margin-top:14px">Publicar</button>
+</div></div>
 <div id="toast" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="mg" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="#9179f7"/><stop offset="1" stop-color="#4f3fd2"/></linearGradient>
@@ -410,6 +440,14 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
  <div class="me"><span class="av">U</span><div><b>Usuário</b><br><span>Plano Pro</span></div></div>
 </aside>
 <div class="scrim" id="scrim"></div>
+<header id="topo"><button class="marca" type="button" id="topo-menu" aria-label="Abrir menu"><svg width="28" height="28"><use href="#mark"/></svg><b>umbra</b><small>AI</small></button><button class="av" type="button" data-v="settings" aria-label="Minha conta">U</button></header>
+<nav id="tabs" aria-label="Navegação">
+ <button type="button" data-v="home" class="on"><svg><use href="#i-home"/></svg>Início</button>
+ <button type="button" data-v="templates"><svg><use href="#i-grid"/></svg>Modelos</button>
+ <button type="button" data-v="creative" class="criar"><span class="bola">+</span>Criar</button>
+ <button type="button" data-v="projects"><svg><use href="#i-folder"/></svg>Projetos</button>
+ <button type="button" id="tab-mais"><svg><use href="#i-side"/></svg>Mais</button>
+</nav>
 
 <main>
 <!-- HOME -->
@@ -598,15 +636,31 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
    <p class="note" style="margin:2px 0 12px">Cada chave é testada na hora. Verde = funcionando.</p>
    <div class="cx">
     <details class="cx-it" id="cx-gh"><summary><span class="cx-logo" style="background:#fff;color:#000">GH</span><div class="cx-tx"><b>Motor de vídeo (GitHub)</b><span>Gera os MP4, as capas e publica</span></div><span class="cx-st" id="st-gh">Não conectado</span></summary>
-     <div class="cx-corpo"><div class="guia" data-guia="gh"><div class="nav-b"><i></i><i></i><i></i><span class="url">github.com/settings/personal-access-tokens/new</span></div><div class="tela-g"><div class="passo"><span class="n">1</span><p>Abra o GitHub logado e vá em <kbd>Settings › Developer settings › Tokens</kbd></p></div><div class="passo"><span class="n">2</span><p>Toque em <kbd>Generate new token</kbd>, dê o nome <b>UMBRA</b> e validade de 1 ano</p></div><div class="passo"><span class="n">3</span><p>Em <kbd>Repository access</kbd> escolha <b>Only select</b> e marque <b>UmbraAI</b></p></div><div class="passo"><span class="n">4</span><p>Em <kbd>Permissions</kbd>: <b>Actions</b> e <b>Contents</b> em <b>Read and write</b></p></div><div class="passo"><span class="n">5</span><p>Toque em <kbd>Generate token</kbd>, copie o código <b>github_pat_…</b> e cole aqui</p></div><span class="cursor"></span></div><div class="barra"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><button type="button" data-g="pausa">❚❚</button></div></div><p class="note" style="margin:0 0 6px"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Abrir o site ›</a></p><label for="gh-repo">Repositório</label><input id="gh-repo" placeholder="usuario/UmbraAI" autocapitalize="none" spellcheck="false">
+     <div class="cx-corpo"><div class="guia" data-guia="gh"><div class="nav-b"><i></i><i></i><i></i><span class="url">github.com/settings/personal-access-tokens/new</span></div><div class="tela-g"><div class="passo"><span class="n">1</span><p>Abra o GitHub logado e vá em <kbd>Settings › Developer settings › Tokens</kbd></p></div><div class="passo"><span class="n">2</span><p>Toque em <kbd>Generate new token</kbd>, dê o nome <b>UMBRA</b> e validade de 1 ano</p></div><div class="passo"><span class="n">3</span><p>Em <kbd>Repository access</kbd> escolha <b>Only select</b> e marque <b>UmbraAI</b></p></div><div class="passo"><span class="n">4</span><p>Em <kbd>Permissions</kbd>: <b>Actions</b>, <b>Contents</b> e <b>Secrets</b> em <b>Read and write</b></p></div><div class="passo"><span class="n">5</span><p>Toque em <kbd>Generate token</kbd>, copie o código <b>github_pat_…</b> e cole aqui</p></div><span class="cursor"></span></div><div class="barra"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><button type="button" data-g="pausa">❚❚</button></div></div><p class="note" style="margin:0 0 6px"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Abrir o site ›</a></p><label for="gh-repo">Repositório</label><input id="gh-repo" placeholder="usuario/UmbraAI" autocapitalize="none" spellcheck="false">
       <label for="gh-tok">Token do GitHub</label><input id="gh-tok" type="password" placeholder="github_pat_..." autocomplete="off">
-      <p class="note">Crie em <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com › Tokens</a> com acesso ao repositório e permissão <b>Actions</b> e <b>Contents</b> (ler e escrever).</p>
+      <p class="note">Crie em <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com › Tokens</a> com acesso ao repositório e permissão <b>Actions</b>, <b>Contents</b> e <b>Secrets</b> (ler e escrever).</p>
       <button class="go" type="button" data-cx="gh">Testar e salvar</button></div></details>
-    <details class="cx-it" id="cx-yt"><summary><span class="cx-logo" style="background:#ff0033;color:#fff">▶</span><div class="cx-tx"><b>YouTube</b><span>Caçar ideias virais e ver o seu canal</span></div><span class="cx-st" id="st-yt">Não conectado</span></summary>
+    <details class="cx-it" id="cx-yt"><summary><span class="cx-logo" style="background:#ff0033;color:#fff">▶</span><div class="cx-tx"><b>YouTube</b><span>Caçar ideias virais e ver o seu canal</span></div><span class="cx-st" id="st-yt">Não conectado</span><span class="cx-st" id="st-yp" style="margin-left:6px" hidden>Publicação</span></summary>
      <div class="cx-corpo"><div class="guia" data-guia="yt"><div class="nav-b"><i></i><i></i><i></i><span class="url">console.cloud.google.com/apis/library/youtube.googleapis.com</span></div><div class="tela-g"><div class="passo"><span class="n">1</span><p>Entre no <b>Google Cloud Console</b> com a conta do seu canal</p></div><div class="passo"><span class="n">2</span><p>Crie um projeto (ex.: <b>UMBRA</b>) no menu do topo</p></div><div class="passo"><span class="n">3</span><p>Abra <kbd>YouTube Data API v3</kbd> e toque em <b>Ativar</b></p></div><div class="passo"><span class="n">4</span><p>Vá em <kbd>Credenciais › Criar credenciais › Chave de API</kbd></p></div><div class="passo"><span class="n">5</span><p>Copie a chave que começa com <b>AIza…</b> e cole aqui</p></div><span class="cursor"></span></div><div class="barra"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><button type="button" data-g="pausa">❚❚</button></div></div><p class="note" style="margin:0 0 6px"><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Abrir o site ›</a></p><label for="yt-key">Chave da API do YouTube</label><input id="yt-key" type="password" placeholder="AIza..." autocomplete="off">
       <label for="yt-canal">Seu canal (@)</label><input id="yt-canal" placeholder="@seucanal" autocapitalize="none">
-      <p class="note">A publicação automática usa as chaves cadastradas no GitHub (Settings › Secrets › Actions).</p>
-      <button class="go" type="button" data-cx="yt">Testar e salvar</button></div></details>
+      <button class="go" type="button" data-cx="yt">Testar e salvar</button>
+      <div class="ic-sep"></div>
+      <h4 style="margin:14px 0 4px">Publicar direto no canal</h4>
+      <p class="note" style="margin:0 0 10px">Feito uma vez só. Depois, cada vídeo pronto ganha o botão <b>Publicar no YouTube</b>.</p>
+      <div class="guia" data-guia="pub"><div class="nav-b"><i></i><i></i><i></i><span class="url">developers.google.com/oauthplayground</span></div><div class="tela-g">
+       <div class="passo"><span class="n">1</span><p>No Google Cloud: <kbd>Credenciais › Criar ID do cliente OAuth</kbd>, tipo <b>Aplicativo da Web</b></p></div>
+       <div class="passo"><span class="n">2</span><p>Em <b>URIs de redirecionamento</b> cole <kbd>https://developers.google.com/oauthplayground</kbd></p></div>
+       <div class="passo"><span class="n">3</span><p>Em <kbd>Tela de consentimento</kbd> toque em <b>Publicar app</b> (senão o acesso expira em 7 dias)</p></div>
+       <div class="passo"><span class="n">4</span><p>No <b>OAuth Playground</b>: engrenagem ⚙ › <b>Use your own OAuth credentials</b> › cole o Client ID e o Secret</p></div>
+       <div class="passo"><span class="n">5</span><p>Escolha <kbd>YouTube Data API v3</kbd> › marque <b>youtube</b> e <b>youtube.upload</b> › <b>Authorize</b> com a conta do canal</p></div>
+       <div class="passo"><span class="n">6</span><p>Toque em <b>Exchange authorization code for tokens</b> e copie o <b>Refresh token</b></p></div>
+       <span class="cursor"></span></div><div class="barra"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><button type="button" data-g="pausa">❚❚</button></div></div>
+      <p class="note" style="margin:0 0 6px"><a href="https://developers.google.com/oauthplayground" target="_blank" rel="noopener">Abrir o OAuth Playground ›</a></p>
+      <label for="yp-id">Client ID</label><input id="yp-id" autocomplete="off" placeholder="....apps.googleusercontent.com">
+      <label for="yp-sec">Client Secret</label><input id="yp-sec" type="password" autocomplete="off" placeholder="GOCSPX-...">
+      <label for="yp-ref">Refresh token</label><input id="yp-ref" type="password" autocomplete="off" placeholder="1//0...">
+      <button class="go" type="button" data-cx="yp">Conectar canal para publicar</button>
+      <p class="note">As 3 chaves vão direto para os Secrets do seu repositório no GitHub, criptografadas. Elas não ficam salvas no celular.</p></div></details>
     <details class="cx-it" id="cx-el"><summary><span class="cx-logo" style="background:#f2f2f2;color:#000">11</span><div class="cx-tx"><b>ElevenLabs</b><span>Narração natural nos vídeos</span></div><span class="cx-st" id="st-el">Não conectado</span></summary>
      <div class="cx-corpo"><div class="guia" data-guia="el"><div class="nav-b"><i></i><i></i><i></i><span class="url">elevenlabs.io/app/settings/api-keys</span></div><div class="tela-g"><div class="passo"><span class="n">1</span><p>Entre na sua conta da <b>ElevenLabs</b></p></div><div class="passo"><span class="n">2</span><p>Toque no seu perfil e abra <kbd>API Keys</kbd></p></div><div class="passo"><span class="n">3</span><p>Toque em <kbd>Create API Key</kbd> e dê o nome <b>UMBRA</b></p></div><div class="passo"><span class="n">4</span><p>Copie a chave que começa com <b>sk_…</b> e cole aqui</p></div><span class="cursor"></span></div><div class="barra"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><button type="button" data-g="pausa">❚❚</button></div></div><p class="note" style="margin:0 0 6px"><a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener">Abrir o site ›</a></p><label for="el-key">Chave da ElevenLabs</label><input id="el-key" type="password" placeholder="sk_..." autocomplete="off">
       <button class="go" type="button" data-cx="el">Testar e salvar</button></div></details>
@@ -622,14 +676,14 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
    <select id="s-lang"><option>Português (Brasil)</option><option>English</option><option>Español</option></select>
    <label>Conta</label>
    <div class="list"><div class="li"><span class="av" id="s-av">U</span><div class="gr" id="s-user">Usuário<div>Plano Pro</div></div><button class="btn" type="button" id="av-ed">Trocar foto</button></div>
-    <div id="av-box" hidden><div class="avs" id="avs"></div><label class="btn" for="av-up" style="display:inline-flex;align-items:center;gap:8px">📷 Usar foto da galeria</label><input type="file" id="av-up" accept="image/*" hidden></div><div class="li"><div class="gr">Versão<div>UMBRA AI 1.3</div></div></div><div class="li"><button class="btn" type="button" id="s-out">Sair da conta</button></div></div>
+    <div id="av-box" hidden><div class="avs" id="avs"></div><label class="btn" for="av-up" style="display:inline-flex;align-items:center;gap:8px">📷 Usar foto da galeria</label><input type="file" id="av-up" accept="image/*" hidden></div><div class="li"><div class="gr">Versão<div>UMBRA AI 1.4</div></div></div><div class="li"><button class="btn" type="button" id="s-out">Sair da conta</button></div></div>
   </div>
  </div>
 </section>
 </main>
 </div>
 
-<script src="lib/jszip.min.js"></script>
+<script src="lib/jszip.min.js"></script><script src="lib/nacl.min.js"></script><script src="lib/blake2b.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -642,7 +696,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem('umbra-'+k))??d
 /* ---------- navigation ---------- */
 const V=['home','creative','ideas','growth','templates','projects','plans','admin','settings'];
 function show(v){V.forEach(k=>$('v-'+k).hidden=k!==v);
- document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ document.querySelectorAll('#nav [data-v],#tabs [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  $('app').classList.remove('open');document.querySelector('main').scrollTop=0;
  if(v==='projects'){renderProjects();carregarVideos()}
  if(v==='creative'&&typeof palcoVivo==='function'&&!playing)palcoVivo(false);
@@ -651,7 +705,7 @@ function show(v){V.forEach(k=>$('v-'+k).hidden=k!==v);
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 const openMenu=()=>{if(matchMedia('(max-width:760px)').matches)$('app').classList.toggle('open')};
-$('brand').onclick=openMenu;$('tog').onclick=openMenu;$('scrim').onclick=()=>$('app').classList.remove('open');
+$('brand').onclick=openMenu;$('topo-menu').onclick=openMenu;$('tab-mais').onclick=()=>$('app').classList.toggle('open');$('tog').onclick=openMenu;$('scrim').onclick=()=>$('app').classList.remove('open');
 const hr=new Date().getHours();document.querySelector('#v-home h1').textContent=hr<12?'Bom dia.':hr<18?'Boa tarde.':'Boa noite.';
 
 /* ---------- projects ---------- */
@@ -783,7 +837,31 @@ async function pbkdf2(senha,sal,it){
 }
 const SERVIDOR_PADRAO='';
 const srvUrl=()=>store.get('srv','')||SERVIDOR_PADRAO;
+// sem servidor configurado: as contas ficam neste aparelho (criar conta, login e painel do dev funcionam igual)
+const b64r=n=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n))));
+async function apiLocal(caminho,d){
+ const L=store.get('contas',[]),agora=()=>Math.floor(Date.now()/1000),salva=()=>store.set('contas',L);
+ const se=store.get('sessao',null)||{},dev=se.papel==='dev';
+ if(caminho==='/api/registrar'){
+  if(!/^[a-z0-9._@-]{3,40}$/.test(d.usuario))throw 'Usuário: use de 3 a 40 letras, números, ponto ou traço.';
+  if((d.senha||'').length<8)throw 'A senha precisa de pelo menos 8 caracteres.';
+  if(L.some(c=>c.usuario===d.usuario)||d.usuario===DEV.u)throw 'Esse usuário já existe.';
+  const sal=b64r(16),c={id:Date.now(),usuario:d.usuario,email:d.email||'',sal,h:await pbkdf2(d.senha,sal,150000),it:150000,papel:'cliente',plano:'Teste',criado:agora(),expira:agora()+7*86400,ativo:true};
+  L.push(c);salva();return{usuario:c.usuario,papel:c.papel,plano:c.plano,expira:c.expira}}
+ if(caminho==='/api/login'){const c=L.find(x=>x.usuario===d.usuario);
+  if(!c||await pbkdf2(d.senha,c.sal,c.it)!==c.h)throw 'Usuário ou senha incorretos.';
+  if(!c.ativo)throw 'Conta bloqueada. Fale com o suporte.';
+  if(c.expira&&c.expira<agora())throw 'Seu acesso expirou. Renove o plano para continuar.';
+  return{usuario:c.usuario,papel:c.papel,plano:c.plano}}
+ if(!dev)throw 'Apenas o desenvolvedor pode fazer isso.';
+ if(caminho==='/api/admin/contas')return[{id:0,usuario:DEV.u,papel:'dev',plano:'Studio',ativo:true,criado:agora()},...L];
+ const c=L.find(x=>x.id===d.id);if(!c)throw 'Conta não encontrada.';
+ if(caminho==='/api/admin/excluir'){L.splice(L.indexOf(c),1);salva();return{ok:1}}
+ if(caminho==='/api/admin/conta'){if(d.ilimitado)c.expira=null;if(d.dias)c.expira=Math.max(agora(),c.expira||agora())+d.dias*86400;
+  if(d.ativo!=null)c.ativo=d.ativo;if(d.plano)c.plano=d.plano;salva();return{ok:1}}
+ throw 'Ação desconhecida.'}
 async function api(caminho,dados,metodo){
+ if(!srvUrl())return apiLocal(caminho,dados);
  const se=store.get('sessao',null)||{};
  let r;try{r=await fetch(srvUrl()+caminho,{method:metodo||(dados?'POST':'GET'),headers:{'Content-Type':'application/json',...(se.token?{Authorization:'Bearer '+se.token}:{})},body:dados?JSON.stringify(dados):undefined})}
  catch(e){throw 'Sem conexão com o servidor.'}
@@ -792,11 +870,10 @@ async function api(caminho,dados,metodo){
 async function entrar(u,p,registrar,email){
  u=u.trim().toLowerCase();
  if(registrar){
-  if(!srvUrl())throw 'Configure o endereço do servidor UMBRA para criar contas.';
   const j=await api('/api/registrar',{usuario:u,senha:p,email});
   return{usuario:j.usuario,papel:j.papel,plano:j.plano,token:j.token,expira:j.expira};
  }
- if(srvUrl()){
+ if(u!==DEV.u||srvUrl()){
   try{const j=await api('/api/login',{usuario:u,senha:p});return{usuario:j.usuario,papel:j.papel,plano:j.plano,token:j.token,trocar:j.trocar_senha}}
   catch(err){if(err!=='Sem conexão com o servidor.'&&u!==DEV.u)throw err}
  }
@@ -890,14 +967,17 @@ async function carregarVideos(){const pa=store.get('piloto',{}),box=$('vids');
    fetch(`https://api.github.com/repos/${pa.repo}/releases?per_page=30`,{headers:ghH(pa.tok)}).then(r=>r.json()),
    fetch(`https://api.github.com/repos/${pa.repo}/actions/runs?per_page=10&status=in_progress`,{headers:ghH(pa.tok)}).then(r=>r.json()).catch(()=>({}))]);
   const itens=[];
-  for(const r of (Array.isArray(rel)?rel:[]))for(const a of r.assets||[])if(/\.(mp4|jpg|png|pdf)$/i.test(a.name))itens.push({n:a.name,u:a.browser_download_url,t:r.published_at||r.created_at,tipo:a.name.split('.').pop().toLowerCase()});
+  for(const r of (Array.isArray(rel)?rel:[])){const capas=(r.assets||[]).filter(a=>/capa.*-1\.jpg$/i.test(a.name));
+   for(const a of r.assets||[])if(/\.mp4$/i.test(a.name))itens.push({n:a.name,u:a.browser_download_url,t:r.published_at||r.created_at,tipo:'mp4',capa:capas[0]&&capas[0].browser_download_url,titulo:(r.body||'').startsWith('Vídeo gerado')?'':r.name})}
+  window.__vids=itens;
   const fila=(runs.workflow_runs||[]).filter(x=>/v[ií]deo|f[aá]brica|canal|narra/i.test(x.name));
   box.innerHTML=(fila.length?`<div class="status busy" style="margin-bottom:12px">${fila.length} vídeo(s) sendo produzido(s) agora…</div>`:'')+
-   (itens.length?'<div class="vids">'+itens.slice(0,24).map(v=>`<div class="vid">${v.tipo==='mp4'?`<video src="${esc(v.u)}" controls preload="none" playsinline></video>`:v.tipo==='pdf'?`<div style="aspect-ratio:16/9;display:grid;place-items:center;background:var(--p2);font-size:40px">📘</div>`:`<img src="${esc(v.u)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block">`}
-    <div class="vb"><div><b>${esc(v.n.replace(/\.[^.]+$/,''))}</b><span>${new Date(v.t).toLocaleDateString('pt-BR')}</span></div><a class="btn" href="${esc(v.u)}" target="_blank" rel="noopener">Baixar</a></div></div>`).join('')+'</div>'
+   (itens.length?'<div class="vids">'+itens.slice(0,24).map((v,i)=>`<div class="vid">${v.tipo==='mp4'?`<video src="${esc(v.u)}" controls preload="none" playsinline></video>`:v.tipo==='pdf'?`<div style="aspect-ratio:16/9;display:grid;place-items:center;background:var(--p2);font-size:40px">📘</div>`:`<img src="${esc(v.u)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block">`}
+    <div class="vb"><div><b>${esc(v.n.replace(/\.[^.]+$/,''))}</b><span>${new Date(v.t).toLocaleDateString('pt-BR')}</span></div><div style="display:flex;gap:6px"><a class="btn" href="${esc(v.u)}" target="_blank" rel="noopener">Baixar</a>${v.tipo==='mp4'?`<button class="btn" type="button" data-pub="${i}" style="background:#ff0033;border-color:#ff0033;color:#fff">▶ Publicar</button>`:''}</div></div></div>`).join('')+'</div>'
    :'<div class="empty">Nenhum vídeo ainda. No Creative Studio, gere o roteiro e toque em "Gerar vídeo MP4".</div>');
  }catch(e){box.innerHTML='<div class="empty">Não consegui falar com o GitHub agora. Toque em Atualizar.</div>'}}
 $('vid-at').onclick=carregarVideos;
+$('vids').onclick=e=>{const b=e.target.closest('[data-pub]');if(b)abrirPub(window.__vids[+b.dataset.pub])};
 
 /* ---------- player animado dos modelos (o modelo de verdade, dentro do app) ---------- */
 let plTexto=null,plMod=null,plVoz=store.get('plvoz',true),plAlvo=null;
@@ -943,7 +1023,7 @@ async function carregarContas(){
    return `<div class="card" data-id="${c.id}"><div class="top"><div><b>${esc(c.usuario)}</b><small>${esc(c.email||'')} · plano ${esc(c.plano||'—')} · criada em ${fmtData(c.criado)}</small><small>Acesso até: ${c.expira?fmtData(c.expira):'ilimitado'} ${c.youtube?'· YouTube conectado':''} ${c.kiwify?'· Kiwify conectada':''}</small></div>${st}</div>
    ${c.papel==='dev'?'':`<div class="bar"><button class="btn" data-a="7">+7 dias</button><button class="btn" data-a="30">+30 dias</button><button class="btn" data-a="365">+1 ano</button><button class="btn" data-a="inf">Ilimitado</button><button class="btn" data-a="${c.ativo?'bloq':'ativ'}">${c.ativo?'Bloquear':'Reativar'}</button><button class="btn del" data-a="del">${confirmaDel===c.id?'Confirmar exclusão':'Excluir'}</button></div>`}</div>`}).join('')||'<div class="empty">Nenhuma conta ainda.</div>';
   $('a-st').className='status';$('a-st').textContent=l.length+' contas';
- }catch(err){$('a-st').className='status err';$('a-st').textContent=String(err)+(srvUrl()?'':' Configure o servidor em Configurações.')}
+ }catch(err){$('a-st').className='status err';$('a-st').textContent=String(err)}
 }
 $('acc').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=+b.closest('[data-id]').dataset.id,a=b.dataset.a;
  try{
@@ -983,7 +1063,7 @@ function tocarGuia(g){if(g.__t)return;const ps=[...g.querySelectorAll('.passo')]
   cur.style.left=(20+Math.random()*60)+'%';cur.style.top=(60+Math.random()*25)+'%';setTimeout(()=>{cur.classList.remove('clica');void cur.offsetWidth;cur.classList.add('clica')},950);
   i=(i+1)%ps.length};
  passo();g.__t=setInterval(()=>{if(!g.__p)passo()},3400)}
-document.querySelectorAll('.cx-it').forEach(d=>d.addEventListener('toggle',()=>{const g=d.querySelector('.guia');if(d.open&&g)tocarGuia(g);else if(g&&g.__t){clearInterval(g.__t);g.__t=0}}));
+document.querySelectorAll('.cx-it').forEach(d=>d.addEventListener('toggle',()=>d.querySelectorAll('.guia').forEach(g=>{if(d.open)tocarGuia(g);else if(g.__t){clearInterval(g.__t);g.__t=0}})));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-g=pausa]');if(!b)return;const g=b.closest('.guia');g.__p=!g.__p;b.textContent=g.__p?'▶':'❚❚';g.classList.toggle('pausado',g.__p)});
 
 /* ---------- conexões (testadas direto, sem servidor) ---------- */
@@ -992,7 +1072,17 @@ const cxSet=(k,ok,txt)=>{const e=$('st-'+k);e.className='cx-st '+(ok===true?'ok'
 function cxLoad(){const pa=store.get('piloto',{});$('gh-repo').value=pa.repo||'';$('gh-tok').value=pa.tok||'';
  $('yt-key').value=CX.yt||'';$('yt-canal').value=CX.ytCanal||'';$('el-key').value=CX.el||'';
  $('k-id').value=CX.kid||'';$('k-sec').value=CX.ksec||'';$('k-acc').value=CX.kacc||'';
- for(const k of ['gh','yt','el','kw'])if(CX['ok_'+k])cxSet(k,true,CX['ok_'+k])}
+ for(const k of ['gh','yt','el','kw'])if(CX['ok_'+k])cxSet(k,true,CX['ok_'+k]);
+ if(CX.ok_yp){$('st-yp').hidden=false;$('st-yp').className='cx-st ok';$('st-yp').textContent='Publicação ok'}}
+// grava um segredo no repositório (criptografado com a chave pública do GitHub: libsodium sealed box)
+async function segredoGH(nome,valor){const pa=store.get('piloto',{}),H={Authorization:'Bearer '+pa.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+ const pk=await getJ(`https://api.github.com/repos/${pa.repo}/actions/secrets/public-key`,{headers:H}).catch(c=>{throw c===403||c===404?'O token do GitHub precisa da permissão Secrets (ler e escrever).':'GitHub respondeu '+c});
+ const dec=x=>Uint8Array.from(atob(x),ch=>ch.charCodeAt(0)),pub=dec(pk.key),eph=nacl.box.keyPair(),msg=new TextEncoder().encode(valor);
+ const nn=new Uint8Array(64);nn.set(eph.publicKey);nn.set(pub,32);const nonce=blake2b(nn,null,24);
+ const cx=nacl.box(msg,nonce,pub,eph.secretKey),sel=new Uint8Array(32+cx.length);sel.set(eph.publicKey);sel.set(cx,32);
+ const r=await fetch(`https://api.github.com/repos/${pa.repo}/actions/secrets/${nome}`,{method:'PUT',headers:{...H,'Content-Type':'application/json'},
+  body:JSON.stringify({encrypted_value:btoa(String.fromCharCode(...sel)),key_id:pk.key_id})});
+ if(!r.ok)throw r.status===403?'O token do GitHub precisa da permissão Secrets (ler e escrever).':'Não consegui salvar '+nome+' ('+r.status+')'}
 const getJ=async(u,o)=>{const r=await fetch(u,o);let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw r.status;return j};
 const TESTES={
  gh:async()=>{const repo=$('gh-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,''),tok=$('gh-tok').value.trim();
@@ -1008,6 +1098,16 @@ const TESTES={
  el:async()=>{const key=$('el-key').value.trim();if(!key)throw 'Cole a chave da ElevenLabs.';
   const j=await getJ('https://api.elevenlabs.io/v1/user/subscription',{headers:{'xi-api-key':key}}).catch(c=>{throw c===401?'Chave inválida.':'ElevenLabs respondeu '+c});
   CX.el=key;return (j.tier||'ok')+' · '+((j.character_limit||0)-(j.character_count||0)).toLocaleString('pt-BR')+' caracteres'},
+ yp:async()=>{const id=$('yp-id').value.trim(),sec=$('yp-sec').value.trim(),ref=$('yp-ref').value.trim();
+  if(!id||!sec||!ref)throw 'Preencha Client ID, Client Secret e Refresh token.';
+  const pa=store.get('piloto',{});if(!pa.repo||!pa.tok)throw 'Conecte antes o Motor de vídeo (GitHub), logo acima.';
+  const t=await getJ('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+   body:'grant_type=refresh_token&client_id='+encodeURIComponent(id)+'&client_secret='+encodeURIComponent(sec)+'&refresh_token='+encodeURIComponent(ref)}).catch(c=>{throw c===400||c===401?'O Google recusou: confira o Client ID, o Secret e o Refresh token.':'Google respondeu '+c});
+  const c=await getJ('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true',{headers:{Authorization:'Bearer '+t.access_token}}).catch(()=>({}));
+  const canal=(c.items||[])[0];if(!canal)throw 'Conta sem canal do YouTube, ou faltou marcar o acesso "youtube".';
+  await segredoGH('YT_CLIENT_ID',id);await segredoGH('YT_CLIENT_SECRET',sec);await segredoGH('YT_REFRESH_TOKEN',ref);
+  $('yp-sec').value='';$('yp-ref').value='';CX.ypCanal=canal.snippet.title;
+  return canal.snippet.title+' pronto para publicar'},
  kw:async()=>{const id=$('k-id').value.trim(),sec=$('k-sec').value.trim(),acc=$('k-acc').value.trim();if(!id||!sec||!acc)throw 'Preencha os 3 campos da Kiwify.';
   const j=await getJ('https://public-api.kiwify.com/v1/oauth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'client_id='+encodeURIComponent(id)+'&client_secret='+encodeURIComponent(sec)}).catch(c=>{throw c===401||c===400?'Client ID ou Secret errado.':'Kiwify respondeu '+c});
   if(!j.access_token)throw 'A Kiwify não devolveu o acesso.';
@@ -1015,10 +1115,30 @@ const TESTES={
 };
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-cx]');if(!b)return;const k=b.dataset.cx;
  b.classList.add('busy');b.disabled=true;cxSet(k,null,'Testando…');
- try{const r=await TESTES[k]();CX['ok_'+k]=r;store.set('cx',CX);cxSet(k,true,'Conectado');toast('✓ '+r,'ok');b.closest('details').open=false}
- catch(err){const m=typeof err==='string'?err:'Sem internet ou serviço fora do ar.';delete CX['ok_'+k];store.set('cx',CX);cxSet(k,false,'Erro');toast(m,'err')}
+ try{const r=await TESTES[k]();CX['ok_'+k]=r;store.set('cx',CX);
+  if(k==='yp'){$('st-yp').hidden=false;$('st-yp').className='cx-st ok';$('st-yp').textContent='Publicação ok'}else cxSet(k,true,'Conectado');toast('✓ '+r,'ok');b.closest('details').open=false}
+ catch(err){const m=typeof err==='string'?err:'Sem internet ou serviço fora do ar.';delete CX['ok_'+k];store.set('cx',CX);
+  if(k==='yp'){$('st-yp').hidden=false;$('st-yp').className='cx-st err';$('st-yp').textContent='Publicação: erro'}else cxSet(k,false,'Erro');toast(m,'err')}
  b.classList.remove('busy');b.disabled=false});
 cxLoad();
+/* ---------- publicar no YouTube ---------- */
+let pubVid=null;
+function abrirPub(v){pubVid=v;$('pb-tit').value=v.titulo||'';$('pb-desc').value='';$('pb-tags').value='';
+ $('pb-capa').src=v.capa||'';$('pb-capa').hidden=!v.capa;$('pb').classList.add('on');
+ if(!CX.ok_yp)toast('Conecte a publicação em Configurações › Conexões › YouTube.','err')}
+$('pb-x').onclick=()=>$('pb').classList.remove('on');
+$('pb-quando').onchange=()=>{$('pb-data').hidden=$('pb-quando').value!=='agendar'};
+$('pb-go').onclick=async()=>{const pa=store.get('piloto',{}),b=$('pb-go');
+ if(!CX.ok_yp){toast('Conecte a publicação em Configurações › Conexões › YouTube.','err');return}
+ const t=$('pb-tit').value.trim();if(!t){toast('Escreva o título.','err');return}
+ let q=$('pb-quando').value;if(q==='agendar'){const d=$('pb-data').value;if(!d){toast('Escolha data e hora.','err');return}q=new Date(d).toISOString().replace(/\.\d+Z$/,'Z')}
+ b.classList.add('busy');b.disabled=true;
+ try{const r=await fetch(`https://api.github.com/repos/${pa.repo}/actions/workflows/publicar.yml/dispatches`,{method:'POST',headers:ghH(pa.tok),
+   body:JSON.stringify({ref:'main',inputs:{video:pubVid.u,capa:pubVid.capa||'',titulo:t.slice(0,100),descricao:$('pb-desc').value.slice(0,4900),tags:$('pb-tags').value,quando:q}})});
+  if(r.status!==204)throw r.status===404?'Atualize o repositório: falta o publicador.':'Erro '+r.status;
+  $('pb').classList.remove('on');toast(q==='agora'?'✓ Enviando para o YouTube. Em 2 a 5 minutos está no ar.':'✓ Vídeo enviado e agendado no YouTube.','ok');
+ }catch(err){toast(typeof err==='string'?err:'Sem conexão com o GitHub.','err')}
+ b.classList.remove('busy');b.disabled=false};
 
 /* ---------- ideias ---------- */
 const FMT={

@@ -1,0 +1,64 @@
+name: Publicar no YouTube
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "Link do MP4 (Releases)"
+        required: true
+      capa:
+        description: "Link da capa (opcional)"
+        default: ""
+      titulo:
+        required: true
+      descricao:
+        default: ""
+      tags:
+        description: "separadas por vírgula"
+        default: ""
+      quando:
+        description: "agora, privado ou data ISO (2026-12-09T15:00:00Z)"
+        default: "agora"
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar
+        run: pip install -q google-api-python-client google-auth
+      - name: Baixar vídeo e capa
+        env:
+          VIDEO: ${{ github.event.inputs.video }}
+          CAPA: ${{ github.event.inputs.capa }}
+        run: |
+          curl -sSL -o /tmp/video.mp4 "$VIDEO"
+          if [ -n "$CAPA" ]; then curl -sSL -o /tmp/capa.jpg "$CAPA" || true; fi
+      - name: Enviar para o YouTube
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TITULO: ${{ github.event.inputs.titulo }}
+          DESCRICAO: ${{ github.event.inputs.descricao }}
+          TAGS: ${{ github.event.inputs.tags }}
+          QUANDO: ${{ github.event.inputs.quando }}
+        run: |
+          python - <<'PY'
+          import os
+          from umbra_motor.upload import enviar
+          q = os.environ.get("QUANDO", "agora")
+          capa = "/tmp/capa.jpg" if os.path.exists("/tmp/capa.jpg") else None
+          tags = [t.strip() for t in os.environ.get("TAGS", "").split(",") if t.strip()]
+          privado = q == "privado"
+          publicar_em = None if q in ("agora", "privado", "") else q
+          vid = enviar("/tmp/video.mp4", os.environ["TITULO"], os.environ.get("DESCRICAO", ""), tags, capa,
+                       publicar_em, privado=privado, publico_agora=(q == "agora"))
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(f"Publicado: https://youtu.be/{vid}\n")
+          PY
