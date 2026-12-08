@@ -303,6 +303,22 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
 .folha-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.folha-top b{font-size:18px}
 .folha .x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--p2);font-size:18px}
 @media (min-width:761px){.folha{align-items:center}.folha-in{border-radius:26px}}
+
+/* gerar vídeo no celular */
+.go.gerar{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#a394ff,var(--v2));color:#fff;box-shadow:0 12px 30px rgba(124,108,240,.35)}
+.gv-in{width:min(100%,920px)}
+.gv-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:761px){.gv-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}#gv-cancel{grid-column:1/-1}}
+.gv-tela{position:relative;border-radius:20px;overflow:hidden;background:#000;border:1px solid var(--line);aspect-ratio:9/16;max-height:62vh;margin:0 auto;width:100%}
+.gv-tela.h{aspect-ratio:16/9}
+.gv-tela canvas,.gv-tela video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.gv-prog{position:absolute;left:12px;right:12px;bottom:12px;padding:12px 14px;border-radius:16px;background:rgba(10,10,12,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line)}
+.gv-prog b{display:block;font-size:14px;margin-top:8px}.gv-prog span{color:var(--mute);font-size:12px}
+.gv-barra{height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}.gv-barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a394ff,var(--v));transition:width .3s}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--p2);border:1px solid var(--line)}
+.seg button{border:0;border-radius:10px;padding:10px;background:none;color:var(--mute);font-weight:600}.seg button.on{background:var(--p3);color:var(--ink)}
+.gv-ok{font-size:22px;font-weight:700;margin:0 0 4px;color:var(--ok)}
+.btn.yt{background:#ff0033;border-color:#ff0033;color:#fff}
 /* conexões */
 .cx{display:grid;gap:10px}
 .cx-it{border:1px solid var(--line);border-radius:18px;background:var(--p2);overflow:hidden}
@@ -387,6 +403,32 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
  <label for="pb-quando">Quando</label><select id="pb-quando"><option value="agora">Publicar agora (público)</option><option value="agendar">Agendar</option><option value="privado">Enviar como privado</option></select>
  <input id="pb-data" type="datetime-local" hidden style="margin-top:8px">
  <button class="go" type="button" id="pb-go" style="margin-top:14px">Publicar</button>
+</div></div>
+<div id="gv" class="folha" aria-hidden="true"><div class="folha-in gv-in">
+ <div class="folha-top"><b id="gv-t">Gerar vídeo</b><button class="x" type="button" id="gv-x" aria-label="Fechar">×</button></div>
+ <div class="gv-grid">
+  <div class="gv-tela"><canvas id="gv-pv" width="540" height="960"></canvas>
+   <div class="gv-prog" id="gv-prog" hidden><div class="gv-barra"><i id="gv-bar"></i></div><b id="gv-etapa">Preparando…</b><span id="gv-resta"></span></div>
+   <video id="gv-vid" controls playsinline hidden></video></div>
+  <div class="gv-op" id="gv-op">
+   <div class="seg" id="gv-fmt"><button type="button" data-f="shorts" class="on">Shorts 9:16</button><button type="button" data-f="longo">Longo 16:9</button></div>
+   <label for="gv-est">Estilo</label><select id="gv-est"><option value="cartoon">Personagens cartoon com cenário</option><option value="palito">Bonecos palito (papel)</option></select>
+   <label for="gv-cen">Cenário</label><select id="gv-cen"><option value="">Automático (lê o roteiro)</option></select>
+   <label for="gv-tri">Trilha</label><select id="gv-tri"><option value="suspense">Suspense</option><option value="misterio">Mistério</option><option value="aventura">Aventura</option><option value="epico">Épico</option><option value="curioso">Curioso</option><option value="">Sem trilha</option></select>
+   <label for="gv-voz">Narração (ElevenLabs)</label><select id="gv-voz"><option value="">Sem narração</option></select>
+   <p class="note" id="gv-voz-n"></p>
+   <label for="gv-q">Qualidade</label><select id="gv-q"><option value="1080">Full HD 1080p</option><option value="720">HD 720p (mais rápido)</option></select>
+   <button class="go" type="button" id="gv-go" style="margin-top:16px">Gerar vídeo</button>
+  </div>
+  <div class="gv-op" id="gv-fim" hidden>
+   <p class="gv-ok">✓ Vídeo pronto</p><p class="note" id="gv-info"></p>
+   <button class="go" type="button" id="gv-salvar">Salvar no celular</button>
+   <button class="btn" type="button" id="gv-comp" style="width:100%;margin-top:8px">Compartilhar</button>
+   <button class="btn yt" type="button" id="gv-pub" style="width:100%;margin-top:8px">▶ Publicar no YouTube</button>
+   <button class="btn" type="button" id="gv-novo" style="width:100%;margin-top:8px">Gerar outra versão</button>
+  </div>
+  <button class="btn" type="button" id="gv-cancel" hidden style="width:100%">Cancelar</button>
+ </div>
 </div></div>
 <div id="toast" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -500,7 +542,8 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
     <button class="btn" id="b-srt" disabled>Legendas .srt</button>
     <button class="btn" id="b-txt" disabled>Roteiro .txt</button>
    </div>
-   <button class="go" type="button" id="b-mp4" disabled style="margin-top:12px">Gerar vídeo MP4 com este modelo</button>
+   <button class="go gerar" type="button" id="b-gerar" disabled style="margin-top:14px"><span>🎬</span> Gerar vídeo no celular</button>
+   <button class="btn" type="button" id="b-mp4" disabled style="margin-top:8px;width:100%">☁ Gerar na nuvem com este modelo animado</button>
    <div class="status" id="c-st"></div>
    <div class="scenes" id="scenes"><div class="empty">Escolha o modelo, escreva o tema e toque em Gerar roteiro.</div></div>
   </div>
@@ -618,7 +661,7 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(18em,1fr))">
   <form class="card" id="sf">
    <label for="s-prov">Provedor de IA</label>
-   <select id="s-prov"><option value="coarena">Coarena (grátis)</option><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option><option value="custom">Outro compatível com OpenAI</option></select>
+   <select id="s-prov"><option value="claude">Claude (Anthropic)</option><option value="coarena">Coarena (grátis)</option><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option><option value="custom">Outro compatível com OpenAI</option></select>
    <div id="s-basew" hidden><label for="s-base">URL base da API</label><input id="s-base" placeholder="https://.../v1" autocomplete="off"></div>
    <label for="s-key">Chave de API</label>
    <input id="s-key" type="password" placeholder="Cole sua chave aqui" autocomplete="off">
@@ -660,7 +703,7 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
       <label for="yp-sec">Client Secret</label><input id="yp-sec" type="password" autocomplete="off" placeholder="GOCSPX-...">
       <label for="yp-ref">Refresh token</label><input id="yp-ref" type="password" autocomplete="off" placeholder="1//0...">
       <button class="go" type="button" data-cx="yp">Conectar canal para publicar</button>
-      <p class="note">As 3 chaves vão direto para os Secrets do seu repositório no GitHub, criptografadas. Elas não ficam salvas no celular.</p></div></details>
+      <p class="note">As chaves ficam só neste aparelho e servem para publicar direto daqui. Se o motor da nuvem estiver conectado, elas também vão criptografadas para os Secrets do seu GitHub.</p></div></details>
     <details class="cx-it" id="cx-el"><summary><span class="cx-logo" style="background:#f2f2f2;color:#000">11</span><div class="cx-tx"><b>ElevenLabs</b><span>Narração natural nos vídeos</span></div><span class="cx-st" id="st-el">Não conectado</span></summary>
      <div class="cx-corpo"><div class="guia" data-guia="el"><div class="nav-b"><i></i><i></i><i></i><span class="url">elevenlabs.io/app/settings/api-keys</span></div><div class="tela-g"><div class="passo"><span class="n">1</span><p>Entre na sua conta da <b>ElevenLabs</b></p></div><div class="passo"><span class="n">2</span><p>Toque no seu perfil e abra <kbd>API Keys</kbd></p></div><div class="passo"><span class="n">3</span><p>Toque em <kbd>Create API Key</kbd> e dê o nome <b>UMBRA</b></p></div><div class="passo"><span class="n">4</span><p>Copie a chave que começa com <b>sk_…</b> e cole aqui</p></div><span class="cursor"></span></div><div class="barra"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><button type="button" data-g="pausa">❚❚</button></div></div><p class="note" style="margin:0 0 6px"><a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener">Abrir o site ›</a></p><label for="el-key">Chave da ElevenLabs</label><input id="el-key" type="password" placeholder="sk_..." autocomplete="off">
       <button class="go" type="button" data-cx="el">Testar e salvar</button></div></details>
@@ -676,21 +719,24 @@ button:active,.mc:active,.chip:active{transform:scale(.96)}
    <select id="s-lang"><option>Português (Brasil)</option><option>English</option><option>Español</option></select>
    <label>Conta</label>
    <div class="list"><div class="li"><span class="av" id="s-av">U</span><div class="gr" id="s-user">Usuário<div>Plano Pro</div></div><button class="btn" type="button" id="av-ed">Trocar foto</button></div>
-    <div id="av-box" hidden><div class="avs" id="avs"></div><label class="btn" for="av-up" style="display:inline-flex;align-items:center;gap:8px">📷 Usar foto da galeria</label><input type="file" id="av-up" accept="image/*" hidden></div><div class="li"><div class="gr">Versão<div>UMBRA AI 1.4</div></div></div><div class="li"><button class="btn" type="button" id="s-out">Sair da conta</button></div></div>
+    <div id="av-box" hidden><div class="avs" id="avs"></div><label class="btn" for="av-up" style="display:inline-flex;align-items:center;gap:8px">📷 Usar foto da galeria</label><input type="file" id="av-up" accept="image/*" hidden></div><div class="li"><div class="gr">Versão<div>UMBRA AI 2.0</div></div></div><div class="li"><button class="btn" type="button" id="s-out">Sair da conta</button></div></div>
   </div>
  </div>
 </section>
 </main>
 </div>
 
-<script src="lib/jszip.min.js"></script><script src="lib/nacl.min.js"></script><script src="lib/blake2b.js"></script>
+<script src="lib/jszip.min.js"></script><script src="lib/mp4-muxer.js"></script>
+<script src="motor/tela.js"></script><script src="motor/efeitos.js"></script><script src="motor/boneco.js"></script><script src="motor/personagem.js"></script>
+<script src="motor/cenarios.js"></script><script src="motor/objetos.js"></script><script src="motor/cerebro.js"></script><script src="motor/cena.js"></script>
+<script src="motor/som.js"></script><script src="motor/voz.js"></script><script src="motor/exportar.js"></script><script src="motor/estudio.js"></script><script src="lib/nacl.min.js"></script><script src="lib/blake2b.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const PL=()=>(window.Capacitor&&window.Capacitor.Plugins)||{};
-const PROV={coarena:'https://coarena.ai/api/v1',openai:'https://api.openai.com/v1',gemini:'https://generativelanguage.googleapis.com/v1beta/openai',custom:''};
+const PROV={claude:'https://api.anthropic.com/v1',coarena:'https://coarena.ai/api/v1',openai:'https://api.openai.com/v1',gemini:'https://generativelanguage.googleapis.com/v1beta/openai',custom:''};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('umbra-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('umbra-'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- navigation ---------- */
@@ -721,6 +767,14 @@ async function ask(prompt,onText){
  if(!c.key)throw {message:'Configure sua chave de API em Configurações para usar a IA.'};
  if(!c.model)throw {message:'Escolha um modelo em Configurações.'};
  if(onText)onText('…');
+ if(c.prov==='claude'){ // Claude: API de Mensagens da Anthropic
+  let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:c.model,max_tokens:4096,messages:[{role:'user',content:prompt}]})})}catch(e){throw {message:'Sem conexão com o Claude. Verifique a internet.'}}
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw {message:r.status===401?'Chave da Anthropic inválida.':r.status===429?'Limite do Claude atingido. Aguarde um minuto.':'Erro do Claude: '+String((j.error&&j.error.message)||r.status).slice(0,140)};
+  const t=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+  if(!t)throw {message:'O Claude respondeu vazio.'};
+  if(onText)onText(t);return t}
  let r;
  try{r=await fetch(c.base.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.key},body:JSON.stringify({model:c.model,messages:[{role:'user',content:prompt}],temperature:.7})})}
  catch(e){throw {message:'Sem conexão com a IA. Verifique a internet.'}}
@@ -761,7 +815,7 @@ function parseScenes(t){const m=t.match(/\[[\s\S]*\]/);if(!m)return null;
  try{return JSON.parse(m[0]).filter(s=>s&&s.narracao).map((s,i)=>({n:i+1,vis:String(s.visual||''),nar:String(s.narracao),sec:Math.max(3,+s.segundos||8)}))}catch(e){return null}}
 function renderScenes(){let t=0;
  $('scenes').innerHTML=scenes.map((s,i)=>{const a=t;t+=s.sec;return `<div class="scene${i===cur?' on':''}" data-i="${i}"><div class="t">${fmt(a)}<br>${s.sec}s</div><div><p>${esc(s.nar)}</p><div class="v">${esc(s.vis)}</div></div></div>`}).join('');
- ['b-play','b-srt','b-txt','b-mp4'].forEach(id=>$(id).disabled=!scenes.length);}
+ ['b-play','b-srt','b-txt','b-mp4','b-gerar'].forEach(id=>$(id).disabled=!scenes.length);}
 $('scenes').onclick=e=>{const el=e.target.closest('.scene');if(!el)return;cur=+el.dataset.i;showScene(cur);renderScenes()};
 function textoCenas(){return scenes.map(x=>({narracao:x.nar,destaque:(x.nar.match(/\d[\d.,]*|[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{4,}/g)||[]).map(w=>w.toLowerCase()).slice(0,2)}))}
 function palcoVivo(tocar){const st=document.querySelector('#v-creative .stage');const m=modeloAtual();
@@ -813,7 +867,8 @@ $('s-prov').onchange=()=>{const p=$('s-prov').value;$('s-basew').hidden=p!=='cus
 $('s-load').onclick=async()=>{const base=$('s-base').value.trim().replace(/\/$/,''),key=$('s-key').value.trim();
  if(!base||!key){$('s-msg').textContent='Preencha a chave primeiro.';return}
  $('s-msg').textContent='Carregando modelos…';
- try{const r=await fetch(base+'/models',{headers:{'Authorization':'Bearer '+key}});const j=await r.json();
+ try{const claude=$('s-prov').value==='claude';
+  const r=await fetch(base+'/models',{headers:claude?{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'Authorization':'Bearer '+key}});const j=await r.json();
   if(!r.ok)throw new Error(r.status===401?'Chave inválida.':'HTTP '+r.status);
   const ids=(j.data||j.models||[]).map(m=>typeof m==='string'?m:(m.id||m.name)).filter(Boolean).map(x=>String(x).replace(/^models\//,''));
   if(!ids.length)throw new Error('Nenhum modelo retornado.');
@@ -960,8 +1015,12 @@ $('b-mp4').onclick=async()=>{const pa=store.get('piloto',{}),b=$('b-mp4');
   toast('✓ Vídeo na fila! Fica pronto em uns 5 minutos em Meus projetos.','ok');addProject('c',$('c-topic').value||m.n);
  }catch(err){toast(typeof err==='string'?err:'Sem conexão com o GitHub.','err')}
  b.classList.remove('busy');b.disabled=false};
-async function carregarVideos(){const pa=store.get('piloto',{}),box=$('vids');
- if(!pa.repo||!pa.tok){box.innerHTML='<div class="empty">Conecte o motor em Configurações › Conexões para ver aqui os vídeos gerados.</div>';return}
+function videosLocais(){const L=store.get('videosLocais',[]);if(!L.length)return'';
+ const src=u=>window.Capacitor&&Capacitor.convertFileSrc?Capacitor.convertFileSrc(u):u;
+ return '<p class="note" style="margin:0 0 10px">Feitos neste celular</p><div class="vids">'+L.map((v,i)=>`<div class="vid">${v.uri?`<video src="${esc(src(v.uri))}" controls preload="metadata" playsinline></video>`:''}
+  <div class="vb"><div><b>${esc(v.titulo||v.nome)}</b><span>${new Date(v.data).toLocaleDateString('pt-BR')} · ${v.mb} MB · Documentos › UMBRA</span></div><button class="btn" type="button" data-loc="${i}">Remover</button></div></div>`).join('')+'</div>'}
+async function carregarVideos(){const pa=store.get('piloto',{}),box=$('vids'),loc=videosLocais();
+ if(!pa.repo||!pa.tok){box.innerHTML=loc||'<div class="empty">Seus vídeos aparecem aqui. No Creative Studio, gere o roteiro e toque em "Gerar vídeo no celular".</div>';return}
  box.innerHTML='<div class="vids">'+'<div class="esqueleto" style="height:190px"></div>'.repeat(3)+'</div>';
  try{const [rel,runs]=await Promise.all([
    fetch(`https://api.github.com/repos/${pa.repo}/releases?per_page=30`,{headers:ghH(pa.tok)}).then(r=>r.json()),
@@ -971,13 +1030,73 @@ async function carregarVideos(){const pa=store.get('piloto',{}),box=$('vids');
    for(const a of r.assets||[])if(/\.mp4$/i.test(a.name))itens.push({n:a.name,u:a.browser_download_url,t:r.published_at||r.created_at,tipo:'mp4',capa:capas[0]&&capas[0].browser_download_url,titulo:(r.body||'').startsWith('Vídeo gerado')?'':r.name})}
   window.__vids=itens;
   const fila=(runs.workflow_runs||[]).filter(x=>/v[ií]deo|f[aá]brica|canal|narra/i.test(x.name));
-  box.innerHTML=(fila.length?`<div class="status busy" style="margin-bottom:12px">${fila.length} vídeo(s) sendo produzido(s) agora…</div>`:'')+
+  box.innerHTML=loc+(loc&&itens.length?'<p class="note" style="margin:6px 0 10px">Feitos na nuvem</p>':'')+(fila.length?`<div class="status busy" style="margin-bottom:12px">${fila.length} vídeo(s) sendo produzido(s) agora…</div>`:'')+
    (itens.length?'<div class="vids">'+itens.slice(0,24).map((v,i)=>`<div class="vid">${v.tipo==='mp4'?`<video src="${esc(v.u)}" controls preload="none" playsinline></video>`:v.tipo==='pdf'?`<div style="aspect-ratio:16/9;display:grid;place-items:center;background:var(--p2);font-size:40px">📘</div>`:`<img src="${esc(v.u)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block">`}
     <div class="vb"><div><b>${esc(v.n.replace(/\.[^.]+$/,''))}</b><span>${new Date(v.t).toLocaleDateString('pt-BR')}</span></div><div style="display:flex;gap:6px"><a class="btn" href="${esc(v.u)}" target="_blank" rel="noopener">Baixar</a>${v.tipo==='mp4'?`<button class="btn" type="button" data-pub="${i}" style="background:#ff0033;border-color:#ff0033;color:#fff">▶ Publicar</button>`:''}</div></div></div>`).join('')+'</div>'
-   :'<div class="empty">Nenhum vídeo ainda. No Creative Studio, gere o roteiro e toque em "Gerar vídeo MP4".</div>');
+   :(loc?'':'<div class="empty">Nenhum vídeo ainda. No Creative Studio, gere o roteiro e toque em "Gerar vídeo no celular".</div>'));
  }catch(e){box.innerHTML='<div class="empty">Não consegui falar com o GitHub agora. Toque em Atualizar.</div>'}}
 $('vid-at').onclick=carregarVideos;
-$('vids').onclick=e=>{const b=e.target.closest('[data-pub]');if(b)abrirPub(window.__vids[+b.dataset.pub])};
+$('vids').onclick=e=>{const b=e.target.closest('[data-pub]');if(b)abrirPub(window.__vids[+b.dataset.pub]);
+ const r=e.target.closest('[data-loc]');if(r){const L=store.get('videosLocais',[]);L.splice(+r.dataset.loc,1);store.set('videosLocais',L);carregarVideos();toast('Removido da lista (o arquivo continua em Documentos).')}};
+
+
+/* ---------- gerar vídeo no celular (motor UMBRA em JavaScript) ---------- */
+const GV={fmt:'shorts',blob:null,url:null,cancel:false,nome:''};
+for(const [k,n] of Object.entries(UMBRA.cenarios.NOMES))$('gv-cen').insertAdjacentHTML('beforeend',`<option value="${k}">${n}</option>`);
+const TRI_CAT={'Mistério e crime':'misterio','Sobrevivência':'aventura','Dinheiro':'epico','Curiosidades':'curioso','Ciência':'curioso','História':'epico'};
+function gvPrevia(){const c=$('gv-pv'),f=GV.fmt;$('gv-pv').parentElement.classList.toggle('h',f==='longo');
+ c.width=f==='longo'?960:540;c.height=f==='longo'?540:960;
+ UMBRA.previa(c,{roteiro:scenes.map(x=>x.nar).join(' '),formato:f,estilo:$('gv-est').value,cenario:$('gv-cen').value||null,marca:CX.ytCanal||''},1.4).catch(()=>{})}
+async function gvVozes(){const sel=$('gv-voz'),n=$('gv-voz-n');
+ if(!CX.el){sel.innerHTML='<option value="">Sem narração</option>';n.innerHTML='Conecte a ElevenLabs em Configurações › Conexões para o vídeo sair narrado.';return}
+ n.textContent='';const salva=store.get('vozEl',UMBRA.voz.VOZ_PADRAO);
+ if(!GV.vozes){try{GV.vozes=await UMBRA.voz.vozes(CX.el)}catch(e){GV.vozes=[{id:UMBRA.voz.VOZ_PADRAO,nome:'Adam'}]}}
+ sel.innerHTML=GV.vozes.map(v=>`<option value="${esc(v.id)}"${v.id===salva?' selected':''}>${esc(v.nome)}</option>`).join('')+'<option value="">Sem narração</option>'}
+function gvModo(m){$('gv-op').hidden=m!=='op';$('gv-fim').hidden=m!=='fim';$('gv-prog').hidden=m!=='prog';$('gv-cancel').hidden=m!=='prog';
+ $('gv-vid').hidden=m!=='fim';$('gv-pv').hidden=m==='fim'}
+$('b-gerar').onclick=()=>{if(!scenes.length)return;
+ if(!UMBRA.exportar.suportado()){toast('Este aparelho não gera vídeo. Atualize o "Android System WebView" na Play Store.','err');return}
+ const m=modeloAtual();GV.fmt=m.f==='shorts'?'shorts':'longo';
+ document.querySelectorAll('#gv-fmt button').forEach(b=>b.classList.toggle('on',b.dataset.f===GV.fmt));
+ $('gv-tri').value=TRI_CAT[m.c]||'suspense';$('gv-t').textContent='Gerar vídeo · '+scenes.length+' cenas';
+ gvModo('op');$('gv').classList.add('on');gvVozes();gvPrevia()};
+$('gv-x').onclick=()=>{if(!$('gv-prog').hidden){toast('Cancele a geração antes de fechar.','err');return}$('gv').classList.remove('on');$('gv-vid').pause()};
+$('gv-fmt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;GV.fmt=b.dataset.f;document.querySelectorAll('#gv-fmt button').forEach(x=>x.classList.toggle('on',x===b));gvPrevia()};
+['gv-est','gv-cen'].forEach(id=>$(id).onchange=gvPrevia);
+$('gv-voz').onchange=()=>{if($('gv-voz').value)store.set('vozEl',$('gv-voz').value)};
+$('gv-cancel').onclick=()=>{GV.cancel=true;$('gv-etapa').textContent='Cancelando…'};
+$('gv-novo').onclick=()=>gvModo('op');
+$('gv-go').onclick=async()=>{GV.cancel=false;gvModo('prog');$('gv-bar').style.width='0';$('gv-resta').textContent='';
+ const tema=($('c-topic').value||modeloAtual().n).trim();
+ try{const r=await UMBRA.gerarVideo({roteiro:scenes.map(x=>x.nar).join(' '),formato:GV.fmt,estilo:$('gv-est').value,cenario:$('gv-cen').value||null,
+   trilha:$('gv-tri').value||null,qualidade:$('gv-q').value,eleven:$('gv-voz').value&&CX.el?{chave:CX.el,vozId:$('gv-voz').value}:null,
+   marca:CX.ytCanal||'',previa:$('gv-pv'),cancelado:()=>GV.cancel},(etapa,k,resta)=>{
+   $('gv-etapa').textContent=etapa+(k>0&&k<1?' · '+Math.round(k*100)+'%':'');$('gv-bar').style.width=Math.round(k*100)+'%';
+   $('gv-resta').textContent=resta?'Falta cerca de '+(resta<60?Math.ceil(resta)+' s':Math.ceil(resta/60)+' min'):''});
+  if(GV.url)URL.revokeObjectURL(GV.url);GV.blob=r.blob;GV.url=URL.createObjectURL(r.blob);GV.titulo=tema;
+  GV.nome='UMBRA '+tema.replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,40).trim()+' '+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')+'.mp4';
+  $('gv-vid').src=GV.url;gvModo('fim');
+  $('gv-info').textContent=`${Math.floor(r.duracao/60)}:${String(Math.round(r.duracao%60)).padStart(2,'0')} · ${r.largura}x${r.altura} · ${(r.blob.size/1e6).toFixed(1)} MB${r.comVoz?' · narrado':''}`;
+  addProject('c',tema);toast('✓ Vídeo pronto!','ok');
+ }catch(err){gvModo('op');const m=String(err&&err.message||err);toast(m==='cancelado'?'Geração cancelada.':m,'err')}};
+async function blobB64(b){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)})}
+async function salvarVideo(blob,nome){
+ if(NATIVE&&PL().Filesystem){const FS=PL().Filesystem,cam='UMBRA/'+nome,bloco=3*1024*1024;let dir='DOCUMENTS';
+  for(let i=0;i<blob.size;i+=bloco){const pedaco=await blobB64(blob.slice(i,i+bloco));
+   try{if(i===0)await FS.writeFile({path:cam,data:pedaco,directory:dir,recursive:true});else await FS.appendFile({path:cam,data:pedaco,directory:dir})}
+   catch(e){if(i===0&&dir==='DOCUMENTS'){dir='DATA';i=-bloco;continue}throw e}}
+  const u=await FS.getUri({path:cam,directory:dir});return u.uri}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();return null}
+$('gv-salvar').onclick=async()=>{const b=$('gv-salvar');b.classList.add('busy');b.disabled=true;
+ try{const uri=await salvarVideo(GV.blob,GV.nome);GV.uri=uri;
+  const L=store.get('videosLocais',[]);L.unshift({nome:GV.nome,uri,data:Date.now(),titulo:GV.titulo,mb:+(GV.blob.size/1e6).toFixed(1)});store.set('videosLocais',L.slice(0,60));
+  toast(uri?'✓ Salvo em Documentos › UMBRA':'✓ Download iniciado','ok')}catch(e){toast('Não consegui salvar: '+(e.message||e),'err')}
+ b.classList.remove('busy');b.disabled=false};
+$('gv-comp').onclick=async()=>{try{
+  if(NATIVE&&PL().Share){if(!GV.uri)GV.uri=await salvarVideo(GV.blob,GV.nome);await PL().Share.share({title:GV.titulo,files:[GV.uri],dialogTitle:'Enviar vídeo'})}
+  else if(navigator.canShare&&navigator.canShare({files:[new File([GV.blob],GV.nome,{type:'video/mp4'})]}))await navigator.share({files:[new File([GV.blob],GV.nome,{type:'video/mp4'})],title:GV.titulo});
+  else await salvarVideo(GV.blob,GV.nome)}catch(e){if(!/cancel|abort/i.test(String(e&&e.message)))toast('Não consegui compartilhar.','err')}};
+$('gv-pub').onclick=()=>{$('gv').classList.remove('on');$('gv-vid').pause();abrirPub({blob:GV.blob,titulo:GV.titulo,nome:GV.nome})};
 
 /* ---------- player animado dos modelos (o modelo de verdade, dentro do app) ---------- */
 let plTexto=null,plMod=null,plVoz=store.get('plvoz',true),plAlvo=null;
@@ -1098,16 +1217,15 @@ const TESTES={
  el:async()=>{const key=$('el-key').value.trim();if(!key)throw 'Cole a chave da ElevenLabs.';
   const j=await getJ('https://api.elevenlabs.io/v1/user/subscription',{headers:{'xi-api-key':key}}).catch(c=>{throw c===401?'Chave inválida.':'ElevenLabs respondeu '+c});
   CX.el=key;return (j.tier||'ok')+' · '+((j.character_limit||0)-(j.character_count||0)).toLocaleString('pt-BR')+' caracteres'},
- yp:async()=>{const id=$('yp-id').value.trim(),sec=$('yp-sec').value.trim(),ref=$('yp-ref').value.trim();
+ yp:async()=>{const id=$('yp-id').value.trim()||(CX.yp||{}).id,sec=$('yp-sec').value.trim()||(CX.yp||{}).sec,ref=$('yp-ref').value.trim()||(CX.yp||{}).ref;
   if(!id||!sec||!ref)throw 'Preencha Client ID, Client Secret e Refresh token.';
-  const pa=store.get('piloto',{});if(!pa.repo||!pa.tok)throw 'Conecte antes o Motor de vídeo (GitHub), logo acima.';
-  const t=await getJ('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
-   body:'grant_type=refresh_token&client_id='+encodeURIComponent(id)+'&client_secret='+encodeURIComponent(sec)+'&refresh_token='+encodeURIComponent(ref)}).catch(c=>{throw c===400||c===401?'O Google recusou: confira o Client ID, o Secret e o Refresh token.':'Google respondeu '+c});
-  const c=await getJ('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true',{headers:{Authorization:'Bearer '+t.access_token}}).catch(()=>({}));
-  const canal=(c.items||[])[0];if(!canal)throw 'Conta sem canal do YouTube, ou faltou marcar o acesso "youtube".';
-  await segredoGH('YT_CLIENT_ID',id);await segredoGH('YT_CLIENT_SECRET',sec);await segredoGH('YT_REFRESH_TOKEN',ref);
+  CX.yp={id,sec,ref};const tok=await ytToken().catch(m=>{delete CX.yp;throw m});
+  const c=await getJ('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true',{headers:{Authorization:'Bearer '+tok}}).catch(()=>({}));
+  const canal=(c.items||[])[0];if(!canal){delete CX.yp;throw 'Conta sem canal do YouTube, ou faltou marcar o acesso "youtube".'}
+  const pa=store.get('piloto',{});let extra='';
+  if(pa.repo&&pa.tok){try{await segredoGH('YT_CLIENT_ID',id);await segredoGH('YT_CLIENT_SECRET',sec);await segredoGH('YT_REFRESH_TOKEN',ref);extra=' (também no motor da nuvem)'}catch(e){}}
   $('yp-sec').value='';$('yp-ref').value='';CX.ypCanal=canal.snippet.title;
-  return canal.snippet.title+' pronto para publicar'},
+  return canal.snippet.title+' pronto para publicar'+extra},
  kw:async()=>{const id=$('k-id').value.trim(),sec=$('k-sec').value.trim(),acc=$('k-acc').value.trim();if(!id||!sec||!acc)throw 'Preencha os 3 campos da Kiwify.';
   const j=await getJ('https://public-api.kiwify.com/v1/oauth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'client_id='+encodeURIComponent(id)+'&client_secret='+encodeURIComponent(sec)}).catch(c=>{throw c===401||c===400?'Client ID ou Secret errado.':'Kiwify respondeu '+c});
   if(!j.access_token)throw 'A Kiwify não devolveu o acesso.';
@@ -1122,6 +1240,21 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-cx]'
  b.classList.remove('busy');b.disabled=false});
 cxLoad();
 /* ---------- publicar no YouTube ---------- */
+const webFetch=(...a)=>(window.CapacitorWebFetch||fetch)(...a);
+async function ytToken(){const y=CX.yp||{};
+ const t=await getJ('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+  body:'grant_type=refresh_token&client_id='+encodeURIComponent(y.id)+'&client_secret='+encodeURIComponent(y.sec)+'&refresh_token='+encodeURIComponent(y.ref)}).catch(c=>{throw c===400||c===401?'O Google recusou: confira o Client ID, o Secret e o Refresh token.':'Google respondeu '+c});
+ return t.access_token}
+/** Envia o MP4 gerado no celular direto para o canal (upload multipart da YouTube Data API). */
+async function ytEnviar(blob,meta,quando){const tok=await ytToken(),b='umbra'+Date.now();
+ const status={privacyStatus:quando==='agora'?'public':'private',selfDeclaredMadeForKids:false,containsSyntheticMedia:true};
+ if(quando&&quando!=='agora'&&quando!=='privado')status.publishAt=quando;
+ const corpo={snippet:{title:meta.titulo.slice(0,100),description:meta.descricao.slice(0,4900),tags:meta.tags,categoryId:'24',defaultLanguage:'pt',defaultAudioLanguage:'pt'},status};
+ const body=new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(corpo)}\r\n--${b}\r\nContent-Type: video/mp4\r\n\r\n`,blob,`\r\n--${b}--`]);
+ const r=await webFetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=multipart&part=snippet,status',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'multipart/related; boundary='+b},body});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw r.status===403?'O YouTube recusou (cota diária ou canal sem permissão de upload).':'YouTube respondeu '+r.status+': '+((j.error&&j.error.message)||'').slice(0,120);
+ return j.id}
 let pubVid=null;
 function abrirPub(v){pubVid=v;$('pb-tit').value=v.titulo||'';$('pb-desc').value='';$('pb-tags').value='';
  $('pb-capa').src=v.capa||'';$('pb-capa').hidden=!v.capa;$('pb').classList.add('on');
@@ -1133,6 +1266,12 @@ $('pb-go').onclick=async()=>{const pa=store.get('piloto',{}),b=$('pb-go');
  const t=$('pb-tit').value.trim();if(!t){toast('Escreva o título.','err');return}
  let q=$('pb-quando').value;if(q==='agendar'){const d=$('pb-data').value;if(!d){toast('Escolha data e hora.','err');return}q=new Date(d).toISOString().replace(/\.\d+Z$/,'Z')}
  b.classList.add('busy');b.disabled=true;
+ if(pubVid.blob){ // vídeo feito no celular: sobe direto daqui
+  try{if(!CX.yp)throw 'Reconecte a publicação do YouTube neste aparelho.';toast('Enviando para o YouTube… não feche o app.');
+   const id=await ytEnviar(pubVid.blob,{titulo:t,descricao:$('pb-desc').value,tags:$('pb-tags').value.split(',').map(x=>x.trim()).filter(Boolean)},q);
+   $('pb').classList.remove('on');toast('✓ No YouTube: youtu.be/'+id+(q==='agora'?'':' (agendado/privado)'),'ok');
+  }catch(err){toast(typeof err==='string'?err:'Sem conexão com o YouTube.','err')}
+  b.classList.remove('busy');b.disabled=false;return}
  try{const r=await fetch(`https://api.github.com/repos/${pa.repo}/actions/workflows/publicar.yml/dispatches`,{method:'POST',headers:ghH(pa.tok),
    body:JSON.stringify({ref:'main',inputs:{video:pubVid.u,capa:pubVid.capa||'',titulo:t.slice(0,100),descricao:$('pb-desc').value.slice(0,4900),tags:$('pb-tags').value,quando:q}})});
   if(r.status!==204)throw r.status===404?'Atualize o repositório: falta o publicador.':'Erro '+r.status;

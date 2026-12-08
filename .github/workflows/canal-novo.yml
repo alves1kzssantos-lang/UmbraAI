@@ -39,6 +39,7 @@ jobs:
       - name: Nome, descrição, playlists, 10 vídeos, avatar, banner e capas
         env:
           UMBRA_API_KEY: ${{ secrets.UMBRA_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python -m umbra_motor.canal "${{ github.event.inputs.nicho }}" --idioma ${{ github.event.inputs.idioma }} --capas -o ../canal
       - uses: softprops/action-gh-release@v2
         with:

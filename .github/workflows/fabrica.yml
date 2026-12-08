@@ -75,6 +75,7 @@ jobs:
         env:
           UMBRA_API_BASE: ${{ secrets.UMBRA_API_BASE }}
           UMBRA_API_KEY: ${{ secrets.UMBRA_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           UMBRA_MODEL: ${{ secrets.UMBRA_MODEL }}
           UMBRA_RESERVA: ${{ secrets.UMBRA_RESERVA }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}

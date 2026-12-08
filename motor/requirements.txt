@@ -6,3 +6,5 @@ playwright>=1.40
 Pillow
 fonttools
 brotli
+claude-agent-sdk
+anyio

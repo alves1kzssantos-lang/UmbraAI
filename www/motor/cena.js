@@ -1,0 +1,237 @@
+/** UMBRA Motor — composição de cada quadro: cenário, personagens, objetos, números, títulos,
+ *  legenda palavra por palavra, HUD, câmera e transições (porte de render.py). */
+(function (U) {
+  'use strict';
+  const fx = U.fx, PI = Math.PI;
+  const TEMAS = {
+    papel: { papel: [0.965, 0.955, 0.93], papel2: [1, 1, 1], tinta: [0.08, 0.08, 0.09], destaque: [1, 0.79, 0.16], suave: [0.86, 0.84, 0.8], fonte: 'Inter', linha: 7 },
+    umbra: { papel: [0, 0, 0], papel2: [0.11, 0.11, 0.13], tinta: [0.96, 0.96, 0.97], destaque: [0.49, 0.42, 0.94], suave: [0.16, 0.16, 0.18], fonte: 'Inter', linha: 7 },
+    lousa: { papel: [0.11, 0.2, 0.17], papel2: [0.16, 0.27, 0.23], tinta: [0.95, 0.96, 0.92], destaque: [1, 0.62, 0.3], suave: [0.2, 0.3, 0.26], fonte: 'Inter', linha: 7 },
+  };
+  const FORMATOS = { longo: [1920, 1080], shorts: [1080, 1920] };
+  const soma = c => c[0] + c[1] + c[2];
+
+  function texto(ctx, s, x, y, tam, cor, peso = 1, centro = true) {
+    ctx.select_font_face('Inter', 0, peso); ctx.set_font_size(tam);
+    const e = ctx.text_extents(s); if (centro) x -= e.x_advance / 2;
+    ctx.set_source_rgb(...cor); ctx.move_to(x, y); ctx.show_text(s); return e;
+  }
+  function caber(ctx, s, tam, largura) {
+    ctx.select_font_face('Inter', 0, 1);
+    while (tam > 28) { ctx.set_font_size(tam); if (ctx.text_extents(s).x_advance <= largura) break; tam -= 4; }
+    return tam;
+  }
+  function temposPalavras(t, dur) {
+    const palavras = t.split(/\s+/).filter(Boolean), pesos = palavras.map(p => p.length + 2), tot = pesos.reduce((a, b) => a + b, 0) || 1;
+    let x = 0.12; const util = Math.max(0.5, dur - 0.35);
+    return palavras.map((p, i) => { const d = util * pesos[i] / tot, r = [p, x, x + d]; x += d; return r; });
+  }
+
+  function legenda(ctx, tema, cena, tempo, W, H, shorts) {
+    const tp = cena._palavras;
+    const atual = Math.max(0, tp.filter(([, a]) => a <= tempo).length - 1);
+    const porLinha = shorts ? 4 : 7, ini = Math.floor(atual / porLinha) * porLinha, janela = tp.slice(ini, ini + porLinha);
+    let tam = shorts ? 62 : 50;
+    ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(tam);
+    let esp = ctx.text_extents(' ').x_advance;
+    let larg = janela.reduce((a, [p]) => a + ctx.text_extents(p).x_advance, 0) + esp * (janela.length - 1);
+    const lim = W * 0.9;
+    if (larg > lim) { tam = tam * lim / larg; ctx.set_font_size(tam); esp = ctx.text_extents(' ').x_advance; larg = lim; }
+    let x = (W - larg) / 2, y = H * (shorts ? 0.75 : 0.915);
+    if (cena._cenario) y = H * (shorts ? 0.84 : 0.9);
+    janela.forEach(([p, a], j) => {
+      const w = ctx.text_extents(p).x_advance;
+      let cor;
+      if (ini + j === atual && !cena._cenario) {
+        const k = fx.overshoot(Math.min(1, (tempo - a) / 0.18));
+        ctx.save(); ctx.translate(x + w / 2, y - tam * 0.35); ctx.scale(0.9 + 0.1 * k, 0.9 + 0.1 * k);
+        ctx.rectangle(-w / 2 - 12, -tam * 0.62, w + 24, tam * 1.18); ctx.set_source_rgb(...tema.destaque); ctx.fill(); ctx.restore();
+        cor = soma(tema.destaque) > 1.6 ? [0.05, 0.05, 0.06] : [1, 1, 1];
+      } else cor = ini + j < atual ? tema.tinta : tema.tinta.map((c, i) => c * 0.55 + tema.papel[i] * 0.45);
+      if (cena._cenario) {
+        cor = ini + j === atual ? [1, 0.84, 0.15] : [1, 1, 1];
+        ctx.move_to(x, y); ctx.text_path(p);
+        ctx.set_source_rgb(0.03, 0.03, 0.04); ctx.set_line_width(tam * 0.16); ctx.set_line_join(1); ctx.stroke_preserve();
+        ctx.set_source_rgb(...cor); ctx.fill();
+      } else { ctx.set_source_rgb(...cor); ctx.move_to(x, y); ctx.show_text(p); }
+      x += w + esp;
+    });
+  }
+
+  function boneco(ctx, tema, x, chao, s, poseNome, tempo, emocao, olhar, falando, espelho = false, traje = null) {
+    const pose = U.boneco.pose_animada(poseNome, tempo);
+    const pernas = traje ? U.personagem.COXA + U.personagem.CANELA : U.boneco.COXA + U.boneco.CANELA;
+    const y = chao - pernas * s * 0.97 + U.boneco.pulo(poseNome, tempo) * s;
+    if (emocao == null) emocao = U.boneco.EMOCAO_POR_POSE[poseNome] || 'neutro';
+    const fala = falando ? Math.abs(Math.sin(tempo * 13)) * Math.abs(Math.sin(tempo * 3.1)) : 0;
+    ctx.save();
+    ctx.set_source_rgba(...(traje ? [0, 0, 0] : tema.tinta), traje ? 0.18 : 0.12);
+    ctx.save(); ctx.translate(x, chao + 6 * s); ctx.scale(1, 0.18); ctx.arc(0, 0, 70 * s, 0, 2 * PI); ctx.restore(); ctx.fill();
+    if (espelho) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
+    if (traje) U.personagem.desenhar(ctx, x, y, s, pose, traje, emocao, espelho ? -olhar : olhar, fala);
+    else U.boneco.desenhar(ctx, x, y, s, pose, tema.tinta, emocao, espelho ? -olhar : olhar, fala, 9, tema.papel);
+    ctx.restore();
+  }
+
+  function objeto(ctx, tema, cena, tempo, ox, oy, esc) {
+    const desenho = cena.objeto && U.objetos.CATALOGO[cena.objeto]; if (!desenho) return;
+    const t = fx.clamp((tempo - 0.25) / 0.9);
+    const [alpha, dx, dy, k] = fx.entrada(cena.efeito || 'pop in', t);
+    ctx.save(); ctx.translate(ox + dx, oy + dy); ctx.scale(esc * k, esc * k);
+    ctx.set_line_width(tema.linha); ctx.set_line_join(1); ctx.set_line_cap(1); ctx.alpha(alpha);
+    desenho(ctx, tema, t, tempo);
+    ctx.restore();
+  }
+
+  function rotulo(ctx, tema, txt, x, y, tempo, tam = 56, vidro = false) {
+    if (!txt) return;
+    const t = fx.clamp((tempo - 0.55) / 0.5); if (t <= 0) return;
+    txt = txt.toUpperCase();
+    ctx.select_font_face('Inter', 0, 1);
+    if (vidro) {
+      ctx.set_font_size(tam * 0.8); const w = ctx.text_extents(txt).x_advance, k = fx.overshoot(t);
+      ctx.save(); ctx.translate(x, y - tam * 0.3); ctx.scale(k, k);
+      U.util.rrect(ctx, -w / 2 - 26, -tam * 0.62 + 4, w + 52, tam * 1.15 + 4, tam * 0.6); ctx.set_source_rgba(0, 0, 0, 0.25); ctx.fill();
+      U.util.rrect(ctx, -w / 2 - 26, -tam * 0.62, w + 52, tam * 1.15, tam * 0.6); ctx.set_source_rgb(1, 1, 1); ctx.fill();
+      ctx.set_source_rgb(0.06, 0.06, 0.08); ctx.move_to(-w / 2, tam * 0.27); ctx.show_text(txt); ctx.restore();
+      return;
+    }
+    ctx.set_font_size(tam); const w = ctx.text_extents(txt).x_advance;
+    ctx.set_source_rgb(...tema.destaque); ctx.rectangle(x - w / 2 - 14, y - tam * 0.82, (w + 28) * fx.ease_out(t), tam * 1.1); ctx.fill();
+    texto(ctx, txt, x, y, tam, soma(tema.destaque) > 1.6 ? [0.05, 0.05, 0.06] : [1, 1, 1]);
+  }
+
+  const VAZIAS = new Set('para pela pelo como mais quando onde entao depois antes muito tudo isso esse essa este esta dele dela eles elas porque'.split(' '));
+  function tituloCurto(t, limite = 22) {
+    let out = '';
+    for (const w of t.match(/[\p{L}\p{N}]+/gu) || []) {
+      if (w.length <= 3 || VAZIAS.has(w.toLowerCase())) continue;
+      if (out.length + w.length + 1 > limite) break;
+      out = (out + ' ' + w).trim();
+    }
+    return out;
+  }
+
+  function desenharCena(ctx, tema, cena, tempo, W, H, shorts) {
+    let s = shorts ? 1.25 : 1, chao = H * (shorts ? 0.6 : 0.76);
+    const lado = cena.lado || 1;
+    const fundo = cena._cenario && U.cenarios.CATALOGO[cena._cenario];
+    if (fundo) {
+      const rnd = U.util.aleatorio(cena._indice || 0);
+      chao = fundo(ctx, W, H, tempo + (cena._inicio || 0), rnd);
+      if (shorts) chao = Math.min(chao, H * 0.76);
+      s *= shorts ? 1.45 : 1.2;
+      if (cena.noite) {
+        ctx.set_source_rgba(0.02, 0.04, 0.16, 0.58); ctx.paint();
+        for (let i = 0; i < 50; i++) { ctx.arc(rnd.random() * W, rnd.random() * H * 0.4, 1.8, 0, 2 * PI); ctx.set_source_rgba(1, 1, 1, 0.5 + 0.5 * Math.abs(Math.sin(tempo * 2 + i))); ctx.fill(); }
+      }
+    } else {
+      ctx.set_source_rgb(...tema.suave); ctx.set_line_width(4); ctx.move_to(W * 0.06, chao + 4); ctx.line_to(W * 0.94, chao + 4); ctx.stroke();
+    }
+    const entrada = fx.ease_out(tempo / 0.35), lay = cena.layout;
+    let bx, ox, oy;
+    if (shorts) { bx = W * 0.5; ox = W * 0.5; oy = H * (cena._cenario ? 0.23 : 0.3); }
+    else { bx = W * (lado === 1 ? 0.3 : 0.7); ox = W * (lado === 1 ? 0.68 : 0.32); oy = H * 0.42; }
+
+    if (lay === 'conversa') {
+      const a = W * (shorts ? 0.25 : 0.3), b = W - a, vez = Math.floor(tempo / 1.6) % 2, esc = s * (shorts ? 0.85 : 1);
+      boneco(ctx, tema, a - (1 - entrada) * 200, chao, esc, vez === 0 ? 'falando' : 'em_pe', tempo, cena.emocao, 1, vez === 0, false, cena._traje);
+      boneco(ctx, tema, b + (1 - entrada) * 200, chao, esc, vez === 1 ? 'falando' : 'bracos_cruzados', tempo + 1.3, null, 1, vez === 1, true, cena._traje2);
+      const bx2 = vez === 0 ? a : b, k = fx.overshoot(fx.clamp((tempo % 1.6) / 0.3));
+      ctx.save(); ctx.translate(bx2 + (vez === 0 ? 90 : -90) * s, chao - 520 * s); ctx.scale(k, k);
+      ctx.arc(0, 0, 62 * s, 0, 2 * PI); ctx.set_source_rgb(...tema.papel2); ctx.fill_preserve();
+      ctx.set_source_rgb(...tema.tinta); ctx.set_line_width(5); ctx.stroke();
+      for (let i = 0; i < 3; i++) { ctx.arc((-24 + i * 24) * s, 0, 7 * s, 0, 2 * PI); ctx.fill(); }
+      ctx.restore();
+      return;
+    }
+    if (lay === 'travessia') {
+      const prog = fx.clamp(tempo / Math.max(1, cena.duracao));
+      const x = lado === 1 ? W * (0.12 + 0.76 * prog) : W * (0.88 - 0.76 * prog);
+      for (let i = 0; i < 6; i++) {
+        const px = ((((W * 0.1 + i * W * 0.17 - tempo * (cena.pose === 'andando' ? 60 : 160) * lado) % (W * 1.02)) + W * 1.02) % (W * 1.02));
+        ctx.set_source_rgb(...tema.suave); ctx.rectangle(px, chao + 20, 40, 6); ctx.fill();
+      }
+      boneco(ctx, tema, x, chao, s, cena.pose, tempo, cena.emocao, 1, false, lado === -1, cena._traje);
+      rotulo(ctx, tema, cena.destaque, W / 2, H * (shorts ? 0.25 : 0.2), tempo);
+      return;
+    }
+    let pose = cena.pose;
+    if (lay === 'numero' && (pose === 'falando' || pose === 'em_pe')) pose = 'apontando';
+    boneco(ctx, tema, bx - (1 - entrada) * 260 * lado, chao, s, pose, tempo, cena.emocao, 1, true, lado === -1 && !shorts, cena._traje);
+    if (lay === 'numero') {
+      const n = cena.numero, t = fx.clamp((tempo - 0.2) / 1.3);
+      const valor = fx.formatar_numero(fx.count_up(n.valor, t), n.modelo);
+      const txt = [n.prefixo, valor, n.sufixo].filter(Boolean).join(' ');
+      const [cx, cy] = shorts ? [W / 2, H * 0.27] : [ox, oy + 40];
+      const corTexto = cena._cenario ? [1, 1, 1] : tema.tinta;
+      const tam = caber(ctx, txt, shorts ? 170 : 190, W * (shorts ? 0.86 : 0.5));
+      const pz = fx.punch_zoom(tempo - 1.5);
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(pz, pz);
+      if (cena._cenario) { // número com contorno para ler sobre o cenário
+        ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(tam); const w = ctx.text_extents(txt).x_advance;
+        ctx.move_to(-w / 2, 0); ctx.text_path(txt); ctx.set_source_rgb(0.03, 0.03, 0.04); ctx.set_line_width(tam * 0.14); ctx.set_line_join(1); ctx.stroke_preserve(); ctx.set_source_rgb(...corTexto); ctx.fill();
+      } else texto(ctx, txt, 0, 0, tam, corTexto);
+      ctx.restore();
+      const bw = W * (shorts ? 0.6 : 0.34) * fx.bar_grow(fx.clamp((tempo - 0.4) / 0.8));
+      ctx.set_source_rgb(...tema.destaque); ctx.rectangle(cx - W * (shorts ? 0.3 : 0.17), cy + 40, bw, 16); ctx.fill();
+      return;
+    }
+    if (lay === 'titulo') {
+      let frase = cena.destaque || tituloCurto(cena.texto);
+      if (frase) {
+        frase = frase.toUpperCase();
+        const alvo = W * (shorts ? 0.86 : 0.52), tam = caber(ctx, frase, shorts ? 110 : 120, alvo), vis = fx.typewriter(frase, (tempo - 0.25) / 0.7);
+        const [cx, cy] = shorts ? [W / 2, H * 0.27] : [ox, oy + 30];
+        if (cena._cenario) {
+          ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(tam); const w = ctx.text_extents(frase).x_advance;
+          ctx.move_to(cx - w / 2, cy); ctx.text_path(vis); ctx.set_source_rgb(0.03, 0.03, 0.04); ctx.set_line_width(tam * 0.14); ctx.set_line_join(1); ctx.stroke_preserve(); ctx.set_source_rgb(1, 1, 1); ctx.fill();
+        } else texto(ctx, vis, cx, cy, tam, tema.tinta);
+        ctx.set_source_rgb(...tema.destaque); ctx.rectangle(cx - alvo * 0.25, cy + 34, alvo * 0.5 * fx.bar_grow((tempo - 0.6) / 0.6), 12); ctx.fill();
+      }
+      return;
+    }
+    objeto(ctx, tema, cena, tempo, ox, oy, shorts ? (cena._cenario ? 1 : 1.25) : 1.05);
+    rotulo(ctx, tema, cena.destaque, ox, oy - (shorts ? 215 : 230), tempo, 56, !!cena._cenario);
+  }
+
+  /** Desenha um quadro completo. */
+  function quadro(ctx, tema, cena, tempo, W, H, shorts, opcoes = {}) {
+    ctx.reiniciar();
+    ctx.set_source_rgb(...tema.papel); ctx.paint();
+    let z = 1 + 0.045 * fx.ease_in_out(tempo / Math.max(1, cena.duracao));
+    if (cena.gancho || cena.efeito === 'punch zoom') z *= fx.punch_zoom(tempo - 0.05, 0.08);
+    ctx.save(); ctx.translate(W / 2, H * 0.45); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.45);
+    desenharCena(ctx, tema, cena, tempo, W, H, shorts);
+    ctx.restore(); ctx.alpha(1);
+    if (cena._dia != null || cena._barras) U.cenarios.hud(ctx, W, H, cena._dia, cena._total_dias || 100, cena._barras, shorts ? 1.9 : 1, tempo + (cena._indice ? 1 : 0));
+    if (opcoes.legenda !== false) legenda(ctx, tema, cena, tempo, W, H, shorts);
+    if (opcoes.marca) {
+      ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(shorts ? 34 : 26);
+      const cor = cena._cenario ? [1, 1, 1] : tema.tinta, w = ctx.text_extents(opcoes.marca).x_advance;
+      ctx.set_source_rgba(...cor, 0.55); ctx.move_to(W - w - (shorts ? 48 : 40), shorts ? 90 : 56); ctx.show_text(opcoes.marca);
+    }
+    if (tempo < 0.22 && (cena._indice || 0) > 0) {
+      const k = fx.ease_in_out(tempo / 0.22);
+      ctx.set_source_rgb(...tema.destaque); ctx.rectangle(W * k, 0, W * (1 - k), H); ctx.fill();
+    }
+  }
+
+  /** Prepara as cenas: estilo cartoon (personagens + cenários) ou palito, cenário fixo e HUD de série. */
+  function aplicarEstilo(cenas, { estilo = 'cartoon', cenario = null, elenco = ['heroi', 'amigo'], dia = null, totalDias = 100, barras = null } = {}) {
+    let t0 = 0;
+    cenas.forEach((c, i) => {
+      if (estilo === 'cartoon') {
+        c._traje = U.personagem.ELENCO[elenco[0]] || U.personagem.ELENCO.heroi;
+        c._traje2 = U.personagem.ELENCO[elenco[1]] || U.personagem.ELENCO.amigo;
+        c._cenario = cenario || c.cenario || 'cidade';
+      } else if (cenario) c._cenario = cenario;
+      if (dia != null) { c._dia = dia; c._total_dias = totalDias; }
+      if (barras) c._barras = barras;
+      c._indice = i; c._inicio = t0; c._palavras = temposPalavras(c.texto, c.duracao);
+      t0 += c.duracao;
+    });
+    return cenas;
+  }
+  U.cena = { TEMAS, FORMATOS, quadro, aplicarEstilo, temposPalavras };
+})(window.UMBRA = window.UMBRA || {});

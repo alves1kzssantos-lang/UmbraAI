@@ -194,7 +194,16 @@ def cliente():
 
 
 def chat(prompt, **kw):
-    """Atalho: devolve o texto ou None quando não há chave configurada."""
+    """Atalho: devolve o texto ou None quando não há chave configurada.
+    Com ANTHROPIC_API_KEY o Claude (Agent SDK) escreve; se falhar, cai para os provedores compatíveis com OpenAI."""
+    from . import claude
+    if claude.ativo():
+        try:
+            texto = claude.chat(prompt, **kw)
+            if texto:
+                return texto
+        except Exception as e:
+            print("Claude indisponível, usando o provedor reserva:", str(e)[:160])
     c = cliente()
     if not c.ativa:
         return None
