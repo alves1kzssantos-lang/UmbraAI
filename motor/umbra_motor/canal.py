@@ -483,20 +483,23 @@ def gerar_imagens(canal, pasta):
                 vez = usados.get(v["modelo"], 0)
                 usados[v["modelo"]] = vez + 1
                 base = os.path.join(pasta, f"capa-{v['n']:02d}")
+                # opção 1: capa desenhada pelo motor para ESTE tema (cenário, objeto e reação do personagem)
+                div = (c["esquerda"], c["direita"], c["cen_e"], c["cen_d"]) if c["tipo"] == "dividida" else None
+                um = thumb.capa_desenhada(v["titulo"], _texto_capa(c), base + "-1.jpg", canal["nicho"],
+                                          c.get("cenario"), 1 if v["n"] % 2 else -1, div)
+                # opções 2 e 3: tiradas do vídeo (modelo animado que combina, ou as cenas do motor)
                 if v["modelo"] in MODELO_COMBINA.get(v.get("formato"), ()) and vez < 2:
-                    # o modelo animado mostra exatamente o assunto (saldo, VS, ranking, espaço): capa sai dele
-                    opcoes = thumb.gerar(v["modelo"], v["roteiro"], _texto_capa(c), base, vertical_tambem=False,
-                                         aviso=lambda *x: None, titulo=v["titulo"], nicho=canal["nicho"], pular=vez * 2)
+                    resto = thumb.gerar(v["modelo"], v["roteiro"], _texto_capa(c), base + "-m", vertical_tambem=False,
+                                        aviso=lambda *x: None, pular=vez * 2)
                 else:
-                    # assunto específico (ilha, deserto, noite, dormir...): cena desenhada pelo motor com o cenário do tema
                     from . import cerebro, render
                     cenas = cerebro.planejar(v["roteiro"])
-                    cen = c.get("cenario") or c.get("cen_d") or "cidade"
-                    render.aplicar_estilo(cenas, "cartoon", cen, ["heroi", "amigo"])
-                    if vis.get("escuro"):  # nicho escuro (mistério): tudo à noite
+                    render.aplicar_estilo(cenas, "cartoon", c.get("cenario") or c.get("cen_d") or "cidade", ["heroi", "amigo"])
+                    if vis.get("escuro"):
                         for cn in cenas:
                             cn["noite"] = True
-                    opcoes = thumb.gerar_de_cenas(cenas, _texto_capa(c), base, aviso=lambda *x: None)
+                    resto = thumb.gerar_de_cenas(cenas, _texto_capa(c), base + "-m", aviso=lambda *x: None)
+                opcoes = [um] + resto[:2]
                 Image_ = __import__("PIL.Image", fromlist=["Image"])
                 Image_.open(opcoes[0]).save(arq)
                 v["arquivo"], v["opcoes_capa"] = os.path.basename(arq), [os.path.basename(o) for o in opcoes]

@@ -5,6 +5,7 @@ import io
 import math
 import os
 import random
+import re
 import shutil
 import subprocess
 
@@ -533,5 +534,112 @@ def banner(caminho, nome, slogan="", moletom="amarelo", cenario="cidade", W=2560
         texto_gigante(ctx, nome.upper(), W / 2, y0 + 270, 900, 280, cor=cor_texto)
         if slogan:
             _pilula(ctx, W, y0 + 315, slogan, cor)
+    s.write_to_png(caminho)
+    return caminho
+
+
+# ---------- capa sob medida para o tema, sem IA externa ----------
+OBJ_NICHO = {"misterio": "interrogacao", "dinheiro": "dinheiro", "ciencia": "globo", "historia": "relogio",
+             "sobrevivencia": "fogueira", "e se": "exclamacao"}
+CEN_NICHO = {"misterio": "noite", "dinheiro": "cidade", "ciencia": "espaco", "historia": "deserto",
+             "sobrevivencia": "floresta", "e se": "cidade"}
+EXPR_POSE = {"bracos_cruzados": "confiante", "comemorando": "feliz", "triste": "triste", "surpreso": "surpreso", "pensando": "pensando",
+             "apontando": "confiante", "correndo": "confiante", "falando": "surpreso"}
+
+
+# palavras do TÍTULO -> objeto e pose da capa (vem antes das regras gerais do roteiro)
+REGRAS_CAPA = [
+    (r"rico|rich|milh|million|bilh|billion|dinheiro|money|dinero|r\$|\$|salario|salary", "dinheiro", "comemorando"),
+    (r"km/h|velocid|corress|correr|rapido|speed|\bran\b|\brun", "relogio", "correndo"),
+    (r"\bqi\b|\biq\b|\bci\b|mente|inteligen|genio|mind|brain|lesse|ler ", "lampada", "pensando"),
+    (r"dorm|sono|sleep", "relogio", "surpreso"),
+    (r"ilha|island|isla\b", "fogueira", "pensando"),
+    (r"desert|sede|thirst|agua|water", "garrafa", "triste"),
+    (r"forca|strength|fuerza|forte", "trofeu", "comemorando"),
+    (r"ultimo humano|last human|zumbi|zombie|zombi|abandon", "exclamacao", "triste"),
+    (r"amigo|friend", "coracao", "feliz"),
+    (r"\blua\b|moon|\bluna\b|\bsol\b|\bsun\b|planeta|marte|mars|terra|earth|tierra|universo|universe|oceano|ocean", "globo", "surpreso"),
+    (r"porta|door|batida|knock|3h|3 am|noite|night", "relogio", "surpreso"),
+    (r"carta|letter", "caixa", "pensando"),
+    (r"sinal|signal|espaco|space", "globo", "surpreso"),
+    (r"celular|numero|phone|number|atender|answer", "celular", "surpreso"),
+    (r"farao|pharaoh|faraon|roma|rome|soldado|soldier|rei|king|rey", "trofeu", "bracos_cruzados"),
+    (r"golpe|scam|estafa|falid|broke|bankrupt|quiebra", "queda", "triste"),
+    (r"navio|ship|barco|pirata|pirate", "caixa", "surpreso"),
+    (r"floresta|forest|bosque|selva|jungle|amazon", "fogueira", "pensando"),
+    (r"formiga|ant\b|hormiga|tamanho|size", "lampada", "surpreso"),
+    (r"neve|snow|nieve|frio|cold", "fogueira", "triste"),
+    (r"ano \d|year \d|ano \d|seculo|century|idade media|middle ages|edad media|tempo|time", "relogio", "pensando"),
+]
+
+
+def ler_tema(titulo, nicho="e se"):
+    """Lê o título como o motor lê o roteiro: cenário, objeto principal, pose e expressão do personagem."""
+    from . import cerebro
+    base = cerebro._sem_acento(titulo).lower()
+    cen = cerebro.detectar_cenario(titulo) or CEN_NICHO.get(nicho, "cidade")
+    for radicais, o, p in REGRAS_CAPA:
+        if re.search(radicais, base):
+            return {"cenario": cen, "objeto": o, "pose": p, "expressao": EXPR_POSE.get(p, "surpreso")}
+    obj, pose = None, "surpreso"
+    for radicais, p, o, _ in cerebro.REGRAS:
+        if o and re.search(radicais, base):
+            obj, pose = o, p
+            break
+    obj = obj or OBJ_NICHO.get(nicho, "exclamacao")
+    if pose in ("conversa", "andando"):
+        pose = "surpreso"
+    return {"cenario": cen, "objeto": obj, "pose": pose, "expressao": EXPR_POSE.get(pose, "surpreso")}
+
+
+def capa_tema(caminho, titulo, nicho="e se", moletom="amarelo", cor=(0.98, 0.78, 0.15), escuro=False, W=1280, H=720,
+              lado=1, cenario=None):
+    """Arte da capa sem texto: cenário do tema com profundidade, luz forte atrás, objeto gigante do assunto
+    num terço e o personagem grande reagindo no outro. O texto entra depois (thumb.texto_melhor)."""
+    from . import objetos
+    t = ler_tema(titulo, nicho)
+    if cenario:
+        t["cenario"] = cenario
+    bg, _ = fundo(W, H, t["cenario"], 6)
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(s)
+    ctx.set_source_surface(bg, 0, 0)
+    ctx.paint()
+    if escuro or t["cenario"] in ("noite", "cidade_zumbi"):
+        ctx.set_source_rgba(0.02, 0.02, 0.06, 0.45)
+        ctx.paint()
+    px, cx = (W * 0.27, W * 0.7) if lado > 0 else (W * 0.73, W * 0.3)
+    # luz atrás do objeto e do personagem
+    for x0, raio, a in ((px, H * 0.55, 0.85), (cx, H * 0.6, 0.55)):
+        g = cairo.RadialGradient(x0, H * 0.58, 10, x0, H * 0.58, raio)
+        g.add_color_stop_rgba(0, 1, 0.97, 0.8, a)
+        g.add_color_stop_rgba(0.35, *cor, a * 0.55)
+        g.add_color_stop_rgba(1, *cor, 0)
+        ctx.set_source(g)
+        ctx.paint()
+    raios_velocidade(ctx, W, H, px, H * 0.58, 40, 5, 0.55)
+    # objeto gigante, com contorno branco tipo adesivo
+    from .render import TEMAS
+    tema = dict(TEMAS["papel"], tinta=TINTA, papel=(1, 1, 1), destaque=(0.98, 0.75, 0.1), linha=6, fonte="Inter")
+    desenho = objetos.CATALOGO.get(t["objeto"], objetos.CATALOGO["exclamacao"])
+    for passada in (0, 1):
+        ctx.save()
+        ctx.translate(px, H * 0.66)
+        ctx.scale(H / 380, H / 380)
+        ctx.rotate(-0.08 * lado)
+        if passada == 0:  # sombra/contorno grosso
+            ctx.push_group()
+            ctx.set_line_width(26)
+            desenho(ctx, dict(tema, tinta=(1, 1, 1), linha=26), 1.0, 1.0)
+            ctx.pop_group_to_source()
+            ctx.paint_with_alpha(0.9)
+        else:
+            ctx.set_line_width(6)
+            desenho(ctx, tema, 1.0, 1.0)
+        ctx.restore()
+    # personagem grande reagindo (cabeça em ~45% da altura)
+    sc = H / 330
+    personagem(ctx, cx, H * 0.64 + 302 * sc, sc, t["pose"] if t["pose"] in boneco.POSES else "surpreso",
+               moletom, t["expressao"], -lado)
     s.write_to_png(caminho)
     return caminho

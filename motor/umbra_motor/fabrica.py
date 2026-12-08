@@ -79,7 +79,8 @@ def produzir(cfg, saida, publicar=None):
                 cenas_capa = cerebro.planejar(txt)
                 render.aplicar_estilo(cenas_capa, estilo, plano["cenario"], elenco, d, plano["total"], epi.get("barras"))
                 capa = thumb.gerar_de_cenas(cenas_capa, f"DIA {d}: " + epi["titulo"].split(":")[-1].strip()[:22],
-                                            os.path.join(saida, nome + "-capa"))[0]
+                                            os.path.join(saida, nome + "-capa"), titulo=epi["titulo"],
+                                            nicho="sobrevivencia")[0]
             except Exception as e:
                 print("Capa pelo motor falhou, usando a capa simples:", e)
                 capa = kit.capa(os.path.join(saida, nome + "-capa.png"), f"DIA {d}", cfg["nome"], plano["cenario"],

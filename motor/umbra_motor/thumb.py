@@ -321,6 +321,37 @@ def arte_ia(titulo, texto_capa, saida_png, nicho="e se", aviso=print):
         return None
 
 
+VISUAL_NICHO = {"e se": ("amarelo", (0.98, 0.78, 0.15), False), "dinheiro": ("verde", (0.25, 0.78, 0.45), False),
+                "sobrevivencia": ("vermelho", (0.92, 0.32, 0.25), False), "misterio": ("preto", (0.86, 0.15, 0.18), True),
+                "historia": ("vermelho", (0.85, 0.62, 0.25), False), "ciencia": ("azul", (0.25, 0.6, 1.0), False)}
+
+
+def capa_desenhada(titulo, texto_capa, saida_jpg, nicho="e se", cenario=None, lado=1, dividida=None):
+    """Capa pronta (com texto) desenhada pelo motor para ESTE tema. `dividida` = (esq, dir, cen_e, cen_d)."""
+    from . import estilo_ese
+    moletom, cor, escuro = VISUAL_NICHO.get(nicho, VISUAL_NICHO["e se"])
+    png = os.path.splitext(saida_jpg)[0] + "-arte.png"
+    if dividida:
+        estilo_ese.capa_dividida(png, *dividida, moletom=moletom, escuro=escuro)
+        im = _graduar(Image.open(png).convert("RGB"))
+    else:
+        estilo_ese.capa_tema(png, titulo, nicho, moletom, cor, escuro, lado=lado, cenario=cenario)
+        im, _ = texto_melhor(_graduar(Image.open(png).convert("RGB")), texto_capa, ("topo",), inclinar=-2.5 * lado,
+                             tam_max=int(720 * 0.22))
+    im.save(saida_jpg, quality=92)
+    return saida_jpg
+
+
+def arte_motor(titulo, saida_png, nicho="e se", lado=1):
+    """Cena do tema desenhada pelo próprio motor (cenário + objeto gigante + personagem reagindo), sem texto."""
+    try:
+        from . import estilo_ese
+        moletom, cor, escuro = VISUAL_NICHO.get(nicho, VISUAL_NICHO["e se"])
+        return estilo_ese.capa_tema(saida_png, titulo, nicho, moletom, cor, escuro, lado=lado)
+    except Exception:
+        return None
+
+
 # ---------- 4. tudo junto ----------
 def gerar(tid, roteiro, texto_capa, saida_base, vertical_tambem=True, aviso=print, titulo=None, nicho="e se", pular=0):
     """Gera saida_base-1.jpg, -2.jpg, -3.jpg (1280x720) e saida_base-shorts.jpg (1080x1920).
@@ -328,6 +359,10 @@ def gerar(tid, roteiro, texto_capa, saida_base, vertical_tambem=True, aviso=prin
     `pular` evita repetir o mesmo quadro quando vários vídeos do canal usam o mesmo modelo."""
     os.makedirs(os.path.dirname(os.path.abspath(saida_base)), exist_ok=True)
     arte = arte_ia(titulo or texto_capa, texto_capa, saida_base + "-arte.png", nicho, aviso) if titulo else None
+    propria = False
+    if titulo and not arte:  # sem IA de fora: o próprio motor desenha a cena do tema
+        arte = arte_motor(titulo, saida_base + "-arte.png", nicho)
+        propria = bool(arte)
     # a capa sai do MESMO modelo do vídeo; só 02 (Shorts) tem um irmão horizontal idêntico
     th = {"02": "01"}.get(tid, tid)
     formato = html_render.formato_do_template(th)
@@ -342,7 +377,8 @@ def gerar(tid, roteiro, texto_capa, saida_base, vertical_tambem=True, aviso=prin
         w, h = im.size
         alvo_h = int(w * 9 / 16)
         im = im.crop((0, (h - alvo_h) // 2, w, (h - alvo_h) // 2 + alvo_h)).resize((1280, 720), Image.LANCZOS)
-        im, _ = texto_melhor(_graduar(im), texto_capa, inclinar=-2.5)
+        im, _ = texto_melhor(_graduar(im), texto_capa, ("topo",) if propria else ("topo", "base", "esquerda", "direita"),
+                             inclinar=-2.5, tam_max=int(720 * 0.22) if propria else None)
         im.save(f"{saida_base}-1.jpg", quality=92)
         feitos.append(f"{saida_base}-1.jpg")
     for i, (im, k, t) in enumerate(melhores[:3 - len(feitos)], len(feitos)):
@@ -408,11 +444,17 @@ def fotografar_cenas(cenas, formato="longo", tema="papel", momentos=8):
     return fotos, [{"narracao": c["texto"]} for c in cenas]
 
 
-def gerar_de_cenas(cenas, texto_capa, saida_base, aviso=print):
-    """Capa 1280x720 de um vídeo do motor de personagens: 3 opções a partir das próprias cenas."""
+def gerar_de_cenas(cenas, texto_capa, saida_base, aviso=print, titulo=None, nicho="e se"):
+    """Capa 1280x720 de um vídeo do motor de personagens: opção 1 desenhada para o tema, as outras das cenas."""
     fotos, linhas = fotografar_cenas(cenas, "longo")
     feitos = []
-    for i, (im, k, _) in enumerate(escolher(fotos, linhas, texto_capa)[:3]):
+    arte = arte_motor(titulo, saida_base + "-arte.png", nicho) if titulo else None
+    if arte:
+        im = Image.open(arte).convert("RGB")
+        im, _ = texto_melhor(_graduar(im), texto_capa, ("topo",), inclinar=-2.5, tam_max=int(720 * 0.22))
+        im.save(f"{saida_base}-1.jpg", quality=92)
+        feitos.append(f"{saida_base}-1.jpg")
+    for i, (im, k, _) in enumerate(escolher(fotos, linhas, texto_capa)[:3 - len(feitos)], len(feitos)):
         im = _zoom(im.resize((1280, 720), Image.LANCZOS), (1.1, 1.18, 1.25)[i], (0.5, 0.58), (0.5, 0.58))
         im, _ = texto_melhor(_graduar(im), texto_capa, inclinar=(-2.5, 2, -1.5)[i])
         arq = f"{saida_base}-{i + 1}.jpg"
