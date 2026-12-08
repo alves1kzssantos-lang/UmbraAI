@@ -177,6 +177,7 @@ var DEFS = '<defs>' +
 
 /* ---------- PLAYER ---------- */
 var CAPCSS = {
+  youtube: 'font-family:Mont;font-weight:700;color:#fff;text-transform:none;font-size:3.1cqw;letter-spacing:-.005em;text-shadow:0 .15cqw .5cqw rgba(0,0,0,.85),0 0 .12cqw rgba(0,0,0,.9);background:rgba(0,0,0,.38);padding:.22em .7em .26em;border-radius:.5em;box-decoration-break:clone;-webkit-box-decoration-break:clone',
   limpa: 'font-family:Mont;font-weight:800;color:#fff;-webkit-text-stroke:.6cqw #111;paint-order:stroke fill;text-transform:none;font-size:6.4cqw',
   destaque: 'font-family:Mont;font-weight:900;color:#fff;-webkit-text-stroke:.7cqw #111;paint-order:stroke fill;text-transform:uppercase;font-size:6.6cqw;text-shadow:0 .5cqw .8cqw rgba(0,0,0,.45)',
   impacto: 'font-family:Anton;color:#fff;-webkit-text-stroke:.8cqw #000;paint-order:stroke fill;text-transform:uppercase;font-size:9cqw;letter-spacing:.02em',

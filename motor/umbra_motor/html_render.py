@@ -74,7 +74,7 @@ def _linhas(roteiro):
     return linhas
 
 
-def montar_html(tid, linhas, marca="", formato=None):
+def montar_html(tid, linhas, marca="", formato=None, legenda="auto"):
     arq = _arquivo(tid)
     with open(os.path.join(PASTA, arq), encoding="utf-8") as f:
         s = f.read()
@@ -84,6 +84,13 @@ def montar_html(tid, linhas, marca="", formato=None):
     if formato:
         s = s.replace("var cfg = CENAS[", f"var __f = {json.dumps(formato)}; var cfg = CENAS[").replace(
             "cfg.marca = MARCA;", "cfg.marca = MARCA; cfg.formato = __f;")
+    if legenda == "auto":
+        legenda = "youtube" if formato == "horizontal" else None
+    if legenda:
+        extra = f"cfg.legenda = {json.dumps(legenda)};"
+        if legenda == "youtube":
+            extra += " cfg.palavrasPorVez = 6; cfg.legendaAltura = 6;"
+        s = s.replace("cfg.marca = MARCA;", "cfg.marca = MARCA; " + extra)
     if not marca:
         s = s.replace("cfg.marca = MARCA;", "cfg.marca = MARCA; cfg.semMarca = true;")
     destino = os.path.join(PASTA, f"_render_{os.getpid()}_{arq}")
@@ -101,7 +108,7 @@ def formato_do_template(tid):
 
 
 def renderizar(tid, roteiro, saida, formato=None, fps=30, modelo_voz=None, marca="", aviso=print, efeitos=True,
-               trilha_fundo="sombrio", musica=None):
+               trilha_fundo="sombrio", musica=None, legenda="auto"):
     linhas = _linhas(roteiro)
     tmp = tempfile.mkdtemp(prefix="umbra_html_")
     audios = []
@@ -115,7 +122,7 @@ def renderizar(tid, roteiro, saida, formato=None, fps=30, modelo_voz=None, marca
     formato = formato or formato_do_template(tid)
     W, H = (1080, 1920) if formato == "vertical" else (1920, 1080)
     total = sum(l["dur"] for l in linhas)
-    pagina = montar_html(tid, linhas, marca, formato)
+    pagina = montar_html(tid, linhas, marca, formato, legenda)
     mudo = os.path.join(tmp, "v.mp4")
     aviso(f"Template {tid}: {len(linhas)} cenas, {total:.1f}s, {W}x{H}")
     from playwright.sync_api import sync_playwright

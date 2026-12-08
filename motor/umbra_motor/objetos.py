@@ -368,7 +368,68 @@ def madeira(ctx, tema, t, tempo):
         ctx.restore()
 
 
+
+def bola(ctx, tema, t, tempo):
+    k = back_out(t * 1.5)
+    ctx.save()
+    ctx.translate(0, 40 - abs(math.sin(tempo * 4)) * 60)
+    ctx.rotate(tempo * 2)
+    ctx.scale(k, k)
+    ctx.arc(0, 0, 90, 0, 2 * math.pi)
+    _contorno(ctx, tema, (1, 1, 1))
+    for i in range(5):
+        a = i * 2 * math.pi / 5
+        ctx.save()
+        ctx.translate(math.cos(a) * 58, math.sin(a) * 58)
+        ctx.rotate(a)
+        for j in range(5):
+            b = j * 2 * math.pi / 5
+            ctx.line_to(math.cos(b) * 18, math.sin(b) * 18)
+        ctx.close_path()
+        ctx.set_source_rgb(*tema["tinta"])
+        ctx.fill()
+        ctx.restore()
+    for j in range(5):
+        b = j * 2 * math.pi / 5 - math.pi / 2
+        ctx.line_to(math.cos(b) * 26, math.sin(b) * 26)
+    ctx.close_path()
+    ctx.set_source_rgb(*tema["tinta"])
+    ctx.fill()
+    ctx.restore()
+
+
+def trofeu(ctx, tema, t, tempo):
+    k = back_out(t * 1.4)
+    ouro = (0.98, 0.78, 0.22)
+    ctx.save()
+    ctx.translate(0, 30)
+    ctx.scale(k, k)
+    for lado in (-1, 1):
+        ctx.arc(lado * 92, -90, 34, 0, 2 * math.pi)
+        ctx.set_line_width(14)
+        ctx.set_source_rgb(*[c * 0.8 for c in ouro])
+        ctx.stroke()
+    ctx.set_line_width(tema["linha"])
+    ctx.move_to(-80, -150)
+    ctx.line_to(80, -150)
+    ctx.curve_to(80, -40, 40, 0, 0, 0)
+    ctx.curve_to(-40, 0, -80, -40, -80, -150)
+    ctx.close_path()
+    _contorno(ctx, tema, ouro)
+    ctx.rectangle(-16, 0, 32, 50)
+    _contorno(ctx, tema, ouro)
+    ctx.rectangle(-60, 50, 120, 34)
+    _contorno(ctx, tema, (0.35, 0.25, 0.18))
+    for i in range(6):
+        a = tempo * 2 + i
+        ctx.arc(math.cos(a) * 120, -110 + math.sin(a * 1.3) * 60, 5, 0, 2 * math.pi)
+        ctx.set_source_rgba(1, 1, 0.8, 0.6 + 0.4 * math.sin(tempo * 6 + i))
+        ctx.fill()
+    ctx.restore()
+
+
 CATALOGO = {
+    "bola": bola, "trofeu": trofeu,
     "garrafa": garrafa, "fogueira": fogueira, "cabana": cabana, "madeira": madeira,
     "dinheiro": dinheiro, "moedas": moedas, "grafico": grafico, "queda": queda,
     "predio": predio, "lampada": lampada, "interrogacao": interrogacao,

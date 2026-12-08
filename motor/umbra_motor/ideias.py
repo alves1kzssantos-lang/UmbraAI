@@ -188,6 +188,66 @@ FORMATOS_PRONTOS = {
                         "Depois de um mês, a pergunta deixa de ser o que comprar e passa a ser quem você quer ser. Porque o dinheiro só aumenta o que você já é.\n\n"
                         "E você? Se ficasse rico do dia pra noite, a primeira coisa que faria seria... Escreve nos comentários e se inscreve para a próxima simulação."),
     },
+    "carreira": {"nome": "Modo carreira: do campinho ao Real Madrid?", "categoria": "Interativo A ou B", "shorts": "19", "longo": "08",
+                 "trilha": "aventura", "viral": True,
+                 "estrutura": ["Gancho: o menino do campinho", "O olheiro aparece", "O empresário e a proposta",
+                               "A escolha: A ou B", "Votação nos comentários decide o próximo episódio"],
+                 "shorts_texto": ("Ele tinha 15 anos, uma chuteira furada e jogava descalço no campinho do bairro. "
+                                  "Até que um olheiro parou o carro do lado do campo e ficou assistindo. "
+                                  "Uma semana depois, um empresário bateu na porta da casa dele. "
+                                  "Na mão, duas propostas. A: ir agora para o Real Madrid, sozinho, do outro lado do mundo. "
+                                  "B: ficar no Brasil, perto da família, e virar ídolo no time do coração. "
+                                  "Você decide. Comenta A ou B. A escolha mais votada vira a parte 2. Se inscreve pra não perder."),
+                 "longo_texto": ("Ele tinha 15 anos, uma chuteira furada e um sonho maior que o bairro inteiro.\n\n"
+                                 "Todo dia, depois da escola, ele corria para o campinho de terra. A mãe trabalhava até tarde, e a bola era a única coisa que fazia o tempo passar.\n\n"
+                                 "Numa tarde de sábado, um carro preto parou do lado do campo. Um homem desceu, cruzou os braços e assistiu ao jogo inteiro sem dizer nada.\n\n"
+                                 "No fim, ele chamou o menino. Era olheiro. Deixou um cartão e disse só uma frase: você tem uma semana para decidir quem quer ser.\n\n"
+                                 "Sete dias depois, um empresário bateu na porta. Terno, relógio caro e duas pastas na mão.\n\n"
+                                 "Na primeira pasta, a proposta do Real Madrid. Contrato de base, salário em euro e uma passagem só de ida. Mas ele iria sozinho, sem a família, sem falar a língua.\n\n"
+                                 "Na segunda pasta, o time do coração, aqui no Brasil. Menos dinheiro, mas a família por perto e a chance de virar ídolo da torcida que ele ouvia no rádio.\n\n"
+                                 "O empresário colocou as duas pastas na mesa e disse: eu volto amanhã para buscar a resposta.\n\n"
+                                 "Agora a decisão é sua. A: Real Madrid. B: ficar no Brasil. Comenta A ou B. A escolha mais votada vira o próximo episódio, e a história continua do jeito que vocês decidirem.")},
+    "astronauta": {"nome": "E se eu fosse um astronauta?", "categoria": "E se", "shorts": "18", "longo": "17", "trilha": "aventura", "viral": True,
+                   "estrutura": ["Gancho: 10 segundos para o lançamento", "A decolagem", "A vida em gravidade zero",
+                                 "O primeiro problema no espaço", "A volta para a Terra", "Pergunta para os comentários"],
+                   "shorts_texto": ("Faltam 10 segundos para o lançamento, e o seu coração está mais rápido que o foguete. "
+                                    "Na decolagem, o corpo fica várias vezes mais pesado. Em poucos minutos, você já está em órbita. "
+                                    "Lá em cima, tudo flutua. A água vira bolha, a comida fica presa em velcro e você dorme amarrado na parede. "
+                                    "Na Estação Espacial, você vê o sol nascer e se pôr várias vezes no mesmo dia. "
+                                    "Mas o corpo sente: os músculos e os ossos enfraquecem, e o treino vira obrigação diária. "
+                                    "E você? Se fosse para o espaço, a primeira coisa que faria lá em cima seria... Completa nos comentários."),
+                   "longo_texto": ("Faltam 10 segundos para o lançamento. Você está deitado de costas, preso na cadeira, e sente o foguete tremer.\n\n"
+                                   "Na decolagem, o peso esmaga o peito. Em poucos minutos, o barulho some, o céu fica preto e você está em órbita.\n\n"
+                                   "Na Estação Espacial, tudo flutua. A água forma bolhas no ar, a comida vem em pacotes e você dorme num saco preso à parede.\n\n"
+                                   "Como a estação dá uma volta na Terra a cada hora e meia, você vê o sol nascer e se pôr várias vezes no mesmo dia.\n\n"
+                                   "Mas o espaço cobra caro. Sem gravidade, os músculos e os ossos enfraquecem, e por isso os astronautas treinam todos os dias.\n\n"
+                                   "Um dia, um alarme toca. Um pedaço de lixo espacial está passando perto. A tripulação corre para a nave de emergência e espera em silêncio.\n\n"
+                                   "Meses depois, chega a volta. A cápsula entra na atmosfera pegando fogo por fora, o paraquedas abre e você cai no mar. Andar de novo parece aprender tudo outra vez.\n\n"
+                                   "E você? Teria coragem de passar seis meses no espaço? Responde nos comentários e se inscreve para a próxima simulação.")},
+    "amazonia": {"nome": "E se a Amazônia sumisse do nada?", "categoria": "E se", "shorts": "18", "longo": "07", "trilha": "sombrio", "viral": True,
+                 "estrutura": ["Gancho: a floresta desaparece", "O que acontece com a chuva", "O impacto nas cidades",
+                               "Os animais e as pessoas", "A reflexão final"],
+                 "shorts_texto": ("Imagine acordar e descobrir que a Amazônia sumiu. Do dia pra noite. Nenhuma árvore. "
+                                  "A floresta solta tanta umidade no ar que forma os chamados rios voadores, que levam chuva para outras regiões do Brasil. "
+                                  "Sem ela, essa chuva diminui. Represas secam, a energia fica mais cara e as plantações sofrem. "
+                                  "Milhares de espécies que só existem lá desapareceriam junto. "
+                                  "E as comunidades que vivem da floresta perderiam a casa e o sustento. "
+                                  "Se a Amazônia sumisse amanhã, a primeira coisa que você sentiria seria... Completa nos comentários."),
+                 "longo_texto": ("Imagine acordar amanhã e descobrir que a Amazônia sumiu. Do dia pra noite. Nenhuma árvore, nenhum rio escondido pela mata, só chão.\n\n"
+                                 "No começo, ninguém nas grandes cidades percebe. Mas a floresta faz um trabalho invisível: ela solta umidade no ar e forma os rios voadores, que levam chuva para outras partes do Brasil.\n\n"
+                                 "Sem esse vapor, a chuva começa a falhar. Represas baixam, a conta de luz sobe e as plantações sofrem com a seca.\n\n"
+                                 "Ao mesmo tempo, milhares de espécies de plantas e animais que só existem ali desapareceriam para sempre.\n\n"
+                                 "Povos indígenas e comunidades ribeirinhas, que vivem da floresta há gerações, perderiam a casa, a comida e a história.\n\n"
+                                 "E o planeta inteiro sentiria. A floresta guarda uma quantidade enorme de carbono, e perder essa proteção deixaria o clima ainda mais instável.\n\n"
+                                 "A boa notícia é que isso é só uma simulação. A Amazônia ainda está de pé, e cada escolha conta para ela continuar assim.\n\n"
+                                 "E você? O que mudaria primeiro na sua cidade se a Amazônia sumisse? Comenta aqui e se inscreve para a próxima simulação.")},
+    "pergunta": {"nome": "Por que o céu é azul?", "categoria": "Pergunta e resposta", "shorts": "03", "longo": "17", "trilha": "leve", "viral": True,
+                 "estrutura": ["Gancho: a pergunta na tela", "A resposta mais direta", "O detalhe surpreendente", "Nova pergunta para os comentários"],
+                 "shorts_texto": ("Por que o céu é azul? A resposta está na luz do sol. "
+                                  "A luz branca do sol é a mistura de todas as cores. Quando ela entra no ar, bate em partículas muito pequenas. "
+                                  "A luz azul se espalha muito mais que a vermelha, e por isso o azul chega aos nossos olhos de todos os lados. "
+                                  "No fim da tarde, a luz atravessa mais ar, o azul se perde no caminho e sobram o laranja e o vermelho. "
+                                  "Agora me responde: por que as nuvens são brancas? Comenta o seu palpite.")},
     "golpe": {"nome": "E se você fosse o maior estelionatário do Brasil?", "categoria": "Mistério e crime", "shorts": "11", "longo": "10", "trilha": "sombrio",
               "estrutura": ["Gancho: a mentira perfeita", "Como o esquema cresce", "O primeiro deslize", "A investigação", "A pena e a lição"]},
     "dias": {"nome": "100 dias numa ilha deserta", "categoria": "Sobrevivência", "shorts": "02", "longo": "01", "trilha": "aventura",

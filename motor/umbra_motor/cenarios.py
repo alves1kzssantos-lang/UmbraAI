@@ -330,7 +330,58 @@ def espaco(ctx, W, H, tempo, rnd):
     return H * 0.84
 
 
+def estadio(ctx, W, H, tempo, rnd, noite=None):
+    _grad_v(ctx, 0, 0, W, H * 0.4, (0.08, 0.1, 0.22), (0.2, 0.26, 0.48))
+    # arquibancada com torcida
+    _grad_v(ctx, 0, H * 0.22, W, H * 0.34, (0.16, 0.16, 0.2), (0.24, 0.24, 0.3))
+    r2 = random.Random(21)
+    cores = [(0.95, 0.95, 0.95), (0.9, 0.2, 0.2), (0.2, 0.4, 0.9), (0.98, 0.8, 0.2), (0.2, 0.7, 0.35)]
+    for i in range(520):
+        x = r2.random() * W
+        y = H * 0.24 + r2.random() * H * 0.3
+        pula = abs(math.sin(tempo * 6 + i)) * 4 if i % 3 == 0 else 0
+        ctx.arc(x, y - pula, 4 + r2.random() * 3, 0, 2 * math.pi)
+        c = r2.choice(cores)
+        ctx.set_source_rgba(*c, 0.85)
+        ctx.fill()
+    # refletores
+    for x in (0.12, 0.88):
+        ctx.rectangle(W * x - 6, H * 0.02, 12, H * 0.2)
+        ctx.set_source_rgb(0.3, 0.3, 0.35)
+        ctx.fill()
+        _rrect(ctx, W * x - 60, H * 0.02, 120, 44, 8)
+        ctx.set_source_rgb(1, 0.98, 0.85)
+        ctx.fill()
+        g = cairo.RadialGradient(W * x, H * 0.05, 10, W * x, H * 0.05, W * 0.35)
+        g.add_color_stop_rgba(0, 1, 1, 0.9, 0.35)
+        g.add_color_stop_rgba(1, 1, 1, 0.9, 0)
+        ctx.rectangle(0, 0, W, H)
+        ctx.set_source(g)
+        ctx.fill()
+    # placa e gramado com faixas
+    ctx.rectangle(0, H * 0.56, W, H * 0.04)
+    ctx.set_source_rgb(0.1, 0.1, 0.12)
+    ctx.fill()
+    for i in range(12):
+        ctx.rectangle(i * W / 12, H * 0.6, W / 12, H * 0.4)
+        ctx.set_source_rgb(*((0.22, 0.6, 0.28) if i % 2 else (0.26, 0.66, 0.32)))
+        ctx.fill()
+    ctx.set_source_rgba(1, 1, 1, 0.85)
+    ctx.set_line_width(5)
+    ctx.move_to(0, H * 0.7)
+    ctx.line_to(W, H * 0.7)
+    ctx.stroke()
+    ctx.save()
+    ctx.translate(W / 2, H * 0.7)
+    ctx.scale(1, 0.25)
+    ctx.arc(0, 0, W * 0.12, 0, 2 * math.pi)
+    ctx.restore()
+    ctx.stroke()
+    return H * 0.82
+
+
 CATALOGO = {
+    "estadio": estadio,
     "praia": praia, "ilha": ilha, "cidade": cidade,
     "cidade_zumbi": lambda c, W, H, t, r: cidade(c, W, H, t, r, zumbi=True),
     "noite": lambda c, W, H, t, r: cidade(c, W, H, t, r, noite=True),

@@ -26,6 +26,8 @@ REGRAS = [
     (r"secret|mystery|why|how |secreto|segredo|misterio|ninguem sabe|por que|porque|como ", "pensando", "interrogacao", "pop in"),
     (r"choc|incrivel|inacreditavel|absurd|surpre|bizarr|assust", "surpreso", "exclamacao", "punch zoom"),
     (r"carta|baralho", "apontando", "cartas", "stagger"),
+    (r"\bgol\b|chute|bola|chuteira|campinho|futebol", "comemorando", "bola", "bounce"),
+    (r"campe[aã]o|titulo|tro[fe]u|medalha|vit[oó]ria|idolo", "comemorando", "trofeu", "pop in"),
     (r"\bano|\bseculo|decada|\btempo\b|\bhora|\bnoite|\b1[0-9]{3}\b|\b20[0-9]{2}\b", "falando", "relogio", "fade in"),
     (r"empresa|fabrica|predio|sede|escritorio|loja|banco|corpora", "apontando", "predio", "scale up"),
     (r"celular|app|aplicativo|internet|site|rede social|tecnolog|computador|jogo|game|console", "apontando", "celular", "pop in"),
@@ -84,6 +86,7 @@ def _palavra_chave(frase, radicais):
 
 
 CENARIOS = [
+    (r"futebol|estadio|\bgol\b|real madrid|jogador|campeonato|olheiro|chuteira|clube|torcida", "estadio"),
     (r"zombie|zumbi|apocalip|infectad|morto.vivo", "cidade_zumbi"),
     (r"beach|island|playa|isla|praia|ilha|mar\b|oceano|naufrag|areia", "praia"),
     (r"snow|winter|nieve|neve|inverno|frio|gelo|congel|polo", "neve"),
