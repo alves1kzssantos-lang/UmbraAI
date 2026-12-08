@@ -189,6 +189,13 @@ var CAPCSS = {
   giz: 'font-family:Kalam;font-weight:700;color:#fff;font-size:7.4cqw;text-shadow:0 .4cqw 0 rgba(0,0,0,.5)'
 };
 function play(cfg) {
+  // modo app: o UMBRA AI abre o modelo dentro do aplicativo, com o roteiro do usuário e a narração em sincronia
+  var APP = /app/.test(location.hash);
+  if (APP) {
+    // o roteiro chega no endereço (#app&d=...), que funciona em qualquer WebView
+    try { var md = location.hash.match(/[#&]d=([^&]*)/); if (md) { var dd = JSON.parse(decodeURIComponent(md[1])); if (dd.t && dd.t.length) TEXTO = dd.t; if (dd.m != null) cfg.marca = dd.m; } } catch (e) {}
+    if (!/[#&]d=/.test(location.hash)) cfg.marca = '';
+  }
   var root = document.getElementById('st'), fmt = cfg.formato || 'vertical', W = fmt === 'vertical' ? 540 : 960, H = fmt === 'vertical' ? 960 : 540;
   root.className = fmt;
   root.innerHTML = '<div id="cam"><div id="v"></div></div><div id="hud"></div><div id="cap"><span></span></div>' + (cfg.marca ? '<div id="marca">' + cfg.marca + '</div>' : '') + '<div id="prog"><i></i></div><div id="ov"><b>' + cfg.nome + '</b><small>' + (fmt === 'vertical' ? 'Shorts / TikTok / Reels · 9:16' : 'Vídeo longo YouTube · 16:9') + '</small><button type="button">▶ Assistir</button><small class="tip">Dica: grave a tela para virar vídeo</small></div>';
@@ -206,6 +213,7 @@ function play(cfg) {
     var sc = cfg.cenas[i], txt = TEXTO[k] || TEXTO[i] || { narracao: '', destaque: [] };
     var dur = (txt.dur ? txt.dur : Math.max(3.2, txt.narracao.split(/\s+/).length * .36 + .6)) * 1000;
     V.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice">' + DEFS + sc(W, H) + '</svg>';
+    if (APP) { try { parent.postMessage({ umbra: 'cena', k: k, n: NT, texto: txt.narracao, dur: dur }, '*'); } catch (e) {} }
     var cm = cfg.camera ? cfg.camera[i] : 'push';
     cam.className = ''; void cam.offsetWidth; cam.className = 'cam-' + (cm || 'push'); cam.style.animationDuration = dur + 'ms';
     var evs = V.querySelectorAll('.ev'), cnts = V.querySelectorAll('.cnt'), ch = chunks(txt.narracao);
@@ -219,10 +227,16 @@ function play(cfg) {
     if (tFix != null) { root.classList.add('still'); at(tFix); return; }
     var t0 = performance.now();
     (function tick(now) { var t = (now - t0) / dur; at(Math.min(t, .999)); if (t < 1) raf = requestAnimationFrame(tick); })(t0);
-    timers.push(setTimeout(function () { clear(); if (window.__umbraAuto && k + 1 >= NT) { window.__fim = true; return; } render((k + 1) % NT); }, dur));
+    timers.push(setTimeout(function () {
+      clear();
+      if (window.__umbraAuto && k + 1 >= NT) { window.__fim = true; return; }
+      if (APP && k + 1 >= NT) { try { parent.postMessage({ umbra: 'fim' }, '*'); } catch (e) {} if (!/loop/.test(location.hash)) return; }
+      render((k + 1) % NT);
+    }, dur));
   }
   var m = location.hash.match(/s=(\d+)(?:&t=([\d.]+))?/);
   if (m) { root.querySelector('#ov').remove(); render(+m[1], +(m[2] || .7)); return; }
+  if (APP) { root.querySelector('#ov').remove(); if (!cfg.marca) { var mk0 = root.querySelector('#marca'); if (mk0) mk0.remove(); } render(0); return; }
   if (/auto/.test(location.hash)) { window.__umbraAuto = true; root.querySelector('#ov').remove(); if (cfg.semMarca) { var mk = root.querySelector('#marca'); if (mk) mk.remove(); } render(0); return; }
   root.querySelector('#ov button').onclick = function () { root.querySelector('#ov').remove(); render(0); };
 }

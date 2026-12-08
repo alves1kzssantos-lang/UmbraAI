@@ -25,6 +25,9 @@ on:
       cenario:
         description: "Cenário (vazio = automático)"
         default: ""
+      modelo:
+        description: "Modelo animado 01 a 20 (vazio = motor de personagens)"
+        default: ""
   push:
     branches: [main]
     paths: ["motor/roteiros/**"]
@@ -67,7 +70,31 @@ jobs:
           else cp exemplos/nintendo.txt roteiro.txt; fi
           python -m umbra_motor roteiro.txt --plano
 
+      - name: Navegador para os modelos animados
+        if: ${{ github.event.inputs.modelo != '' && github.event.inputs.modelo != null }}
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Renderizar com o modelo animado e gerar as capas
+        if: ${{ github.event.inputs.modelo != '' && github.event.inputs.modelo != null }}
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          F=$([ "${{ github.event.inputs.formato }}" = "shorts" ] && echo vertical || echo horizontal)
+          python -m umbra_motor.html_render "${{ github.event.inputs.modelo }}" roteiro.txt -o "../UMBRA-video-${{ github.run_number }}.mp4" --formato $F
+          python - <<'PY' || true
+          import re
+          from umbra_motor import thumb
+          t = open("roteiro.txt", encoding="utf-8").read()
+          n = re.findall(r"(?:R\$\s?)?\d[\d.,]*\s?(?:mil|milh\w+|bilh\w+|%)?", t)
+          capa = (n[0] if n else " ".join(t.split()[:3])).strip().upper()[:18]
+          thumb.gerar("${{ github.event.inputs.modelo }}", t, capa, "../UMBRA-capa-${{ github.run_number }}",
+                      titulo=t.split(".")[0][:90])
+          PY
+
       - name: Renderizar
+        if: ${{ github.event.inputs.modelo == '' || github.event.inputs.modelo == null }}
         run: python -m umbra_motor roteiro.txt -o "../UMBRA-video-${{ github.run_number }}.mp4" --formato "${{ github.event.inputs.formato || 'longo' }}" --tema "${{ github.event.inputs.tema || 'papel' }}" --estilo "${{ github.event.inputs.estilo || 'cartoon' }}" ${{ github.event.inputs.cenario && format('--cenario {0}', github.event.inputs.cenario) || '' }}
 
       - name: Publicar vídeo em Releases
@@ -77,4 +104,6 @@ jobs:
           name: Vídeo ${{ github.run_number }}
           body: Vídeo gerado pelo motor UMBRA.
           prerelease: true
-          files: UMBRA-video-${{ github.run_number }}.mp4
+          files: |
+            UMBRA-video-${{ github.run_number }}.mp4
+            UMBRA-capa-${{ github.run_number }}-*.jpg

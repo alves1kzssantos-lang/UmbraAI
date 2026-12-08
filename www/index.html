@@ -240,9 +240,70 @@ main{overflow-x:hidden}
 .meta div{display:flex;justify-content:space-between;font-size:14px}.meta span{color:var(--mute)}
 @keyframes pulse{50%{opacity:.4}}.busy{animation:pulse 1.2s infinite}
 @media(prefers-reduced-motion:reduce){.busy{animation:none}*{transition:none!important}}
+
+/* ---------- movimento ---------- */
+@media (prefers-reduced-motion:no-preference){
+.view:not([hidden]){animation:entra .42s cubic-bezier(.2,.8,.2,1) both}
+.view:not([hidden]) .card,.view:not([hidden]) .mc,.view:not([hidden]) .tile{animation:sobe .5s cubic-bezier(.2,.8,.2,1) both}
+.view:not([hidden]) .card:nth-child(2),.view:not([hidden]) .mc:nth-child(2){animation-delay:.04s}
+.view:not([hidden]) .card:nth-child(3),.view:not([hidden]) .mc:nth-child(3){animation-delay:.08s}
+.view:not([hidden]) .card:nth-child(4),.view:not([hidden]) .mc:nth-child(4){animation-delay:.12s}
+.view:not([hidden]) .mc:nth-child(n+5){animation-delay:.16s}
+button,.mc,.chip{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s,opacity .2s}
+button:active,.mc:active,.chip:active{transform:scale(.96)}
+.mc img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.mc:hover img{transform:scale(1.05)}
+.go.busy{position:relative;color:transparent!important}
+.go.busy::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(0,0,0,.25);border-top-color:#000;animation:gira .7s linear infinite}
+}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes sobe{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes brilho{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.esqueleto{background:linear-gradient(90deg,var(--p2) 0%,var(--p3) 50%,var(--p2) 100%);background-size:200% 100%;animation:brilho 1.4s infinite linear;border-radius:14px}
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;background:rgba(30,30,33,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);color:var(--ink);padding:12px 18px;border-radius:16px;font-weight:500;z-index:200;transition:.35s cubic-bezier(.2,.8,.2,1);max-width:min(92vw,460px);text-align:center;pointer-events:none}
+#toast.on{transform:translate(-50%,0);opacity:1}#toast.err{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}#toast.ok{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+/* player de modelos */
+#pl{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));opacity:0;pointer-events:none;transition:opacity .3s}
+#pl.on{opacity:1;pointer-events:auto}
+#pl .tela{position:relative;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px var(--line);transform:scale(.94);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+#pl.on .tela{transform:none}
+#pl .tela.v{height:min(72vh,(100vw - 32px)*16/9);aspect-ratio:9/16}
+#pl .tela.h{width:min(100%,960px,(72vh)*16/9);aspect-ratio:16/9}
+#pl iframe{width:100%;height:100%;border:0;display:block}
+#pl .tt{text-align:center}#pl .tt b{display:block;font-size:18px;letter-spacing:-.02em}#pl .tt span{color:var(--mute);font-size:13px}
+#pl .acoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#pl .x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--p2);font-size:20px;line-height:1}
+.stage.vivo{padding:0;overflow:hidden;background:#000}
+.stage.vivo iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.stage.vivo>:not(iframe){display:none}
+/* conexões */
+.cx{display:grid;gap:10px}
+.cx-it{border:1px solid var(--line);border-radius:18px;background:var(--p2);overflow:hidden}
+.cx-it>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.cx-it>summary::-webkit-details-marker{display:none}
+.cx-logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;font-weight:800;font-size:15px}
+.cx-tx{flex:1}.cx-tx b{display:block;font-size:15px}.cx-tx span{color:var(--mute);font-size:12.5px}
+.cx-st{font-size:12px;font-weight:600;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--mute);white-space:nowrap}
+.cx-st.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.cx-st.err{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.cx-corpo{padding:0 14px 14px}.cx-corpo a{color:var(--v)}
+/* meus vídeos */
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:22px}
+.vid{background:var(--p1);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.vid video{width:100%;display:block;background:#000;aspect-ratio:16/9}
+.vid .vb{padding:10px 12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.vid .vb b{font-size:14px}.vid .vb span{color:var(--mute);font-size:12px;display:block}
 </style>
 </head>
 <body>
+<div id="pl" aria-hidden="true"><button class="x" type="button" id="pl-x" aria-label="Fechar">×</button>
+ <div class="tt"><b id="pl-n">Modelo</b><span id="pl-f"></span></div>
+ <div class="tela v" id="pl-tela"><iframe id="pl-if" title="Prévia animada" allow="autoplay"></iframe></div>
+ <div class="acoes"><button class="btn" type="button" id="pl-re">↻ Repetir</button><button class="btn" type="button" id="pl-voz">🔊 Voz ligada</button><button class="go" type="button" id="pl-usar" style="width:auto;padding:0 22px">Usar este modelo</button></div>
+</div>
+<div id="toast" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="mg" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="#9179f7"/><stop offset="1" stop-color="#4f3fd2"/></linearGradient>
 <symbol id="mark" viewBox="0 0 100 100"><path fill="url(#mg)" d="M57 3A47 47 0 1 0 97 56 34 34 0 1 1 57 3Z"/><circle fill="url(#mg)" cx="68" cy="37" r="10"/></symbol>
@@ -346,6 +407,7 @@ main{overflow-x:hidden}
     <button class="btn" id="b-srt" disabled>Legendas .srt</button>
     <button class="btn" id="b-txt" disabled>Roteiro .txt</button>
    </div>
+   <button class="go" type="button" id="b-mp4" disabled style="margin-top:12px">Gerar vídeo MP4 com este modelo</button>
    <div class="status" id="c-st"></div>
    <div class="scenes" id="scenes"><div class="empty">Escolha o modelo, escreva o tema e toque em Gerar roteiro.</div></div>
   </div>
@@ -432,7 +494,10 @@ main{overflow-x:hidden}
 
 <!-- PROJECTS -->
 <section class="view" id="v-projects" hidden>
- <div class="head"><div><h1>Meus projetos</h1><p class="sub">Tudo o que você criou fica salvo aqui.</p></div></div>
+ <div class="head"><div><h1>Meus projetos</h1><p class="sub">Seus vídeos prontos e tudo o que você criou.</p></div><button class="btn" type="button" id="vid-at">Atualizar</button></div>
+ <h3 class="ih" style="margin:4px 0 12px">Vídeos prontos</h3>
+ <div id="vids"><div class="empty">Conecte o motor em Configurações › Conexões para ver aqui os vídeos gerados.</div></div>
+ <h3 class="ih" style="margin:8px 0 12px">Roteiros e ideias</h3>
  <div id="plist"></div>
 </section>
 
@@ -474,24 +539,28 @@ main{overflow-x:hidden}
    <p class="note" id="s-msg">Suas chaves ficam salvas só neste aparelho.</p>
   </form>
   <div class="card integ">
-   <h3 class="ih">Integrações</h3>
-   <div class="ic-row">
-    <span class="ic-tile yt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V5M8 9l4-4 4 4"/><path d="M5 14v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span>
-    <div class="ic-tx"><b>YouTube <span class="pill no" id="yt-st">Desconectado</span></b><span>Agende e publique os vídeos no seu canal</span></div>
+   <h3 class="ih">Conexões</h3>
+   <p class="note" style="margin:2px 0 12px">Cada chave é testada na hora. Verde = funcionando.</p>
+   <div class="cx">
+    <details class="cx-it" id="cx-gh"><summary><span class="cx-logo" style="background:#fff;color:#000">GH</span><div class="cx-tx"><b>Motor de vídeo (GitHub)</b><span>Gera os MP4, as capas e publica</span></div><span class="cx-st" id="st-gh">Não conectado</span></summary>
+     <div class="cx-corpo"><label for="gh-repo">Repositório</label><input id="gh-repo" placeholder="usuario/UmbraAI" autocapitalize="none" spellcheck="false">
+      <label for="gh-tok">Token do GitHub</label><input id="gh-tok" type="password" placeholder="github_pat_..." autocomplete="off">
+      <p class="note">Crie em <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com › Tokens</a> com acesso ao repositório e permissão <b>Actions</b> e <b>Contents</b> (ler e escrever).</p>
+      <button class="go" type="button" data-cx="gh">Testar e salvar</button></div></details>
+    <details class="cx-it" id="cx-yt"><summary><span class="cx-logo" style="background:#ff0033;color:#fff">▶</span><div class="cx-tx"><b>YouTube</b><span>Caçar ideias virais e ver o seu canal</span></div><span class="cx-st" id="st-yt">Não conectado</span></summary>
+     <div class="cx-corpo"><label for="yt-key">Chave da API do YouTube</label><input id="yt-key" type="password" placeholder="AIza..." autocomplete="off">
+      <label for="yt-canal">Seu canal (@)</label><input id="yt-canal" placeholder="@seucanal" autocapitalize="none">
+      <p class="note">A publicação automática usa as chaves cadastradas no GitHub (Settings › Secrets › Actions).</p>
+      <button class="go" type="button" data-cx="yt">Testar e salvar</button></div></details>
+    <details class="cx-it" id="cx-el"><summary><span class="cx-logo" style="background:#f2f2f2;color:#000">11</span><div class="cx-tx"><b>ElevenLabs</b><span>Narração natural nos vídeos</span></div><span class="cx-st" id="st-el">Não conectado</span></summary>
+     <div class="cx-corpo"><label for="el-key">Chave da ElevenLabs</label><input id="el-key" type="password" placeholder="sk_..." autocomplete="off">
+      <button class="go" type="button" data-cx="el">Testar e salvar</button></div></details>
+    <details class="cx-it" id="cx-kw"><summary><span class="cx-logo" style="background:#00c46a;color:#fff">K</span><div class="cx-tx"><b>Kiwify</b><span>Vendas e produtos da sua conta</span></div><span class="cx-st" id="st-kw">Não conectado</span></summary>
+     <div class="cx-corpo"><label for="k-id">Client ID</label><input id="k-id" autocomplete="off">
+      <label for="k-sec">Client Secret</label><input id="k-sec" type="password" autocomplete="off">
+      <label for="k-acc">Account ID</label><input id="k-acc" autocomplete="off">
+      <button class="go" type="button" data-cx="kw">Testar e salvar</button></div></details>
    </div>
-   <button class="btn ic-btn" type="button" id="int-yt">Conectar canal</button>
-   <div class="ic-sep"></div>
-   <div class="ic-row">
-    <span class="ic-tile kw"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1.2 10.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8V7a3 3 0 0 1 6 0v1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
-    <div class="ic-tx"><b>Kiwify <span class="pill no" id="kw-st">Desconectado</span></b><span>Venda produtos e libere acessos automaticamente</span></div>
-   </div>
-   <details class="ic-det"><summary class="btn ic-btn">Conectar Kiwify</summary>
-    <label for="k-id">Client ID</label><input id="k-id" autocomplete="off">
-    <label for="k-sec">Client Secret</label><input id="k-sec" type="password" autocomplete="off">
-    <label for="k-acc">Account ID</label><input id="k-acc" autocomplete="off">
-    <button class="go" type="button" id="k-go">Salvar Kiwify</button>
-   </details>
-   <p class="note" id="int-st">As credenciais ficam guardadas no servidor UMBRA, nunca no aparelho.</p>
   </div>
   <div class="card">
    <label for="s-lang">Idioma do app</label>
@@ -519,7 +588,10 @@ const V=['home','creative','ideas','growth','templates','projects','plans','admi
 function show(v){V.forEach(k=>$('v-'+k).hidden=k!==v);
  document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  $('app').classList.remove('open');document.querySelector('main').scrollTop=0;
- if(v==='projects')renderProjects();store.set('v',v);}
+ if(v==='projects'){renderProjects();carregarVideos()}
+ if(v==='creative'&&typeof palcoVivo==='function'&&!playing)palcoVivo(false);
+ if(v!=='creative'){const f=document.getElementById('c-live');if(f)f.src='about:blank';try{tts.stop()}catch(e){}playing=false}
+ store.set('v',v);}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 const openMenu=()=>{if(matchMedia('(max-width:760px)').matches)$('app').classList.toggle('open')};
@@ -549,11 +621,20 @@ async function ask(prompt,onText){
  if(onText)onText(t);return t;
 }
 const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+let toastT=0;
+function toast(msg,tipo){const t=$('toast');t.textContent=msg;t.className='on '+(tipo||'');clearTimeout(toastT);toastT=setTimeout(()=>t.className=tipo||'',3200)}
+window.alert=m=>toast(String(m));
 async function save(name,data,type){
  const blob=data instanceof Blob?data:new Blob([data],{type:type||'text/plain'});
- if(NATIVE&&PL().Filesystem&&PL().Share){
-  try{const w=await PL().Filesystem.writeFile({path:name,data:b64(await blob.arrayBuffer()),directory:'CACHE'});
-   await PL().Share.share({title:name,url:w.uri,dialogTitle:'Salvar ou enviar'});}catch(e){if(!/cancel/i.test(String(e&&e.message)))alert('Não foi possível salvar: '+(e&&e.message||e))}
+ if(NATIVE&&PL().Filesystem){
+  const FS=PL().Filesystem,dados=b64(await blob.arrayBuffer());
+  try{ // 1) salva em Documentos (fica no aparelho)
+   await FS.writeFile({path:'UMBRA/'+name,data:dados,directory:'DOCUMENTS',recursive:true});
+   toast('✓ Salvo em Documentos › UMBRA › '+name,'ok');
+  }catch(e){ // 2) sem permissão: abre o menu de compartilhar (salvar no Drive, WhatsApp, Arquivos…)
+   try{const w=await FS.writeFile({path:name,data:dados,directory:'CACHE'});
+    if(PL().Share)await PL().Share.share({title:name,files:[w.uri],dialogTitle:'Salvar ou enviar'});
+   }catch(e2){if(!/cancel/i.test(String(e2&&e2.message)))toast('Não foi possível salvar: '+(e2&&e2.message||e2),'err')}}
   return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
@@ -570,30 +651,46 @@ function parseScenes(t){const m=t.match(/\[[\s\S]*\]/);if(!m)return null;
  try{return JSON.parse(m[0]).filter(s=>s&&s.narracao).map((s,i)=>({n:i+1,vis:String(s.visual||''),nar:String(s.narracao),sec:Math.max(3,+s.segundos||8)}))}catch(e){return null}}
 function renderScenes(){let t=0;
  $('scenes').innerHTML=scenes.map((s,i)=>{const a=t;t+=s.sec;return `<div class="scene${i===cur?' on':''}" data-i="${i}"><div class="t">${fmt(a)}<br>${s.sec}s</div><div><p>${esc(s.nar)}</p><div class="v">${esc(s.vis)}</div></div></div>`}).join('');
- ['b-play','b-srt','b-txt'].forEach(id=>$(id).disabled=!scenes.length);}
+ ['b-play','b-srt','b-txt','b-mp4'].forEach(id=>$(id).disabled=!scenes.length);}
 $('scenes').onclick=e=>{const el=e.target.closest('.scene');if(!el)return;cur=+el.dataset.i;showScene(cur);renderScenes()};
+function textoCenas(){return scenes.map(x=>({narracao:x.nar,destaque:(x.nar.match(/\d[\d.,]*|[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{4,}/g)||[]).map(w=>w.toLowerCase()).slice(0,2)}))}
+function palcoVivo(tocar){const st=document.querySelector('#v-creative .stage');const m=modeloAtual();
+ st.classList.add('vivo');st.style.aspectRatio=m.f==='shorts'?'9/16':'16/9';if(m.f==='shorts')st.style.maxHeight='70vh';
+ let f=$('c-live');if(!f){f=document.createElement('iframe');f.id='c-live';f.title='Prévia animada';st.appendChild(f)}
+ window.__umbraTexto=tocar&&scenes.length?textoCenas():null;window.__umbraMarca='';
+ f.src=urlModelo(m.id,(tocar?'':'&loop')+'&'+Date.now(),tocar&&scenes.length?textoCenas():null)}
+window.__cenas=l=>{scenes=l;renderScenes()};
 function showScene(i){const s=scenes[i];if(!s)return;$('s-sc').textContent='CENA '+s.n+' / '+scenes.length;$('s-vis').textContent=s.vis;$('s-cap').textContent=s.nar;$('s-prog').style.width=((i+1)/scenes.length*100)+'%'}
 $('c-go').onclick=async e=>{e.preventDefault();const topic=$('c-topic').value.trim();if(!topic)return;
  const tpl=modeloAtual().n+' ('+modeloAtual().c+')',dur=$('c-dur').value,lang=$('c-lang').selectedOptions[0].textContent;
  $('c-go').disabled=true;$('c-go').textContent='Gerando…';$('c-st').className='status busy';$('c-st').textContent='Escrevendo roteiro…';
+ if(!cfg().key||!cfg().model){ // sem chave de IA: roteiro pronto do próprio app (funciona offline)
+  try{const pk=await pacoteIdeia(topic,/seg/.test(dur)?0.75:parseFloat(dur)||1,'','');
+   const fr=pk.rot.split(/(?<=[.!?])\s+/).filter(Boolean);
+   scenes=fr.map((x,i)=>({n:i+1,vis:'',nar:x,sec:Math.max(3,Math.round(x.split(/\s+/).length*.4+1))}));
+   cur=0;renderScenes();showScene(0);addProject('c',topic);palcoVivo(true);playing=true;$('b-stop').disabled=false;
+   $('c-st').className='status ok';$('c-st').textContent=`${scenes.length} cenas prontas. Para roteiros longos e únicos, ligue a IA em Configurações.`;
+  }catch(err){$('c-st').className='status err';$('c-st').textContent=err.message||'Erro ao gerar.'}
+  $('c-go').disabled=false;$('c-go').textContent='Gerar roteiro';return}
  try{const txt=await ask(`Você é roteirista profissional de YouTube. Escreva um roteiro no formato "${tpl}", duração total de ${dur}, em ${lang}, sobre: ${topic}.
 Use apenas fatos verdadeiros. Gancho forte na primeira cena, ritmo de retenção, final com chamada para inscrição.
 Responda SOMENTE com um array JSON: [{"visual":"o que aparece na tela","narracao":"texto falado","segundos":8}]
 A soma de "segundos" deve dar a duração pedida. Cada narração com no máximo 2 frases.`,t=>{$('c-st').textContent='Escrevendo roteiro… '+t.length+' caracteres'});
   const p=parseScenes(txt);if(!p||!p.length)throw {message:'Não consegui ler o roteiro. Tente de novo.'};
-  scenes=p;cur=0;renderScenes();showScene(0);addProject('c',topic);
+  scenes=p;cur=0;renderScenes();showScene(0);addProject('c',topic);palcoVivo(true);playing=true;$('b-stop').disabled=false;
   $('c-st').className='status ok';$('c-st').textContent=`${scenes.length} cenas · ${fmt(scenes.reduce((a,s)=>a+s.sec,0))} de vídeo · legendas prontas`;
  }catch(err){$('c-st').className='status err';$('c-st').textContent=err.message||'Erro ao gerar.'}
  $('c-go').disabled=false;$('c-go').textContent='Gerar roteiro';};
 let stopT=()=>{};const wait=ms=>new Promise(r=>{const t=setTimeout(r,ms);stopT=()=>{clearTimeout(t);r()}});
 async function play(){if(!scenes.length)return;playing=true;$('b-stop').disabled=false;$('b-play').disabled=true;
+ if($('modelos-ok')!==null||true){cur=0;palcoVivo(true);return}
  const lang=$('c-lang').value,voice=$('c-voice').value;
  for(let i=cur;i<scenes.length&&playing;i++){cur=i;showScene(i);renderScenes();
   if(tts){try{await tts.speak(scenes[i].nar,{voice,language:lang})}catch(e){if(e&&e.code==='not_granted'){tts=null;await wait(scenes[i].sec*1000)}else break}}
   else await wait(scenes[i].sec*1000);}
  if(playing)cur=0;playing=false;$('b-stop').disabled=true;$('b-play').disabled=false;}
 $('b-play').onclick=play;
-$('b-stop').onclick=()=>{playing=false;stopT();try{tts&&tts.stop()}catch(e){}};
+$('b-stop').onclick=()=>{playing=false;stopT();try{tts&&tts.stop()}catch(e){}palcoVivo(false);$('b-stop').disabled=true;$('b-play').disabled=false};
 const srt=s=>[Math.floor(s/3600),Math.floor(s%3600/60),Math.floor(s%60)].map(n=>String(n).padStart(2,'0')).join(':')+',000';
 $('b-srt').onclick=()=>{let t=0;save('umbra-legendas.srt',scenes.map((s,i)=>{const a=t;t+=s.sec;return `${i+1}\n${srt(a)} --> ${srt(t)}\n${s.nar}\n`}).join('\n'),'text/plain')};
 $('b-txt').onclick=()=>save('umbra-roteiro.txt',scenes.map(s=>`CENA ${s.n} (${s.sec}s)\nVISUAL: ${s.vis}\nNARRAÇÃO: ${s.nar}\n`).join('\n'),'text/plain');
@@ -707,11 +804,63 @@ function renderMods(){
  $('c-pick-img').src=img(m.id);$('c-pick-n').textContent=m.n;$('c-pick-f').textContent=(m.f==='shorts'?'Shorts 9:16':'Vídeo longo 16:9')+' · '+m.c;
 }
 function escolher(id){modSel=id;store.set('mod',id);const m=modeloAtual();
- $('c-topic').value=m.ex;$('c-dur').value=m.f==='shorts'?'45 segundos':'5 min';renderMods();show('creative')}
-document.addEventListener('click',e=>{const b=e.target.closest('.mc');if(b)escolher(b.dataset.id)});
+ $('c-topic').value=m.ex;$('c-dur').value=m.f==='shorts'?'45 segundos':'5 min';renderMods();show('creative');toast('Modelo '+m.n+' selecionado','ok')}
+document.addEventListener('click',e=>{const b=e.target.closest('.mc');if(b)abrirPlayer(b.dataset.id)});
 $('f-fmt').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;fFmt=b.dataset.f;$('f-fmt').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));renderMods()};
 $('f-cat').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;fCat=b.dataset.c;$('f-cat').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));renderMods()};
 $('c-pick').onclick=()=>show('templates');
+
+/* ---------- gerar o MP4 no motor e ver os vídeos prontos ---------- */
+const ghH=tok=>({Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'});
+$('b-mp4').onclick=async()=>{const pa=store.get('piloto',{}),b=$('b-mp4');
+ if(!pa.repo||!pa.tok){toast('Conecte o motor em Configurações › Conexões.','err');show('settings');$('cx-gh').open=true;return}
+ const m=modeloAtual(),rot=scenes.map(x=>x.nar).join(' ');
+ b.classList.add('busy');b.disabled=true;
+ try{const r=await fetch(`https://api.github.com/repos/${pa.repo}/actions/workflows/gerar-video.yml/dispatches`,{method:'POST',headers:ghH(pa.tok),
+   body:JSON.stringify({ref:'main',inputs:{roteiro:rot.slice(0,60000),modelo:m.id,formato:m.f==='shorts'?'shorts':'longo'}})});
+  if(r.status!==204)throw r.status===401?'Token inválido.':r.status===404?'Motor não encontrado no repositório.':'Erro '+r.status;
+  toast('✓ Vídeo na fila! Fica pronto em uns 5 minutos em Meus projetos.','ok');addProject('c',$('c-topic').value||m.n);
+ }catch(err){toast(typeof err==='string'?err:'Sem conexão com o GitHub.','err')}
+ b.classList.remove('busy');b.disabled=false};
+async function carregarVideos(){const pa=store.get('piloto',{}),box=$('vids');
+ if(!pa.repo||!pa.tok){box.innerHTML='<div class="empty">Conecte o motor em Configurações › Conexões para ver aqui os vídeos gerados.</div>';return}
+ box.innerHTML='<div class="vids">'+'<div class="esqueleto" style="height:190px"></div>'.repeat(3)+'</div>';
+ try{const [rel,runs]=await Promise.all([
+   fetch(`https://api.github.com/repos/${pa.repo}/releases?per_page=30`,{headers:ghH(pa.tok)}).then(r=>r.json()),
+   fetch(`https://api.github.com/repos/${pa.repo}/actions/runs?per_page=10&status=in_progress`,{headers:ghH(pa.tok)}).then(r=>r.json()).catch(()=>({}))]);
+  const itens=[];
+  for(const r of (Array.isArray(rel)?rel:[]))for(const a of r.assets||[])if(/\.(mp4|jpg|png|pdf)$/i.test(a.name))itens.push({n:a.name,u:a.browser_download_url,t:r.published_at||r.created_at,tipo:a.name.split('.').pop().toLowerCase()});
+  const fila=(runs.workflow_runs||[]).filter(x=>/v[ií]deo|f[aá]brica|canal|narra/i.test(x.name));
+  box.innerHTML=(fila.length?`<div class="status busy" style="margin-bottom:12px">${fila.length} vídeo(s) sendo produzido(s) agora…</div>`:'')+
+   (itens.length?'<div class="vids">'+itens.slice(0,24).map(v=>`<div class="vid">${v.tipo==='mp4'?`<video src="${esc(v.u)}" controls preload="none" playsinline></video>`:v.tipo==='pdf'?`<div style="aspect-ratio:16/9;display:grid;place-items:center;background:var(--p2);font-size:40px">📘</div>`:`<img src="${esc(v.u)}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block">`}
+    <div class="vb"><div><b>${esc(v.n.replace(/\.[^.]+$/,''))}</b><span>${new Date(v.t).toLocaleDateString('pt-BR')}</span></div><a class="btn" href="${esc(v.u)}" target="_blank" rel="noopener">Baixar</a></div></div>`).join('')+'</div>'
+   :'<div class="empty">Nenhum vídeo ainda. No Creative Studio, gere o roteiro e toque em "Gerar vídeo MP4".</div>');
+ }catch(e){box.innerHTML='<div class="empty">Não consegui falar com o GitHub agora. Toque em Atualizar.</div>'}}
+$('vid-at').onclick=carregarVideos;
+
+/* ---------- player animado dos modelos (o modelo de verdade, dentro do app) ---------- */
+let plTexto=null,plMod=null,plVoz=store.get('plvoz',true),plAlvo=null;
+const urlModelo=(id,extra,texto)=>'modelos/'+ARQ[id]+'.html?'+Date.now()+'#app'+(extra||'')+(texto?'&d='+encodeURIComponent(JSON.stringify({t:texto,m:''})):'');
+function abrirPlayer(id,texto,titulo){const m=MODS.find(x=>x.id===id);plMod=id;
+ window.__umbraTexto=texto||null;window.__umbraMarca='';
+ $('pl-n').textContent=titulo||m.n;$('pl-f').textContent=(m.f==='shorts'?'Shorts 9:16':'Vídeo longo 16:9')+' · '+m.c;
+ $('pl-tela').className='tela '+(m.f==='shorts'?'v':'h');plAlvo=$('pl-if');plTexto=texto||null;plAlvo.src=urlModelo(id,'&'+Date.now(),plTexto);
+ $('pl-voz').textContent=plVoz?'🔊 Voz ligada':'🔇 Sem voz';$('pl-usar').hidden=!!texto;
+ $('pl').classList.add('on');$('pl').setAttribute('aria-hidden','false')}
+function fecharPlayer(){$('pl').classList.remove('on');$('pl').setAttribute('aria-hidden','true');try{tts.stop()}catch(e){}setTimeout(()=>{if(!$('pl').classList.contains('on'))$('pl-if').src='about:blank'},300);plAlvo=null}
+$('pl-x').onclick=fecharPlayer;
+$('pl-re').onclick=()=>{try{tts.stop()}catch(e){}$('pl-if').src=urlModelo(plMod,'&'+Date.now(),plTexto)};
+$('pl-voz').onclick=()=>{plVoz=!plVoz;store.set('plvoz',plVoz);$('pl-voz').textContent=plVoz?'🔊 Voz ligada':'🔇 Sem voz';if(!plVoz)try{tts.stop()}catch(e){}};
+$('pl-usar').onclick=()=>{const id=plMod;fecharPlayer();escolher(id)};
+// o modelo avisa cada cena: a voz fala a frase no mesmo tempo
+window.addEventListener('message',e=>{const d=e.data||{};if(!d.umbra)return;
+ const deste=(plAlvo&&e.source===plAlvo.contentWindow)||(e.source===($('c-live')||{}).contentWindow);
+ if(!deste)return;
+ if(d.umbra==='cena'){if(e.source===($('c-live')||{}).contentWindow){cur=d.k;renderScenes();$('s-prog').style.width=((d.k+1)/d.n*100)+'%'}
+  const falar=plAlvo&&e.source===plAlvo.contentWindow?plVoz:playing;
+  if(falar&&d.texto){try{tts.stop()}catch(x){}tts.speak(d.texto,{voice:$('c-voice').value,language:$('c-lang').value}).catch(()=>{})}}
+ if(d.umbra==='fim'&&e.source===($('c-live')||{}).contentWindow){playing=false;$('b-stop').disabled=true;$('b-play').disabled=false}});
+
 renderMods();
 
 /* ---------- contas (dev) ---------- */
@@ -740,19 +889,39 @@ $('acc').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;con
 $('a-rec').onclick=carregarContas;
 document.querySelector('#nav [data-v=admin]').addEventListener('click',carregarContas);
 
-/* ---------- integrações do cliente ---------- */
-$('int-yt').onclick=()=>{const se=store.get('sessao',null);
- if(!srvUrl()||!se||!se.token){$('int-st').textContent='Para conectar o YouTube, entre com uma conta do servidor UMBRA.';return}
- window.open(srvUrl()+'/oauth/youtube?sessao='+encodeURIComponent(se.token),'_blank')};
-async function statusInteg(){
- try{const e=await api('/api/eu');
-  $('yt-st').className='pill '+(e.youtube?'ok':'no');$('yt-st').textContent=e.youtube?'Conectado':'Desconectado';
-  $('kw-st').className='pill '+(e.kiwify?'ok':'no');$('kw-st').textContent=e.kiwify?'Conectado':'Desconectado';
- }catch(err){}}
-document.querySelector('#nav [data-v=settings]').addEventListener('click',statusInteg);
-$('k-go').onclick=async()=>{$('int-st').textContent='Conferindo com a Kiwify…';
- try{await api('/api/integracoes/kiwify',{client_id:$('k-id').value.trim(),client_secret:$('k-sec').value.trim(),account_id:$('k-acc').value.trim()});$('int-st').textContent='Kiwify conectada.';$('k-sec').value='';statusInteg()}
- catch(err){$('int-st').textContent=String(err)}};
+/* ---------- conexões (testadas direto, sem servidor) ---------- */
+const CX=store.get('cx',{});
+const cxSet=(k,ok,txt)=>{const e=$('st-'+k);e.className='cx-st '+(ok===true?'ok':ok===false?'err':'');e.textContent=txt};
+function cxLoad(){const pa=store.get('piloto',{});$('gh-repo').value=pa.repo||'';$('gh-tok').value=pa.tok||'';
+ $('yt-key').value=CX.yt||'';$('yt-canal').value=CX.ytCanal||'';$('el-key').value=CX.el||'';
+ $('k-id').value=CX.kid||'';$('k-sec').value=CX.ksec||'';$('k-acc').value=CX.kacc||'';
+ for(const k of ['gh','yt','el','kw'])if(CX['ok_'+k])cxSet(k,true,CX['ok_'+k])}
+const getJ=async(u,o)=>{const r=await fetch(u,o);let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw r.status;return j};
+const TESTES={
+ gh:async()=>{const repo=$('gh-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,''),tok=$('gh-tok').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!tok)throw 'Preencha o repositório (usuario/nome) e o token.';
+  const j=await getJ('https://api.github.com/repos/'+repo,{headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'}}).catch(c=>{throw c===401?'Token inválido.':c===404?'Repositório não encontrado ou sem acesso.':'GitHub respondeu '+c});
+  if(j.permissions&&!j.permissions.push)throw 'O token não tem permissão de escrita.';
+  store.set('piloto',Object.assign(store.get('piloto',{}),{repo,tok}));return j.full_name},
+ yt:async()=>{const key=$('yt-key').value.trim(),canal=$('yt-canal').value.trim().replace(/^@?/,'@');if(!key)throw 'Cole a chave da API do YouTube.';
+  const j=await getJ('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&forHandle='+encodeURIComponent(canal.length>1?canal:'@YouTube')+'&key='+key).catch(c=>{throw c===400||c===403?'Chave inválida ou API do YouTube desativada.':'YouTube respondeu '+c});
+  CX.yt=key;CX.ytCanal=canal.length>1?canal:'';const c=(j.items||[])[0];
+  if(CX.ytCanal&&!c)throw 'Chave ok, mas o canal '+canal+' não foi encontrado.';
+  return CX.ytCanal?c.snippet.title+' · '+(+c.statistics.subscriberCount).toLocaleString('pt-BR')+' inscritos':'Chave ok'},
+ el:async()=>{const key=$('el-key').value.trim();if(!key)throw 'Cole a chave da ElevenLabs.';
+  const j=await getJ('https://api.elevenlabs.io/v1/user/subscription',{headers:{'xi-api-key':key}}).catch(c=>{throw c===401?'Chave inválida.':'ElevenLabs respondeu '+c});
+  CX.el=key;return (j.tier||'ok')+' · '+((j.character_limit||0)-(j.character_count||0)).toLocaleString('pt-BR')+' caracteres'},
+ kw:async()=>{const id=$('k-id').value.trim(),sec=$('k-sec').value.trim(),acc=$('k-acc').value.trim();if(!id||!sec||!acc)throw 'Preencha os 3 campos da Kiwify.';
+  const j=await getJ('https://public-api.kiwify.com/v1/oauth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'client_id='+encodeURIComponent(id)+'&client_secret='+encodeURIComponent(sec)}).catch(c=>{throw c===401||c===400?'Client ID ou Secret errado.':'Kiwify respondeu '+c});
+  if(!j.access_token)throw 'A Kiwify não devolveu o acesso.';
+  CX.kid=id;CX.ksec=sec;CX.kacc=acc;CX.kwTok=j.access_token;return 'Conta '+acc.slice(0,6)+'…'}
+};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-cx]');if(!b)return;const k=b.dataset.cx;
+ b.classList.add('busy');b.disabled=true;cxSet(k,null,'Testando…');
+ try{const r=await TESTES[k]();CX['ok_'+k]=r;store.set('cx',CX);cxSet(k,true,'Conectado');toast('✓ '+r,'ok');b.closest('details').open=false}
+ catch(err){const m=typeof err==='string'?err:'Sem internet ou serviço fora do ar.';delete CX['ok_'+k];store.set('cx',CX);cxSet(k,false,'Erro');toast(m,'err')}
+ b.classList.remove('busy');b.disabled=false});
+cxLoad();
 
 /* ---------- ideias ---------- */
 const FMT={
@@ -911,5 +1080,6 @@ renderMods();
 const sv=store.get('v','home');if(V.includes(sv))show(sv);
 }
 </script>
+
 </body>
 </html>
