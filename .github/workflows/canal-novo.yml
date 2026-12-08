@@ -1,0 +1,48 @@
+name: Criar canal completo
+
+on:
+  workflow_dispatch:
+    inputs:
+      nicho:
+        description: "e se | dinheiro | sobrevivencia"
+        default: "e se"
+      idioma:
+        description: "pt | en | es"
+        default: "pt"
+
+permissions:
+  contents: write
+
+jobs:
+  canal:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restaurar fontes e imagens
+        working-directory: .
+        run: python3 tools/restaurar.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar ferramentas e a fonte Anton
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-inter libcairo2-dev pkg-config
+          mkdir -p ~/.local/share/fonts
+          curl -sL -o ~/.local/share/fonts/Anton-Regular.ttf https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf
+          fc-cache -f
+          pip install -q -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Nome, descrição, playlists, 10 vídeos, avatar, banner e capas
+        env:
+          UMBRA_API_KEY: ${{ secrets.UMBRA_API_KEY }}
+        run: python -m umbra_motor.canal "${{ github.event.inputs.nicho }}" --idioma ${{ github.event.inputs.idioma }} --capas -o ../canal
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: canal-${{ github.run_number }}
+          name: Canal pronto ${{ github.run_number }}
+          prerelease: true
+          files: canal/*

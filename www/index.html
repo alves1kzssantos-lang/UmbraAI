@@ -396,6 +396,14 @@ main{overflow-x:hidden}
    <p class="status" id="pa-st"></p>
   </div>
   <div class="card">
+   <h3 class="ih">Criar canal completo</h3>
+   <p class="note" style="margin:4px 0 6px">Nome, @, descrição com SEO, playlists, 10 vídeos com título e capa no estilo dos canais "E se" gringos, avatar e banner. Sai pronto em Releases no GitHub.</p>
+   <label for="cn-nicho">Nicho</label><select id="cn-nicho"><option value="e se">E se... (vidas alternativas)</option><option value="dinheiro">Dinheiro e riqueza</option><option value="sobrevivencia">Sobrevivência</option></select>
+   <label for="cn-idioma">Idioma do canal</label><select id="cn-idioma"><option value="pt">Português</option><option value="en">Inglês (gringa)</option><option value="es">Espanhol</option></select>
+   <button class="go" type="button" id="cn-go">Criar canal</button>
+   <p class="status" id="cn-st"></p>
+  </div>
+  <div class="card">
    <h3 class="ih">Nota do gancho</h3>
    <label for="g-gancho">Primeira frase do vídeo</label>
    <textarea id="g-gancho" rows="2">Imagine acordar amanhã com 10 milhões de reais na conta.</textarea>
@@ -807,6 +815,16 @@ $('pa-go').onclick=async()=>{
   else{const j=await r.json().catch(()=>({}));throw r.status===401?'Token inválido.':r.status===404?'Repositório ou fábrica não encontrados.':(j.message||'Erro '+r.status)}
  }catch(err){$('pa-st').className='status err';$('pa-st').textContent=typeof err==='string'?err:'Sem conexão com o GitHub.'}
  $('pa-go').disabled=false};
+$('cn-go').onclick=async()=>{
+ const pa=store.get('piloto',{}),repo=pa.repo,tok=pa.tok,st=$('cn-st');
+ if(!repo||!tok){st.className='status err';st.textContent='Preencha antes o repositório e o token no Piloto automático e toque nele uma vez.';return}
+ $('cn-go').disabled=true;st.className='status busy';st.textContent='Criando o canal…';
+ try{
+  const r=await fetch(`https://api.github.com/repos/${repo}/actions/workflows/canal-novo.yml/dispatches`,{method:'POST',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{nicho:$('cn-nicho').value,idioma:$('cn-idioma').value}})});
+  if(r.status===204){st.className='status ok';st.textContent='Pronto. Em uns 5 minutos o canal (avatar, banner, capas e textos) aparece em Releases no GitHub.'}
+  else{const j=await r.json().catch(()=>({}));throw r.status===401?'Token inválido.':r.status===404?'Repositório não encontrado.':(j.message||'Erro '+r.status)}
+ }catch(err){st.className='status err';st.textContent=typeof err==='string'?err:'Sem conexão com o GitHub.'}
+ $('cn-go').disabled=false};
 $('i-txt').addEventListener('input',()=>{formatoPronto=null;$('fprontos').querySelectorAll('.mc').forEach(x=>x.classList.remove('on'))});
 $('i-sug').innerHTML=SUG.map(t=>`<button type="button" class="chip">${esc(t)}</button>`).join('');
 $('i-sug').onclick=e=>{const b=e.target.closest('.chip');if(b){$('i-txt').value=b.textContent;$('i-go').click()}};
