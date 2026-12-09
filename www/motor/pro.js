@@ -40,10 +40,10 @@
   U.boneco.mistura = function (chave, nome, pose) {
     if (U._aux) return pose; // quadro auxiliar da dissolução: não mexe na memória
     const T = U._t || 0; let m = MEM[chave];
-    if (!m || T < m.t - 0.5) m = MEM[chave] = { nome, t0: T, de: null, ult: pose, t: T };
+    if (!m || T < m.t - 0.001 || T > m.t + 1) m = MEM[chave] = { nome, t0: T, de: null, ult: pose, t: T }; // voltou no tempo ou pulou: sem mistura
     if (m.nome !== nome) { m.de = m.ult; m.nome = nome; m.t0 = T; }
     let out = pose;
-    if (m.de) { const k = Math.min(1, (T - m.t0) / 0.32), e = k * k * (3 - 2 * k); if (k >= 1) m.de = null; else { out = {}; for (const a in pose) out[a] = (m.de[a] ?? pose[a]) + (pose[a] - (m.de[a] ?? pose[a])) * e; } }
+    if (m.de) { const k = Math.max(0, Math.min(1, (T - m.t0) / 0.32)), e = k * k * (3 - 2 * k); if (k >= 1) m.de = null; else { out = {}; for (const a in pose) out[a] = (m.de[a] ?? pose[a]) + (pose[a] - (m.de[a] ?? pose[a])) * e; } }
     m.ult = out; m.t = T; return out;
   };
 

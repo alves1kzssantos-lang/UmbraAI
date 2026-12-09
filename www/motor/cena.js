@@ -60,7 +60,7 @@
 
   function boneco(ctx, tema, x, chao, s, poseNome, tempo, emocao, olhar, falando, espelho = false, traje = null) {
     let pose = U.boneco.pose_animada(poseNome, tempo);
-    if (U.boneco.mistura) pose = U.boneco.mistura((traje && traje.nome || 'b') + (espelho ? 'e' : 'd') + Math.round(x / 50), poseNome, pose);
+    if (U.boneco.mistura) pose = U.boneco.mistura((traje && traje.nome || 'b') + (espelho ? 'e' : 'd'), poseNome, pose);
     const pernas = traje ? U.personagem.COXA + U.personagem.CANELA : U.boneco.COXA + U.boneco.CANELA;
     const y = chao - pernas * s * 0.97 + U.boneco.pulo(poseNome, tempo) * s;
     if (emocao == null) emocao = U.boneco.EMOCAO_POR_POSE[poseNome] || 'neutro';
@@ -213,7 +213,7 @@
     }
     if (U.impacto) { const [tx, ty] = U.impacto.tremor(cena, tempo); if (tx || ty) ctx.translate(tx, ty); } // Motor 2: tremor no impacto
     if (U.extras) U.extras.tremor(ctx, cena, tempo, opcoes);
-    U._legPro = opcoes && (opcoes.legenda === 'pro' || opcoes._pro); U._t = tempo + (cena._inicio || 0);
+    U._legPro = !!opcoes && opcoes.legenda !== false && (opcoes.legenda === 'pro' || opcoes._pro); U._t = tempo + (cena._inicio || 0);
     desenharCena(ctx, tema, cena, tempo, W, H, shorts);
     if (U.extras) U.extras.particulas(ctx, cena, tempo, W, H, opcoes);
     ctx.restore(); ctx.alpha(1);

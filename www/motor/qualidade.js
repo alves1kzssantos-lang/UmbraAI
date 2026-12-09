@@ -13,10 +13,11 @@
     const rel = { ok: [], corrigido: [], aviso: [] }, n = cenas.length, shorts = o.formato !== 'longo';
     if (!n) { rel.aviso.push('Roteiro vazio: nenhuma cena para gerar.'); return rel; }
     // 1. cenário repetido demais (mais de 2 seguidas, ou mais de 45% do vídeo)
+    if (o.editado) { rel.ok.push('Cenários do jeito que você montou no Estúdio'); }
     let fix = 0; const cont = {};
     for (let i = 0; i < n; i++) {
       const c = cenas[i]; if (!c._cenario) continue;
-      if (c._fixo) { cont[c._cenario] = (cont[c._cenario] || 0) + 1; continue; }
+      if (c._fixo || o.editado) { cont[c._cenario] = (cont[c._cenario] || 0) + 1; continue; }
       if (i >= 2 && cenas[i - 1]._cenario === c._cenario && cenas[i - 2]._cenario === c._cenario) {
         const op = (o.mundo && o.mundo.length > 1 ? o.mundo : ALT).filter(x => x !== c._cenario && U.cenarios && (U.cenarios.CATALOGO ? U.cenarios.CATALOGO[x] : true));
         if (op.length) { c._cenario = op[i % op.length]; fix++; }
@@ -25,13 +26,13 @@
     }
     const topo = Object.entries(cont).sort((a, b) => b[1] - a[1])[0];
     if (fix) rel.corrigido.push(`${fix} cena(s) com o mesmo cenário em sequência ganharam outro cenário.`);
-    if (topo && n >= 6 && topo[1] / n > 0.45 && !(o.mundo && o.mundo.length === 1)) {
+    if (!o.editado && topo && n >= 6 && topo[1] / n > 0.45 && !(o.mundo && o.mundo.length === 1)) {
       const alvo = Math.ceil(topo[1] - n * 0.4), alt = (o.mundo && o.mundo.length > 1 ? o.mundo : ALT).filter(x => x !== topo[0]); let troca = 0, k = 0;
       cenas.forEach((c, i) => { if (troca >= alvo || c._cenario !== topo[0] || i === 0 || c._fixo) return; if (k++ % 2 === 0) return;
         const prev = cenas[i - 1] && cenas[i - 1]._cenario, nx = cenas[i + 1] && cenas[i + 1]._cenario, op = alt.filter(x => x !== prev && x !== nx);
         if (op.length) c._cenario = op[troca % op.length]; else { c._espelho = !c._espelho; c._zoomExtra = 1.12; } troca++; });
       if (troca) rel.corrigido.push(`O cenário "${topo[0]}" aparecia em ${Math.round(topo[1] / n * 100)}% do vídeo; ${troca} cena(s) foram variadas.`); else rel.ok.push('Cenários variados');
-    } else rel.ok.push('Cenários variados');
+    } else if (!o.editado) rel.ok.push('Cenários variados');
     // 2. cena vazia (sem personagem, objeto, layout nem texto)
     let vaz = 0;
     cenas.forEach(c => { const temTexto = (c.texto || c.nar || '').trim().length > 0; if (!c.layout && !c.objeto && !c.pose && !temTexto) { c.pose = 'falando'; c.objeto = c.objeto || 'interrogacao'; vaz++; } });
@@ -78,11 +79,12 @@
     };
   }
 
-  function arquivo(rel, r, duracaoEsperada) {
+  function arquivo(rel, r, audioDur, voz) {
     if (!r || !r.blob || r.blob.size < 40000) rel.aviso.push('O arquivo do vídeo saiu pequeno demais: pode ter falhado.');
     else rel.ok.push(`Arquivo MP4 ok (${(r.blob.size / 1e6).toFixed(1)} MB)`);
-    if (duracaoEsperada && Math.abs((r.duracao || 0) - duracaoEsperada) > 0.6) rel.aviso.push('A duração final não bate com o plano de cenas.');
-    else rel.ok.push('Áudio, cenas e legenda sincronizados');
+    if (audioDur != null && Math.abs(audioDur - (r.duracao || 0)) > 0.25) rel.aviso.push(`O áudio (${audioDur.toFixed(1)} s) e o vídeo (${(r.duracao || 0).toFixed(1)} s) têm durações diferentes.`);
+    else if (voz && Math.abs(voz.voz - voz.falas) > 0.4) rel.aviso.push(`A narração (${voz.voz.toFixed(1)} s) não bate com as cenas faladas (${voz.falas.toFixed(1)} s).`);
+    else rel.ok.push(voz ? 'Narração, cenas e legenda sincronizadas' : 'Áudio, cenas e legenda sincronizados');
     return rel;
   }
   function resumo(rel) {

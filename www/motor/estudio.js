@@ -54,14 +54,15 @@
       progresso('Gravando a narração', 0);
       const faladas = cenas.filter(c => !c._semVoz);
       const r = await U.voz.narrar(faladas.map(c => c.texto), { chave: o.eleven.chave, vozId: o.eleven.vozId || U.voz.VOZ_PADRAO, sr, progresso: k => progresso('Gravando a narração', k) });
-      r.duracoes.forEach((d, i) => { faladas[i].duracao = Math.max(1.2, d); });
+      r.duracoes.forEach((d, i) => { faladas[i].duracao = Math.max(0.3, d); }); // duração exata da fala: a voz toca contínua, sem folga
       voz = r.buffer;
     }
     const serie = o.serie === true ? { dia: 1, total: 100, barras: { fome: 0.62, sede: 0.35, energia: 0.8 } } : o.serie;
     U.cena.aplicarEstilo(cenas, { estilo: o.estilo || 'cartoon', cenario: o.cenarioFixo || null, cenarioPadrao: o.cenario || null, elenco: o.elenco || ['heroi', 'amigo'], dia: serie && serie.dia, totalDias: serie && serie.total, barras: serie && serie.barras });
     if (Array.isArray(o.ajustes)) U.cena.ajustar(cenas, voz ? o.ajustes.map(a => a && { ...a, duracao: undefined }) : o.ajustes); // com voz, a duração vem da narração
     cenas.forEach(c => { if (c.layout === 'decisao') { c._semLegenda = true; if (!voz) c.duracao = Math.max(c.duracao, 4.2); } });
-    const qc = U.qualidade ? U.qualidade.plano(cenas, { formato: shorts ? 'shorts' : 'longo', mundo: Array.isArray(o.cenario) ? o.cenario : null }) : null, qm = U.qualidade ? U.qualidade.monitor() : null;
+    const qc = U.qualidade ? U.qualidade.plano(cenas, { formato: shorts ? 'shorts' : 'longo', mundo: Array.isArray(o.cenario) ? o.cenario : null, editado: Array.isArray(o.cenas) }) : null, qm = U.qualidade ? U.qualidade.monitor() : null;
+    U.cena.ajustar(cenas, []); // refaz _inicio/_palavras depois de qualquer mudança de duração
     const duracao = cenas.reduce((a, c) => a + c.duracao, 0);
 
     let audio = null;
@@ -129,7 +130,8 @@
     });
     U._falaAgora = null;
     progresso('Pronto', 1);
-    let qualidade = null; if (qc) { qm.relatorio(qc); U.qualidade.arquivo(qc, { blob, duracao }, cenas.reduce((x, c) => x + c.duracao, 0)); qualidade = { ...qc, resumo: U.qualidade.resumo(qc) }; }
+    let qualidade = null; if (qc) { qm.relatorio(qc); U.qualidade.arquivo(qc, { blob, duracao }, audio && audio.duration ? audio.duration - 0.3 : null, // a mixagem tem 0,3 s de cauda de propósito
+      voz && voz.duration ? { voz: voz.duration, falas: cenas.filter(c => !c._semVoz).reduce((x, c) => x + c.duracao, 0) } : null); qualidade = { ...qc, resumo: U.qualidade.resumo(qc) }; }
     return { qualidade, blob, duracao, fps, cenas: cenas.length, plano: cenas.map(c => ({ cenario: c._cenario, layout: c.layout || null, objeto: c.objeto || null, texto: c.nar || c.texto || '' })), largura: canvas.width, altura: canvas.height, comVoz: !!voz };
   }
 

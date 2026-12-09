@@ -8,7 +8,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const WWW = path.resolve(__dirname, '../../www'), HD = process.argv.includes('--hd');
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ttf': 'font/ttf', '.jpg': 'image/jpeg', '.png': 'image/png', '.m4a': 'audio/mp4', '.json': 'application/json' };
-const CASOS = [
+const CASOS = process.argv.includes('--um') ? [['ese_moletom', 'neutro', 'E se a internet acabasse amanhã?']] : [
   ['ese_moletom', 'dinamico', 'E se a internet acabasse amanhã?'],
   ['niveis', 'neutro', 'Sua vida em cada nível de salário no Brasil'],
   ['milionario', 'sticker', 'Como ele saiu do zero e ficou milionário'],

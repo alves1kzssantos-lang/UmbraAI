@@ -715,6 +715,7 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
 .guia .barra button{background:none;border:0;color:var(--mute);font-size:13px;padding:0 4px}
 @keyframes enche{to{width:100%}}
 
+.pn-realc{margin-bottom:14px}.pn-rk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.pn-rk small{display:block;color:var(--mute);font-size:11.5px}.pn-rk span{font-size:clamp(16px,5vw,22px);white-space:nowrap;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.pn-dica{display:block;color:var(--mute);margin-top:8px;font-size:12px}
 /* ===== Refinamento visual (mais respiro, menos borda) ===== */
 :root{--p1:#0b0b0d;--p2:#141417;--p3:#1d1d21;--line:rgba(255,255,255,.065)}
 .head{margin-bottom:26px}.head h1{letter-spacing:-.04em}
@@ -1304,7 +1305,7 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
        <div class="passo"><span class="n">2</span><p>Em <b>URIs de redirecionamento</b> cole <kbd>https://developers.google.com/oauthplayground</kbd></p></div>
        <div class="passo"><span class="n">3</span><p>Em <kbd>Tela de consentimento</kbd> toque em <b>Publicar app</b> (senão o acesso expira em 7 dias)</p></div>
        <div class="passo"><span class="n">4</span><p>No <b>OAuth Playground</b>: engrenagem ⚙ › <b>Use your own OAuth credentials</b> › cole o Client ID e o Secret</p></div>
-       <div class="passo"><span class="n">5</span><p>Escolha <kbd>YouTube Data API v3</kbd> › marque <b>youtube</b> e <b>youtube.upload</b> › <b>Authorize</b> com a conta do canal</p></div>
+       <div class="passo"><span class="n">5</span><p>Escolha <kbd>YouTube Data API v3</kbd> › marque <b>youtube</b> e <b>youtube.upload</b>. Para o Painel com dados reais, em <kbd>YouTube Analytics API v2</kbd> marque também <b>yt-analytics.readonly</b> e <b>yt-analytics-monetary.readonly</b> › <b>Authorize</b> com a conta do canal</p></div>
        <div class="passo"><span class="n">6</span><p>Toque em <b>Exchange authorization code for tokens</b> e copie o <b>Refresh token</b></p></div>
        <span class="cursor"></span></div><div class="barra"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><button type="button" data-g="pausa">❚❚</button></div></div>
       <p class="note" style="margin:0 0 6px"><a href="https://developers.google.com/oauthplayground" target="_blank" rel="noopener">Abrir o OAuth Playground ›</a></p>
@@ -2542,7 +2543,7 @@ function htmlItem(it){const c=canalDe(it.canal),pr=it.st==='produzindo',q=it.qua
   :pr?`<button type="button" data-a="parar">Parar</button>`:`<button type="button" data-a="ver">▶ Ver</button>${it.yt?`<button type="button" data-a="abrir">Abrir no YouTube</button>`:''}<button type="button" data-a="del">Remover</button>`;
  return `<div class="up-i" data-id="${esc(it.id)}"><div class="th">${it.st==='ideia'||pr||it.st==='erro'?(it.ref&&it.ref.th&&/^https:\/\//.test(it.ref.th)?`<img src="${esc(it.ref.th)}" alt="" loading="lazy"><span class="rc">${pr?'⏳ ':'↻ '}${it.ref.x?fx(it.ref.x):'recriar'}</span>`:pr?'⏳':it.ref&&it.ref.x?`<small style="font:800 13px Inter;color:#30d158">${fx(it.ref.x)}</small>`:'💡'):''}</div>
   <div><b>${esc((it.seo&&it.seo.titulo)||it.tema)}</b>${it.ref&&it.ref.canal&&!it.seo?`<small>Inspirado em ${esc(it.ref.canal)}${it.ref.views?' · '+nfmt(it.ref.views)+' views':''}</small>`:''}<small><span class="up-st ${it.st}">${ROT_ST[it.st]}</span>${esc(c?c.nome:'Automático')}${it.dur?' · '+durF(Math.round(it.dur)):''}${it.mb?' · '+it.mb+' MB':''}${q?' · 📅 '+q:''}</small>
-  ${pr?`<div class="up-bar"><i style="width:${Math.round((it.prog||0)*100)}%"></i></div><small>${esc(it.etapa||'Começando…')}</small>`:''}${it.st==='erro'?`<small style="color:var(--bad)">${esc(it.erro||'')}</small>`:''}${it.qc&&it.st==='pronto'?`<small style="color:#30d158">${esc(it.qc)}</small>`:''}${it.qc&&it.st==='pronto'?`<small style="color:#30d158">${esc(it.qc)}</small>`:''}
+  ${pr?`<div class="up-bar"><i style="width:${Math.round((it.prog||0)*100)}%"></i></div><small>${esc(it.etapa||'Começando…')}</small>`:''}${it.st==='erro'?`<small style="color:var(--bad)">${esc(it.erro||'')}</small>`:''}${it.qc&&it.st==='pronto'?`<small style="color:#30d158">${esc(it.qc)}</small>`:''}
   <div class="up-bt">${bts}</div></div></div>`}
 async function capaItem(el,it){if(!['pronto','agendado','enviado'].includes(it.st))return;let u=FILA.urls[it.id];
  if(!u){const b=await IDB.get('t'+it.id);if(!b)return;u=FILA.urls[it.id]=URL.createObjectURL(b)}const th=el.querySelector('.th');if(th)th.style.backgroundImage=`url("${u}")`}
@@ -2639,13 +2640,13 @@ function grafico(pts){const cv=$('pn-c'),dpr=Math.min(2,devicePixelRatio||1),w=c
  pts.forEach((p,i)=>{const x=pl+i*bw+bw*0.15,bh=p.ok?(h-pt-pb)*p.v/max:0;g.fillStyle=p.ok?gr:'rgba(255,255,255,.05)';const y=h-pb-Math.max(p.ok?2:(h-pt-pb)*0.04,bh);g.beginPath();g.roundRect?g.roundRect(x,y,bw*0.7,h-pb-y,[3,3,0,0]):g.rect(x,y,bw*0.7,h-pb-y);g.fill();
   if(i%Math.ceil(pts.length/6)===0&&p.k){g.fillStyle='#8e8e93';g.textAlign='center';g.fillText(p.k.slice(8)+'/'+p.k.slice(5,7),x+bw*0.35,h-6)}});
  if(!ok.length){g.fillStyle='#c7c7cc';g.textAlign='center';g.font='600 13px Inter,system-ui';g.fillText('O gráfico enche sozinho: um ponto por dia, a partir de amanhã.',(w+pl)/2,h/2)}}
-$('pn-per').onclick=e=>{const b=e.target.closest('button');if(!b)return;PN.per=+b.dataset.t;$('pn-per').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));desenharPainel()};
+$('pn-per').onclick=e=>{const b=e.target.closest('button');if(!b)return;PN.per=+b.dataset.t;$('pn-per').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));desenharPainel();painelReal()};
 $('pn-at').onclick=()=>atualizarPainel(true);
 $('pn-man').onsubmit=e=>{e.preventDefault();const v=parseFloat($('pn-mv').value.replace(/\./g,'').replace(',','.'));if(!(v>0)){$('pn-mv').focus();return}
  const R=store.get('receitas',[]);R.push({c:$('pn-mc').value,tipo:$('pn-mt').value,v,t:Date.now()});store.set('receitas',R.slice(-2000));$('pn-mv').value='';desenharPainel();toast('✓ Lançado','ok')};
 addEventListener('resize',()=>{if(!$('v-painel').hidden)desenharPainel()});
 /* ao abrir cada tela */
-var AO_ABRIR={cacar:()=>{czNum();if(!$('cz-res').children.length)renderCz()},canais:renderCanais,upload:()=>{opcoesCanal();renderFila()},painel:()=>{opcoesCanal();desenharPainel();atualizarPainel(false)}};
+var AO_ABRIR={cacar:()=>{czNum();if(!$('cz-res').children.length)renderCz()},canais:renderCanais,upload:()=>{opcoesCanal();renderFila()},painel:()=>{opcoesCanal();desenharPainel();atualizarPainel(false).then(()=>painelReal())}};
 
 function renderHoje(){const L=fila(),S=snaps();let v7=0;canais().forEach(c=>{v7+=serieDiaria(S[c.id]||[],7).reduce((a,x)=>a+(x.v||0),0)});
  $('hoje').innerHTML=`<button type="button" data-go="upload"><small>Na produção</small><b>${L.filter(x=>NA_ABA.prod.includes(x.st)).length}</b></button><button type="button" data-go="upload"><small>Prontos</small><b>${L.filter(x=>x.st==='pronto').length}</b></button><button type="button" data-go="painel"><small>Views 7 dias</small><b>${nfmt(v7)}</b></button>`}
@@ -2694,8 +2695,8 @@ function esMontar(){ // cenas estilizadas para a prévia = mesmo caminho do rend
  const tot=c.reduce((a,x)=>a+x.duracao,0);$('es-dur').textContent=`${c.length} cenas · ${Math.floor(tot/60)}:${String(Math.round(tot%60)).padStart(2,'0')}`;return c}
 const esTela=cv=>new UMBRA.Tela(cv,cv.width/esDims()[0]);
 function esQuadro(cv,cena,t,leg){const [W,H]=esDims(),{pre}=esPre(),tela=esTela(cv),tema=UMBRA.cena.TEMAS[pre.tema||'papel'];
- tela.c.setTransform(1,0,0,1,0,0);tela.c.clearRect(0,0,cv.width,cv.height);
- try{UMBRA.cena.quadro(tela,tema,cena,t,W,H,ES.fmt==='shorts',{_pro:true,legenda:leg?(pre.legenda||'pro'):false,marca:'',particulas:pre.particulas!==false,vinheta:pre.vinheta==null?true:pre.vinheta,grao:false,tremor:false})}catch(e){console.warn(e)}}
+ tela.c.setTransform(1,0,0,1,0,0);tela.c.clearRect(0,0,cv.width,cv.height);UMBRA._aux=!ES.tocando;
+ try{UMBRA.cena.quadro(tela,tema,cena,t,W,H,ES.fmt==='shorts',{_pro:true,legenda:leg?(pre.legenda||'pro'):false,marca:'',particulas:pre.particulas!==false,vinheta:pre.vinheta==null?true:pre.vinheta,grao:false,tremor:false})}catch(e){console.warn(e)}finally{UMBRA._aux=false}}
 function esTimeline(){const box=$('es-tl'),[W,H]=esDims(),h=96,w=Math.round(h*W/H);
  box.innerHTML=ES.cen.map((c,i)=>`<button type="button" class="es-cl${i===ES.sel?' on':''}" data-i="${i}" style="width:${Math.max(w,Math.round(c.duracao*22))}px"><canvas width="${w*2}" height="${h*2}"></canvas><span>${i+1}</span><i>${esc(c.texto||'')}</i></button>`).join('');
  box.querySelectorAll('.es-cl').forEach(b=>{const i=+b.dataset.i;requestAnimationFrame(()=>esQuadro(b.querySelector('canvas'),ES.cen[i],Math.min(1.2,ES.cen[i].duracao*0.5),false))})}
@@ -2762,6 +2763,20 @@ $('es-salvar').onclick=async()=>{if(!ES.blob)return;const u=await salvarVideo(ES
 $('es-fila').onclick=async()=>{if(!ES.blob)return;const L=fila(),id=uid(),MOD=esPre().MOD;await IDB.put('v'+id,ES.blob);
  const it={id,tema:ES.tema,canal:'',st:'pronto',prog:1,criado:Date.now(),seo:ES.seo,modelo:MOD.id,dur:ES.cen.reduce((a,c)=>a+c.duracao,0),mb:+(ES.blob.size/1e6).toFixed(1)};L.unshift(it);salvarFila(L);await thumbItem(it,MOD);toast('✓ Na Fila de upload, com thumb e SEO','ok')};
 AO_ABRIR.estudio=()=>{esOpcoes();if(ES.cen)esDesenha()};
+
+/* ===== Painel: dados reais do canal ligado (YouTube Analytics API) ===== */
+async function analyticsReal(){if(!CX.ok_yp)return null;const S=snaps();const hj=hoje(),ult=(S.__real||[]).slice(-1)[0];
+ if(ult&&ult.atualizado===hj&&S.__real.length>3)return S.__real;
+ const fim=hj,ini=new Date(Date.now()-90*864e5).toISOString().slice(0,10),tok=await ytToken();
+ const q=m=>webFetch(`https://youtubeanalytics.googleapis.com/v2/reports?ids=channel==MINE&startDate=${ini}&endDate=${fim}&metrics=${m}&dimensions=day&sort=day`,{headers:{Authorization:'Bearer '+tok}}).then(r=>r.ok?r.json():Promise.reject(r.status));
+ let j,rec=true;try{j=await q('views,subscribersGained,subscribersLost,estimatedRevenue')}catch(e){if(e===403){rec=false;j=await q('views,subscribersGained,subscribersLost').catch(x=>{throw x})}else throw e}
+ const L=(j.rows||[]).map(r=>({d:r[0],views:r[1],subs:(r[2]||0)-(r[3]||0),rec:rec?r[4]||0:null,atualizado:hj}));S.__real=L;store.set('snaps',S);return L}
+async function painelReal(){try{const L=await analyticsReal();if(!L||!L.length)return false;const per=PN.per,desde=new Date(Date.now()-per*864e5).toISOString().slice(0,10),P=L.filter(x=>x.d>=desde);
+  const v=P.reduce((a,x)=>a+x.views,0),sb=P.reduce((a,x)=>a+x.subs,0),temRec=P.some(x=>x.rec!=null),rc=P.reduce((a,x)=>a+(x.rec||0),0);
+  const box=$('pn-real')||(()=>{const d=document.createElement('div');d.id='pn-real';d.className='card pn-realc';$('pn-kpis').before(d);return d})();
+  box.innerHTML=`<b>📡 Seu canal, dados reais do YouTube</b><div class="pn-rk"><div><small>Views ${per} d</small><span>${nfmt(v)}</span></div><div><small>Inscritos ganhos</small><span>${sb>=0?'+':''}${nfmt(sb)}</span></div><div><small>Receita (YouTube)</small><span>${temRec?'US$ '+(rc>=100?Math.round(rc).toLocaleString('pt-BR'):rc.toFixed(2)):'—'}</span></div></div>${temRec?'':'<small class="pn-dica">Para ver a receita real, gere o Refresh token com o escopo <b>yt-analytics-monetary.readonly</b>.</small>'}`;
+  grafico(serieDe(P,per));return true}catch(e){const box=$('pn-real');if(box)box.remove();if(e===403)toast('Para o painel real, gere o Refresh token com os escopos do YouTube Analytics (veja Configurações › YouTube).','err');return false}}
+function serieDe(P,per){const m={};P.forEach(x=>m[x.d]=x.views);const out=[];for(let i=per-1;i>=0;i--){const k=new Date(Date.now()-i*864e5).toISOString().slice(0,10);out.push({k,v:m[k]||0,ok:k in m})}return out}
 window.UMBRA_APP={CX,GV,MD,YT,buscarYT,abrirYT,abrirModelo,fecharMd,show};
 }
 </script>
