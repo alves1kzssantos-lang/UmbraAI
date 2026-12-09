@@ -47,6 +47,51 @@
   }
 
   const SKINS = {
+    /** Cartoon com contorno grosso: cabeça clara com topete, sobrancelhas fortes, moletom com capuz (estilo dos canais "E se?" grandes). */
+    tinta(ctx, x, y, s, pose, tr, em, ol, fa) {
+      const E = esqueleto(x, y, s, pose), cor = ROUPA(tr), K = [0.07, 0.06, 0.07], lw = 5 * s, pele = tr.pele || [0.99, 0.91, 0.78];
+      const calca = (U.personagem.CALCAS || {})[tr.calca] || [0.2, 0.21, 0.26];
+      const perna = p => { linha(ctx, p, 17 * s, calca, [K, lw * 2]); const [fx, fy] = p[2];
+        ctx.save(); ctx.translate(fx + 9 * s * ol, fy + 4 * s); U.util.rrect(ctx, -22 * s, -11 * s, 44 * s, 22 * s, 10 * s); ctx.set_source_rgb(0.97, 0.97, 0.98); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw); ctx.stroke();
+        ctx.rectangle(-22 * s, 5 * s, 44 * s, 5 * s); ctx.set_source_rgb(...(tr.sola || cor)); ctx.fill(); ctx.restore(); };
+      perna(E.pA); perna(E.pB);
+      const braco = b => { linha(ctx, [b[0], b[1], b[2]], 19 * s, cor, [K, lw * 2]); ctx.arc(b[2][0], b[2][1], 12 * s, 0, 2 * PI); ctx.set_source_rgb(...pele); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw); ctx.stroke(); };
+      braco(E.bA);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(E.t); const h = TORSO * s;
+      ctx.move_to(-38 * s, -h + 6 * s); ctx.curve_to(-54 * s, -h * 0.45, -52 * s, -4 * s, -46 * s, 12 * s); ctx.line_to(46 * s, 12 * s); ctx.curve_to(52 * s, -4 * s, 54 * s, -h * 0.45, 38 * s, -h + 6 * s); ctx.close_path();
+      const g = ctx.linear(-50 * s, 0, 50 * s, 0); g.add_color_stop_rgb(0, ...clareia(cor, 0.18)); g.add_color_stop_rgb(1, ...escurece(cor, 0.12)); ctx.set_source(g); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw); ctx.stroke();
+      U.util.rrect(ctx, -26 * s, -h * 0.4, 52 * s, 30 * s, 8 * s); ctx.set_source_rgb(...escurece(cor, 0.12)); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.7); ctx.stroke();
+      ctx.move_to(-34 * s, -h + 10 * s); ctx.curve_to(-20 * s, -h + 34 * s, 20 * s, -h + 34 * s, 34 * s, -h + 10 * s); ctx.set_source_rgb(...escurece(cor, 0.2)); ctx.set_line_width(9 * s); ctx.stroke(); // gola do capuz
+      for (const l of [-1, 1]) { ctx.move_to(l * 11 * s, -h + 24 * s); ctx.line_to(l * 13 * s, -h * 0.52); ctx.set_source_rgb(...K); ctx.set_line_width(6 * s); ctx.set_line_cap(1); ctx.stroke(); ctx.move_to(l * 11 * s, -h + 24 * s); ctx.line_to(l * 13 * s, -h * 0.52); ctx.set_source_rgb(0.97, 0.97, 0.97); ctx.set_line_width(3 * s); ctx.stroke(); }
+      ctx.restore();
+      const [cx, cy] = E.centro, r = CABECA * s * 1.12, ac = tr.acessorio || 'nenhum';
+      // cabeça
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 1.02); ctx.arc(0, 0, r, 0, 2 * PI); ctx.restore();
+      const gp = ctx.radial(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r * 1.1); gp.add_color_stop_rgb(0, ...clareia(pele, 0.5)); gp.add_color_stop_rgb(1, ...escurece(pele, 0.08));
+      ctx.set_source(gp); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw); ctx.stroke();
+      if (ac === 'nenhum' || ac === 'oculos' || ac === 'capacete' || ac === 'fones') { // topete (fones vão por cima)
+        const t = tr.cabelo || [0.12, 0.1, 0.1];
+        ctx.move_to(cx - r * 0.18, cy - r * 0.92); ctx.curve_to(cx - r * 0.3, cy - r * 1.45, cx - r * 0.05, cy - r * 1.5, cx + r * 0.02, cy - r * 1.25);
+        ctx.curve_to(cx + r * 0.12, cy - r * 1.62, cx + r * 0.42, cy - r * 1.4, cx + r * 0.26, cy - r * 0.94); ctx.close_path(); ctx.set_source_rgb(...t); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.8); ctx.stroke(); }
+      if (!(ac === 'nenhum' || ac === 'oculos' || ac === 'capacete')) U.personagem.topo(ctx, cx, cy, r, s, ac, tr.cor_acessorio || [0.86, 0.15, 0.15], ol);
+      // rosto expressivo
+      const ox = ol * r * 0.1, pis = 1 - 0.92 * (U._piscar || 0), conf = em === 'feliz' || em === 'neutro' || em === 'pensando';
+      const abre = em === 'surpreso' || em === 'assustado' ? 1.3 : conf ? 0.72 : 1;
+      for (const dx of [-1, 1]) { const ex = cx + dx * r * 0.32 + ox, ey = cy - r * 0.02;
+        ctx.save(); ctx.translate(ex, ey); ctx.scale(1, 1.1 * abre * pis); ctx.arc(0, 0, r * 0.19, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(1, 1, 1); ctx.fill();
+        ctx.save(); ctx.translate(ex, ey); ctx.scale(1, 1.1 * abre * pis); ctx.arc(0, 0, r * 0.19, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.7); ctx.stroke();
+        if (pis > 0.35) { bola(ctx, ex + ol * r * 0.07, ey + r * 0.03, r * 0.085, K); bola(ctx, ex + ol * r * 0.04, ey - r * 0.01, r * 0.03, [1, 1, 1]); }
+        if (conf && pis > 0.35) { ctx.save(); ctx.translate(ex, ey); ctx.rectangle(-r * 0.22, -r * 0.24, r * 0.44, r * 0.2); ctx.restore(); ctx.set_source_rgb(...pele); ctx.fill(); ctx.move_to(ex - r * 0.2, ey - r * 0.05); ctx.line_to(ex + r * 0.2, ey - r * 0.05); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.8); ctx.stroke(); }
+        const inc = ({ feliz: -0.25, neutro: -0.22, pensando: 0.2, triste: 0.35, assustado: 0.3, surpreso: 0.1, bravo: -0.45 }[em] || -0.2) * dx;
+        ctx.save(); ctx.translate(ex, ey - r * (conf ? 0.26 : 0.34)); ctx.rotate(inc); U.util.rrect(ctx, -r * 0.2, -r * 0.05, r * 0.4, r * 0.1, r * 0.05); ctx.restore(); ctx.set_source_rgb(...K); ctx.fill(); }
+      const my = cy + r * 0.46;
+      if (fa > 0.3 || em === 'surpreso' || em === 'assustado') { ctx.save(); ctx.translate(cx + ox, my); ctx.scale(1.1, 0.5 + Math.max(fa, 0.55) * 0.7); ctx.arc(0, 0, r * 0.14, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(0.45, 0.06, 0.1); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.7); ctx.stroke(); }
+      else if (em === 'triste') { ctx.arc(cx + ox, my + r * 0.14, r * 0.17, PI * 1.2, PI * 1.8); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.9); ctx.stroke(); }
+      else { ctx.move_to(cx + ox - r * 0.18, my - r * 0.04); ctx.curve_to(cx + ox - r * 0.05, my + r * 0.06, cx + ox + r * 0.12, my + r * 0.04, cx + ox + r * 0.22, my - r * 0.1); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.9); ctx.set_line_cap(1); ctx.stroke(); }
+      if (ac === 'oculos') { for (const dx of [-1, 1]) { ctx.arc(cx + dx * r * 0.32 + ox, cy, r * 0.25, 0, 2 * PI); ctx.set_source_rgba(...(tr.cor_acessorio || [0.2, 0.2, 0.25]), 0.35); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.8); ctx.stroke(); } }
+      if (ac === 'capacete') { ctx.arc(cx, cy, r * 1.32, 0, 2 * PI); ctx.set_source_rgba(0.55, 0.8, 1, 0.16); ctx.fill(); ctx.arc(cx, cy, r * 1.32, 0, 2 * PI); ctx.set_source_rgb(0.92, 0.93, 0.96); ctx.set_line_width(10 * s); ctx.stroke(); }
+      braco(E.bB);
+    },
     /** “E se?”: cabeça branca grande, moletom com capuz, pernas finas */
     ese(ctx, x, y, s, pose, tr, em, ol, fa) {
       const E = esqueleto(x, y, s, pose), cor = ROUPA(tr), tinta = [0.08, 0.08, 0.1], r = CABECA * s * 1.1;
@@ -192,7 +237,7 @@
       else { ctx.move_to(cx - r * 0.12 + ox, cy + r * 0.55); ctx.line_to(cx + r * 0.12 + ox, cy + r * 0.55); ctx.set_source_rgb(...esc); ctx.set_line_width(3 * s); ctx.stroke(); }
     },
   };
-  const NOMES = { bolinha: 'Bolinha', ese: 'E se? (moletom)', palito: 'Palito', sombra: 'Sombra', cabecudo: 'Cartoon com rosto', pixel: 'Pixel 8 bits', blob: 'Gelatina', robo: 'Robô', alien: 'Alien' };
+  const NOMES = { tinta: 'Cartoon contorno', bolinha: 'Bolinha', ese: 'E se? (moletom)', palito: 'Palito', sombra: 'Sombra', cabecudo: 'Cartoon com rosto', pixel: 'Pixel 8 bits', blob: 'Gelatina', robo: 'Robô', alien: 'Alien' };
 
   // liga os estilos no desenho do personagem
   const original = U.personagem.desenhar;
@@ -210,6 +255,15 @@
     try { if (f) f(ctx, x, y, s, pose, traje, emocao, olhar, fala); else original(ctx, x, y, s, pose, traje, emocao, olhar, fala); }
     finally { ctx.restore(); U._piscar = antes; }
   };
+
+  // ---------- o boneco de cabeça preta sai: todo o elenco antigo ganha rosto ----------
+  const PELES = [[0.99, 0.91, 0.78], [0.96, 0.8, 0.64], [0.84, 0.62, 0.45], [0.62, 0.42, 0.29], [0.45, 0.3, 0.21]];
+  const CAB = { heroi: [[0.98, 0.72, 0.1], PELES[0], [0.1, 0.08, 0.08]], amigo: [[0.2, 0.5, 0.95], PELES[2], [0.15, 0.1, 0.06]], sabio: [[0.8, 0.68, 0.48], PELES[1], [0.85, 0.85, 0.88]],
+    cientista: [[0.95, 0.95, 0.97], PELES[3], [0.1, 0.08, 0.06]], aventureira: [[0.25, 0.65, 0.35], PELES[1], [0.55, 0.3, 0.1]], vilao: [[0.12, 0.12, 0.14], PELES[0], [0.08, 0.06, 0.06]],
+    detetive: [[0.55, 0.45, 0.32], PELES[2], [0.1, 0.08, 0.06]], hacker: [[0.18, 0.18, 0.22], PELES[0], [0.1, 0.08, 0.06]], rei: [[0.55, 0.12, 0.2], PELES[1], [0.35, 0.22, 0.12]],
+    astronauta: [[0.92, 0.93, 0.96], PELES[2], [0.1, 0.08, 0.06]], streamer: [[0.95, 0.42, 0.62], PELES[0], [0.6, 0.3, 0.9]], demonio: [[0.15, 0.08, 0.1], PELES[4], [0.1, 0.05, 0.05]],
+    ninja: [[0.12, 0.12, 0.14], PELES[1], [0.08, 0.06, 0.06]], milionario: [[0.14, 0.14, 0.16], PELES[0], [0.1, 0.08, 0.06]], anime: [[1, 0.45, 0.15], PELES[1], [1, 0.8, 0.15]], empresaria: [[0.12, 0.68, 0.68], PELES[3], [0.2, 0.12, 0.08]] };
+  Object.entries(CAB).forEach(([k, [roupa, pele, cabelo]]) => { const t = U.personagem.ELENCO[k]; if (!t) return; Object.assign(t, { estilo: 'tinta', roupa, pele, cabelo }); });
 
   // ---------- elenco novo: personagens em alta, cada um num estilo ----------
   Object.assign(U.personagem.ELENCO, {

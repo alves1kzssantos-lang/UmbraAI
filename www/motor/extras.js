@@ -456,7 +456,7 @@
       let linhas = [pal.map((_, i) => i)], total = larg.reduce((a, b) => a + b, 0) + esp * (pal.length - 1);
       if (total > maxW && pal.length > 1) { let acc = 0, corte = 1; for (let i = 0; i < pal.length; i++) { acc += larg[i] + esp; if (acc > total / 2) { corte = Math.max(1, i + (acc - total / 2 < larg[i] / 2 ? 1 : 0)); break; } } linhas = [pal.map((_, i) => i).slice(0, corte), pal.map((_, i) => i).slice(corte)].filter(l => l.length); }
       const lw = linhas.map(l => l.reduce((a, i) => a + larg[i], 0) + esp * (l.length - 1)), k = Math.min(1, maxW / Math.max(...lw)), tam = tam0 * k, lh = tam * 1.28;
-      const yBase = H * (shorts ? 0.815 : 0.86) - (linhas.length - 1) * lh / 2;
+      const yBase = H * (U._legY || (shorts ? 0.815 : 0.86)) - (linhas.length - 1) * lh / 2;
       const caixas = []; linhas.forEach((l, li) => { let x = (W - lw[li] * k) / 2; l.forEach(i => { caixas[i] = [x, yBase + li * lh, larg[i] * k]; x += (larg[i] + esp) * k; }); });
       const ai = atual - ini, ta = tp[atual][1], prev = Math.max(0, ai - 1), m = Math.min(1, Math.max(0, (tempo - ta) / 0.14)), e = 1 - Math.pow(1 - m, 3);
       const de = caixas[ai === 0 ? 0 : prev], para = caixas[ai];

@@ -23,16 +23,16 @@
       'ese_azul', 'ese_vermelho', ['cidade', 'casa', 'espaco'], 'ese', [0.22, 0.45, 0.9],
       ['E se a gravidade sumisse por 5 segundos?', 'E se você fosse invisível por um dia?', 'E se todos os humanos sumissem?'],
       'curioso, simples e direto, consequências em sequência (primeiro, depois, no fim)', t => /^e se/i.test(t) ? t : 'E se ' + t.replace(/^\w/, c => c.toLowerCase())),
-    M('relatos', 'Relatos sombrios', 'Dark', 'Uma sombra de olhos vermelhos narra relatos e casos sombrios. O estilo mais forte para canal dark.',
-      'sombra', 'lucas', ['noite', 'tempestade', 'castelo'], 'terror', [1, 0.15, 0.2],
+    M('relatos', 'Relatos sombrios', 'Dark', 'Um narrador de capuz vive relatos e casos sombrios. O estilo mais forte para canal dark.',
+      'hacker', 'amigo', ['noite', 'tempestade', 'castelo'], 'terror', [1, 0.15, 0.2],
       ['O relato do vigia noturno', 'A última mensagem que ela recebeu', 'O hotel que apagou o quarto 13'],
       'sussurrado e tenso, primeira pessoa, detalhes sensoriais, final em aberto, sem violência explícita', null),
-    M('crimes', 'Crimes reais', 'True crime', 'O vulto e o detetive reconstroem casos reais famosos, pista por pista.',
-      'sombra_azul', 'detetive', ['noite', 'cidade', 'escritorio'], 'dark', [0.3, 0.75, 1],
+    M('crimes', 'Crimes reais', 'True crime', 'O detetive e o parceiro reconstroem casos reais famosos, pista por pista.',
+      'detetive', 'lucas', ['noite', 'cidade', 'escritorio'], 'dark', [0.3, 0.75, 1],
       ['O roubo do século no Banco Central', 'O caso que a polícia nunca resolveu', 'O golpista que enganou o mundo'],
       'jornalístico e tenso, fatos verdadeiros e datas, respeitoso com vítimas', null),
     M('psicologia', 'Psicologia dark', 'Psicologia', 'Truques da mente, manipulação e comportamento humano explicados com o personagem de moletom.',
-      'ese_cinza', 'sombra', ['noite', 'cidade', 'tempestade'], 'dark', [0.55, 0.55, 0.65],
+      'ese_cinza', 'detetive', ['noite', 'cidade', 'tempestade'], 'dark', [0.55, 0.55, 0.65],
       ['Sinais de que alguém está te manipulando', 'Por que você procrastina', 'O efeito que faz você gastar mais'],
       'calmo e profundo, falando com "você", exemplos do dia a dia', null),
     M('palitos', 'História em palitos', 'História', 'Bonequinhos palito contam a história do mundo de um jeito simples e engraçado.',
@@ -139,7 +139,7 @@
   function opcoes(id) {
     const m = PORID[id]; if (!m) return {};
     const pre = (U.extras && U.extras.PRESETS[m.preset]) || {};
-    return { preset: m.preset, estilo: 'cartoon', tema: pre.tema, legenda: pre.legenda === 'minimal' ? 'contorno' : pre.legenda, trilha: pre.trilha, vinheta: pre.vinheta, grao: pre.grao, serie: pre.serie,
+    return { preset: m.preset, estilo: 'cartoon', tema: pre.tema, legenda: pre.legenda === 'minimal' ? 'contorno' : pre.legenda, vinheta: pre.vinheta, grao: pre.grao, serie: pre.serie,
       particulas: pre.particulas !== false, elenco: [m.personagem, m.parceiro], cenario: m.cenarios };
   }
   /** Título/gancho a partir do tema digitado. */

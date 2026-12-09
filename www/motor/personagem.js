@@ -185,5 +185,5 @@
       ctx.rectangle(cx - r * 0.78, cy - r * 0.78, r * 1.56, r * 0.16); ctx.set_source_rgb(0.42, 0.26, 0.16); ctx.fill();
     }
   }
-  U.personagem = { ELENCO, ROUPAS, CALCAS, desenhar, COXA, CANELA };
+  U.personagem = { ELENCO, ROUPAS, CALCAS, desenhar, topo, COXA, CANELA, CABECA };
 })(window.UMBRA = window.UMBRA || {});

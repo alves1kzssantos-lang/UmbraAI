@@ -65,7 +65,7 @@
     let audio = null;
     if (audioCfg) {
       progresso('Mixando som e trilha', 0);
-      const trilha = o.trilha && TRILHAS.includes(o.trilha) ? `trilhas/${o.trilha}.m4a` : null;
+      const trilha = o.semMusica !== false ? null : (o.trilha && TRILHAS.includes(o.trilha) ? `trilhas/${o.trilha}.m4a` : null); // padrão: sem música, só efeitos
       audio = await U.som.mixar({ duracao, sr, cenas, voz, trilha, efeitos: o.efeitos !== false });
     }
 
@@ -85,7 +85,8 @@
       for (let i = 0; i < boca.length; i++) boca[i] = Math.min(1, boca[i] / (max * 0.6));
     }
     const opQuadro = { _pro: (o.legenda || 'pro') === 'pro', marca: o.marca || '', legenda: (shorts || o.legendaLongo) ? (o.legenda || 'caixa') : false, particulas: o.particulas === false ? false : o.particulas === 'poeira' ? 'poeira' : true, vinheta: o.vinheta == null ? true : o.vinheta, grao: !!o.grao, tremor: o.tremor !== false };
-    const t0 = performance.now(); let aux = null, auxT = null;
+    const t0 = performance.now(); let aux = null, auxT = null, gradeC = null, gradeX = null, camada = null, camT = null;
+    const molde = U.moldes && o.molde && o.molde !== 'neutro' && U.moldes.LISTA[o.molde] ? o.molde : null;
     const blob = await U.exportar.exportar({
       canvas, fps, quadros: mapa.length, audio, audioCfg, cancelado: o.cancelado,
       desenhar: i => {
@@ -99,8 +100,23 @@
           U.cena.quadro(auxT, tema, ant, ant.duracao + t, W, H, shorts, { ...opQuadro, legenda: false, marca: '' });
           U._falaAgora = boca ? boca[i] : null;
         }
-        U.cena.quadro(ctx, tema, cenas[ci], t, W, H, shorts, cenas[ci]._semLegenda ? { ...opQuadro, legenda: false, marca: '' } : opQuadro);
-        if (mx && t < mx && ci > 0) { const k = t / mx, a = 1 - k * k * (3 - 2 * k); ctx.c.save(); ctx.c.setTransform(1, 0, 0, 1, 0, 0); ctx.c.globalAlpha = a; ctx.c.drawImage(aux, 0, 0); ctx.c.restore(); }
+        const cn = cenas[ci], semLeg = cn._semLegenda || !opQuadro.legenda;
+        if (molde) { // molde de edição: cena numa camada, montada no estilo, legenda por cima em tamanho cheio
+          if (!camada) { camada = document.createElement('canvas'); camada.width = canvas.width; camada.height = canvas.height; camT = new U.Tela(camada, escala); }
+          U.cena.quadro(camT, tema, cn, t, W, H, shorts, { ...opQuadro, legenda: false, marca: '' });
+          if (mx && t < mx && ci > 0) { const k = t / mx, a = 1 - k * k * (3 - 2 * k); camT.c.save(); camT.c.setTransform(1, 0, 0, 1, 0, 0); camT.c.globalAlpha = a; camT.c.drawImage(aux, 0, 0); camT.c.restore(); }
+          U.moldes.compor(ctx.c, camada, molde, (cn._inicio || 0) + t, t, ci, canvas.width, canvas.height);
+          if (!semLeg) { ctx.save(); U._legY = U.moldes.LEG_Y[molde]; const leg = molde === 'colagem' ? 'recorte' : opQuadro.legenda, f = U.extras.legendas[leg] || U.extras.legendas.pro; f(ctx, tema, cn, t, W, H, shorts); U._legY = 0; ctx.restore(); }
+          if (opQuadro.marca) { ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(shorts ? 34 : 26); const w = ctx.text_extents(opQuadro.marca).x_advance; ctx.set_source_rgba(1, 1, 1, 0.6); ctx.move_to(W - w - 48, shorts ? 90 : 56); ctx.show_text(opQuadro.marca); }
+        } else {
+          U.cena.quadro(ctx, tema, cn, t, W, H, shorts, semLeg && cn._semLegenda ? { ...opQuadro, legenda: false, marca: '' } : opQuadro);
+          if (mx && t < mx && ci > 0) { const k = t / mx, a = 1 - k * k * (3 - 2 * k); ctx.c.save(); ctx.c.setTransform(1, 0, 0, 1, 0, 0); ctx.c.globalAlpha = a; ctx.c.drawImage(aux, 0, 0); ctx.c.restore(); }
+        }
+        if (o.cor !== false) { // tratamento de cor: mais saturação, contraste e brilho (o vídeo não sai apagado)
+          if (!gradeC) { gradeC = document.createElement('canvas'); gradeC.width = canvas.width; gradeC.height = canvas.height; gradeX = gradeC.getContext('2d'); }
+          gradeX.globalCompositeOperation = 'copy'; gradeX.filter = 'none'; gradeX.drawImage(canvas, 0, 0);
+          ctx.c.save(); ctx.c.setTransform(1, 0, 0, 1, 0, 0); ctx.c.globalCompositeOperation = 'copy'; ctx.c.filter = 'saturate(1.32) contrast(1.08) brightness(1.03)'; ctx.c.drawImage(gradeC, 0, 0); ctx.c.restore(); ctx.c.filter = 'none';
+        }
         if (pv && i % 3 === 0) { pv.setTransform(1, 0, 0, 1, 0, 0); pv.globalAlpha = 1; pv.drawImage(canvas, 0, 0, o.previa.width, o.previa.height); }
       },
       progresso: k => {
