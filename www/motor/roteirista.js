@@ -99,6 +99,7 @@ Cada nível com uns 260 a 340 palavras, atualizando Trabalho, Moradia, Transport
   };
   function offline(tema, modo) {
     const t = String(tema || 'Sua vida em cada nível de salário').trim();
+    if (U.escritor) return U.escritor.roteiro(t, { longo: modo === 'longo', minutos: modo === 'longo' ? 8 : 1 });
     if (modo === 'short') { const tm = t.replace(/[.!?]+$/, ''), tl = tm.charAt(0).toLowerCase() + tm.slice(1);
       return [`${tm}.`, `Parece uma história comum. Não é.`, `O Rodrigo vê primeiro e já tira o celular do bolso.`, `Ele posta, comenta, compara.`, `Parcela o que não precisa em quarenta e oito vezes, só para não ficar para trás.`,
         `Do outro lado da rua, o Seu Zé observa de chinelo.`, `Não posta nada. Não parcela nada.`, `No dia vinte, o cartão do Rodrigo trava no mercado.`, `O Seu Zé paga a conta dele. À vista.`,

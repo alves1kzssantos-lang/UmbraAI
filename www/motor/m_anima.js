@@ -49,6 +49,17 @@
     const modo = cfg().camera || 'cinema', d = Math.max(1, cena.duracao || 3), k = eio(tempo / d), i = cena._indice || 0;
     let z = 1, dx = 0, dy = 0, rot = 0;
     if (modo === 'estavel') z = 1 + 0.02 * k;
+    else if (cfg().fluidez !== false) {
+      // câmera contínua: um único caminho suave no tempo GLOBAL do vídeo, sem recomeçar a cada corte
+      const T = (cena._inicio || 0) + tempo, f = modo === 'dinamica' ? 1.7 : 1;
+      z = 1.045 + 0.028 * f * sin(T * 0.19) + 0.012 * f * sin(T * 0.43 + 1.3);
+      dx = W * 0.014 * f * sin(T * 0.16 + 0.4) + W * 0.004 * sin(T * 0.61);
+      dy = H * 0.009 * f * sin(T * 0.21 + 2.1);
+      rot = 0.0045 * f * sin(T * 0.12 + 0.7);
+      // acento da cena, suave e pequeno (começa e termina parado, não briga com o caminho global)
+      const ac = sin(PI * k); // zero no início e no fim de cada cena: o corte não dá tranco
+      switch (i % 4) { case 0: z *= 1 + 0.03 * f * ac; break; case 1: dx += W * 0.008 * f * ac; break; case 2: z *= 1 + 0.02 * f * ac; dy -= H * 0.004 * f * ac; break; default: dx -= W * 0.008 * f * ac; }
+    }
     else {
       const forca = modo === 'dinamica' ? 1.8 : 1;
       switch (i % 5) {
@@ -70,6 +81,7 @@
       if (tr === 'chicote') dx -= W * 0.5 * (1 - p) * (1 - p);
       if (tr === 'luz') z *= 1 + 0.08 * (1 - p);
     }
+    if (cena._zoomExtra) z *= cena._zoomExtra;
     // nunca deixar borda vazia: compensa deslocamento e giro com um pouco de zoom
     z *= 1 + 2 * Math.abs(dx) / W + 2 * Math.abs(dy) / H + Math.abs(rot) * 1.2;
     return { z, dx, dy, rot };

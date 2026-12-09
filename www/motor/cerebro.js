@@ -2,11 +2,15 @@
  *  enquadramento. Funciona por regras, offline (porte de cerebro.py). */
 (function (U) {
   'use strict';
-  const PALAVRAS_POR_SEG = 2.6;
+  const PALAVRAS_POR_SEG = 2.85;
   const semAcento = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
   // [radicais, pose, objeto, efeito] — a primeira regra que bater vence
   const REGRAS = [
+    [/\bol[aá]\b|\boi\b|bem.vind|tchau|at[eé] a pr[oó]xima|se inscrev/, 'acenando', null, 'pop in'],
+    [/ser[aá] que|talvez|quem sabe|n[aã]o sei|ningu[eé]m sabe|depende/, 'encolher', 'interrogacao', 'pop in'],
+    [/imagina|pensa (r[aá]pido|bem)|reflet|pergunt[ae] a si/, 'mao_queixo', 'lampada', 'elastic'],
+    [/orgulh|confian|chefe de|venceu|conseguiu|dono/, 'maos_cintura', null, 'pop in'],
     [/bankrupt|lost|crash|crisis|falen|faliu|quebr|crise|prejuiz|perdeu|perder|divida|caiu|queda|despenc|fracass/, 'triste', 'queda', 'slide in'],
     [/million|billion|money|rich|milho|bilho|lucr|fortuna|rico|riqueza|dinheiro|dolar|reais|vend[ae]u|fatur|ganh/, 'comemorando', 'dinheiro', 'pop in'],
     [/moeda|ouro|tesouro|econom|poupa|invest/, 'apontando', 'moedas', 'bounce'],

@@ -1,0 +1,217 @@
+/**
+ * UMBRA · Personagem PRO
+ * Modelo de personagem de animação profissional (estilo dos canais grandes de "E se?" e histórias):
+ *  - proporção chibi, contorno grosso com espessura variável, cel shading (lado da sombra) e luz de borda
+ *  - cabeça com orelhas, bochecha, nariz, olho com íris colorida, pálpebra, sobrancelha que atua
+ *  - boca com formas de fala (A, E, O, M) com dentes e língua
+ *  - 6 cabelos (topete, franja, cacheado, raspado, longo, coque) com balanço
+ *  - mãos com polegar, mangas com punho, tênis com sola
+ *  - poses novas (acenando, mãos na cintura, encolher ombros, mão no queixo) e transição suave entre poses
+ */
+(function (U) {
+  'use strict';
+  const { clareia, escurece } = U.util, PI = Math.PI, sin = Math.sin, cos = Math.cos;
+  const K = [0.06, 0.05, 0.07];
+  const ROUPA = t => typeof t.roupa === 'string' ? (U.personagem.ROUPAS[t.roupa] || [0.3, 0.5, 0.9]) : (t.roupa || [0.3, 0.5, 0.9]);
+  const IRIS = [[0.36, 0.22, 0.12], [0.18, 0.42, 0.7], [0.22, 0.5, 0.3], [0.45, 0.3, 0.15], [0.12, 0.1, 0.1]];
+
+  /* ---------- poses novas (valem para todos os estilos) ---------- */
+  Object.assign(U.boneco.POSES, {
+    acenando: { tronco: -2, cabeca: -4, ba: -14, aa: -6, bb: 118, ab: 22, pa: -9, ja: 0, pb: 9, jb: 0 },
+    maos_cintura: { tronco: 0, cabeca: -3, ba: -58, aa: 62, bb: 58, ab: -62, pa: -12, ja: 0, pb: 12, jb: 0 },
+    encolher: { tronco: 0, cabeca: 8, ba: -40, aa: -95, bb: 40, ab: 95, pa: -9, ja: 0, pb: 9, jb: 0 },
+    mao_queixo: { tronco: -2, cabeca: 10, ba: -12, aa: 70, bb: 22, ab: 150, pa: -8, ja: 0, pb: 10, jb: 0 },
+  });
+  Object.assign(U.boneco.EMOCAO_POR_POSE, { acenando: 'feliz', maos_cintura: 'feliz', encolher: 'pensando', mao_queixo: 'pensando' });
+  const animOriginal = U.boneco.pose_animada;
+  U.boneco.pose_animada = function (nome, tempo, energia = 1) {
+    const p = animOriginal(nome, tempo, energia);
+    if (nome === 'acenando') { p.ab += sin(tempo * 11) * 28; p.bb += sin(tempo * 11 + 0.6) * 6; }
+    else if (nome === 'encolher') { const k = Math.max(0, sin(tempo * 3.2)); p.ba -= k * 10; p.bb += k * 10; p.cabeca += k * 4; }
+    else if (nome === 'maos_cintura') p.tronco += sin(tempo * 1.6) * 1.5;
+    else if (nome === 'mao_queixo') { p.cabeca += sin(tempo * 1.2) * 2.5; p.ab += sin(tempo * 2.4) * 4; }
+    return p;
+  };
+  const puloOriginal = U.boneco.pulo;
+  U.boneco.pulo = (nome, t) => nome === 'acenando' ? sin(t * 2.2) * 1.5 - Math.abs(sin(t * 5.5)) * 2 : puloOriginal(nome, t);
+
+  /* ---------- transição suave entre poses (sem "pulo" quando a pose muda) ---------- */
+  const MEM = {};
+  U.boneco.mistura = function (chave, nome, pose) {
+    if (U._aux) return pose; // quadro auxiliar da dissolução: não mexe na memória
+    const T = U._t || 0; let m = MEM[chave];
+    if (!m || T < m.t - 0.5) m = MEM[chave] = { nome, t0: T, de: null, ult: pose, t: T };
+    if (m.nome !== nome) { m.de = m.ult; m.nome = nome; m.t0 = T; }
+    let out = pose;
+    if (m.de) { const k = Math.min(1, (T - m.t0) / 0.32), e = k * k * (3 - 2 * k); if (k >= 1) m.de = null; else { out = {}; for (const a in pose) out[a] = (m.de[a] ?? pose[a]) + (pose[a] - (m.de[a] ?? pose[a])) * e; } }
+    m.ult = out; m.t = T; return out;
+  };
+
+  /* ---------- peças ---------- */
+  function tubo(ctx, pts, w, cor, lw, sombra) { // membro com contorno e uma faixa de sombra
+    ctx.set_line_cap(1); ctx.set_line_join(1);
+    const caminho = () => { ctx.move_to(...pts[0]); for (let i = 1; i < pts.length; i++) ctx.line_to(...pts[i]); };
+    caminho(); ctx.set_line_width(w + lw * 2); ctx.set_source_rgb(...K); ctx.stroke();
+    caminho(); ctx.set_line_width(w); ctx.set_source_rgb(...cor); ctx.stroke();
+    if (sombra) { ctx.save(); ctx.translate(w * 0.18, 0); caminho(); ctx.restore(); ctx.set_line_width(w * 0.34); ctx.set_source_rgba(...escurece(cor, 0.35), 0.55); ctx.stroke(); }
+  }
+  function mao(ctx, p, de, r, pele, lw) {
+    const a = Math.atan2(p[1] - de[1], p[0] - de[0]);
+    ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(a);
+    ctx.move_to(r * 1.05, 0); ctx.arc(0, 0, r, 0, 2 * PI); // palma
+    ctx.save(); ctx.translate(r * 0.2, -r * 0.85); ctx.rotate(-0.5); ctx.scale(0.55, 0.34); ctx.move_to(r, 0); ctx.arc(0, 0, r, 0, 2 * PI); ctx.restore(); // polegar
+    ctx.set_source_rgb(...pele); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw); ctx.stroke();
+    ctx.save(); ctx.translate(r * 0.2, -r * 0.85); ctx.rotate(-0.5); ctx.scale(0.55, 0.34); ctx.arc(0, 0, r * 0.82, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(...pele); ctx.fill(); // esconde a costura
+    ctx.restore();
+  }
+  function punho(ctx, b, w, cor, lw) { // punho da manga
+    const [p0, p1] = [b[1], b[2]], a = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+    ctx.save(); ctx.translate(p0[0], p0[1]); ctx.rotate(a); U.util.rrect(ctx, L - w * 0.55, -w * 0.62, w * 0.5, w * 1.24, w * 0.2);
+    ctx.set_source_rgb(...escurece(cor, 0.14)); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.8); ctx.stroke(); ctx.restore();
+  }
+  function tenis(ctx, p, s, ol, cor, lw) {
+    ctx.save(); ctx.translate(p[0] + 8 * s * ol, p[1] + 5 * s); ctx.scale(ol >= 0 ? 1 : -1, 1);
+    ctx.move_to(-20 * s, 8 * s); ctx.curve_to(-22 * s, -6 * s, -14 * s, -13 * s, -2 * s, -12 * s); ctx.curve_to(10 * s, -11 * s, 26 * s, -4 * s, 27 * s, 5 * s);
+    ctx.curve_to(27 * s, 10 * s, 24 * s, 12 * s, 18 * s, 12 * s); ctx.line_to(-16 * s, 12 * s); ctx.curve_to(-20 * s, 12 * s, -21 * s, 10 * s, -20 * s, 8 * s); ctx.close_path();
+    ctx.set_source_rgb(0.98, 0.98, 0.99); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw); ctx.stroke();
+    U.util.rrect(ctx, -21 * s, 6 * s, 48 * s, 7 * s, 3 * s); ctx.set_source_rgb(...cor); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.7); ctx.stroke();
+    ctx.move_to(-4 * s, -9 * s); ctx.line_to(8 * s, -6 * s); ctx.move_to(-2 * s, -4 * s); ctx.line_to(10 * s, -2 * s); ctx.set_line_width(lw * 0.5); ctx.stroke(); // cadarço
+    ctx.restore();
+  }
+  function cabelo(ctx, cx, cy, r, estilo, cor, lw, t, frente) {
+    const balanco = sin(t * 5.5) * r * 0.025, esc = escurece(cor, 0.25);
+    const pinta = () => { ctx.set_source_rgb(...cor); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.85); ctx.stroke(); };
+    if (estilo === 'longo' && !frente) { // atrás da cabeça
+      ctx.move_to(cx - r * 1.02, cy - r * 0.2); ctx.curve_to(cx - r * 1.15, cy + r * 0.8, cx - r * 0.9 + balanco, cy + r * 1.35, cx - r * 0.55, cy + r * 1.3);
+      ctx.line_to(cx + r * 0.55, cy + r * 1.3); ctx.curve_to(cx + r * 0.9 + balanco, cy + r * 1.35, cx + r * 1.15, cy + r * 0.8, cx + r * 1.02, cy - r * 0.2); ctx.close_path(); pinta(); return;
+    }
+    if (estilo === 'coque' && !frente) { ctx.arc(cx + r * 0.1, cy - r * 1.12 + balanco * 0.5, r * 0.36, 0, 2 * PI); pinta(); return; }
+    if (!frente) return;
+    if (estilo === 'raspado') { ctx.save(); ctx.arc(cx, cy, r, PI * 1.08, PI * 1.92); ctx.line_to(cx + r * 0.75, cy - r * 0.5); ctx.curve_to(cx + r * 0.2, cy - r * 0.72, cx - r * 0.2, cy - r * 0.72, cx - r * 0.75, cy - r * 0.5); ctx.close_path(); ctx.set_source_rgba(...cor, 0.85); ctx.fill(); ctx.restore(); return; }
+    if (estilo === 'cacheado') {
+      for (let i = 0; i < 9; i++) { const a = PI * (1.02 + i * 0.12), rr = r * (0.3 + (i % 2) * 0.05); ctx.arc(cx + cos(a) * r * 0.92, cy + sin(a) * r * 0.92 + (i % 3 === 0 ? balanco : 0), rr, 0, 2 * PI); }
+      ctx.set_source_rgb(...cor); ctx.fill(); for (let i = 0; i < 9; i++) { const a = PI * (1.02 + i * 0.12); ctx.arc(cx + cos(a) * r * 0.92, cy + sin(a) * r * 0.92 + (i % 3 === 0 ? balanco : 0), r * (0.3 + (i % 2) * 0.05), PI * 0.9 + a, PI * 2.1 + a); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.6); ctx.stroke(); }
+      return;
+    }
+    // calota base (topete, franja, longo, coque)
+    ctx.move_to(cx - r * 0.98, cy - r * 0.05); ctx.curve_to(cx - r * 1.05, cy - r * 1.05, cx + r * 1.05, cy - r * 1.05, cx + r * 0.98, cy - r * 0.05);
+    if (estilo === 'franja' || estilo === 'longo' || estilo === 'coque') {
+      ctx.curve_to(cx + r * 0.8, cy - r * 0.42, cx + r * 0.3, cy - r * 0.55 + balanco, cx - r * 0.05, cy - r * 0.38);
+      ctx.curve_to(cx - r * 0.35, cy - r * 0.6, cx - r * 0.75, cy - r * 0.45, cx - r * 0.98, cy - r * 0.05);
+    } else { // topete
+      ctx.curve_to(cx + r * 0.85, cy - r * 0.55, cx + r * 0.4, cy - r * 0.62, cx + r * 0.1, cy - r * 0.6);
+      ctx.curve_to(cx - r * 0.35, cy - r * 0.62, cx - r * 0.8, cy - r * 0.5, cx - r * 0.98, cy - r * 0.05);
+    }
+    ctx.close_path(); pinta();
+    if (estilo === 'topete') { // mecha que sobe
+      ctx.move_to(cx - r * 0.25, cy - r * 0.85); ctx.curve_to(cx - r * 0.35, cy - r * 1.35 + balanco, cx + r * 0.05, cy - r * 1.5 + balanco, cx + r * 0.12, cy - r * 1.2 + balanco);
+      ctx.curve_to(cx + r * 0.22, cy - r * 1.55 + balanco, cx + r * 0.6, cy - r * 1.3 + balanco, cx + r * 0.38, cy - r * 0.88); ctx.close_path(); pinta();
+    }
+    ctx.move_to(cx - r * 0.5, cy - r * 0.78); ctx.curve_to(cx - r * 0.2, cy - r * 0.92, cx + r * 0.2, cy - r * 0.92, cx + r * 0.45, cy - r * 0.8); ctx.set_source_rgba(...clareia(cor, 0.45), 0.7); ctx.set_line_width(lw * 0.9); ctx.stroke(); // brilho
+    void esc;
+  }
+  /** boca com formas de fala: M (fechada), E (larga), A (aberta), O (redonda) */
+  function boca(ctx, x, y, r, em, fala, t, lw) {
+    const visema = fala < 0.18 ? 'M' : ['A', 'E', 'O', 'A', 'E'][Math.floor(t * 9) % 5];
+    if (em === 'surpreso' || em === 'assustado') { ctx.save(); ctx.translate(x, y + r * 0.04); ctx.scale(0.8, 1.05); ctx.arc(0, 0, r * 0.13, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(0.35, 0.05, 0.08); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.8); ctx.stroke(); return; }
+    if (visema === 'M') {
+      if (em === 'triste') { ctx.arc(x, y + r * 0.16, r * 0.16, PI * 1.2, PI * 1.8); }
+      else if (em === 'feliz') { ctx.move_to(x - r * 0.2, y - r * 0.05); ctx.curve_to(x - r * 0.1, y + r * 0.16, x + r * 0.12, y + r * 0.16, x + r * 0.22, y - r * 0.06); }
+      else { ctx.move_to(x - r * 0.15, y); ctx.curve_to(x - r * 0.05, y + r * 0.06, x + r * 0.1, y + r * 0.05, x + r * 0.18, y - r * 0.04); }
+      ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.9); ctx.set_line_cap(1); ctx.stroke(); return;
+    }
+    const a = 0.35 + fala * 0.65, w = { A: 0.2, E: 0.26, O: 0.13 }[visema] * r, h = { A: 0.2, E: 0.1, O: 0.17 }[visema] * r * a;
+    ctx.save(); ctx.translate(x, y + h * 0.3);
+    ctx.move_to(-w, 0); ctx.curve_to(-w, -h * 0.9, w, -h * 0.9, w, 0); ctx.curve_to(w, h * 1.6, -w, h * 1.6, -w, 0); ctx.close_path();
+    ctx.set_source_rgb(0.32, 0.04, 0.08); ctx.fill_preserve(); ctx.save(); ctx.clip();
+    U.util.rrect(ctx, -w, -h * 0.9, w * 2, h * 0.55, h * 0.2); ctx.set_source_rgb(1, 1, 1); ctx.fill(); // dentes
+    ctx.arc(0, h * 1.15, w * 0.7, 0, 2 * PI); ctx.set_source_rgb(0.92, 0.36, 0.4); ctx.fill(); // língua
+    ctx.restore(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.8); ctx.stroke(); ctx.restore();
+  }
+
+  /* ---------- o personagem ---------- */
+  function pro(ctx, x, y, s, pose, tr, em, ol, fa) {
+    // braço levantado não passa na frente da cabeça grande (proporção chibi)
+    pose = { ...pose }; if (pose.bb > 90) pose.ab = Math.min(pose.ab, 138 - pose.bb); if (pose.ba < -90) pose.aa = Math.max(pose.aa, -138 - pose.ba);
+    const E = U.skins.esqueleto(x, y, s, pose), cor = ROUPA(tr), lw = 4.6 * s, pele = tr.pele || [0.99, 0.88, 0.74];
+    { // ombros de verdade: cada braço sai do seu lado do tronco
+      const rd = U.util.rad, pt = (o, a, l) => [o[0] + sin(rd(a)) * l, o[1] + cos(rd(a)) * l];
+      const om = d => [E.ombro[0] + cos(E.t) * d * s, E.ombro[1] + sin(E.t) * d * s - 4 * s];
+      const br = (o, a1, a2) => { const c = pt(o, a1, 56 * s); return [o, c, pt(c, a1 + a2, 52 * s)]; };
+      E.bA = br(om(-27), pose.ba, pose.aa); E.bB = br(om(27), pose.bb, pose.ab);
+    }
+    const calca = (U.personagem.CALCAS || {})[tr.calca] || [0.18, 0.2, 0.28], t = U._t || 0;
+    const sola = tr.sola || (tr.cor_acessorio || [0.9, 0.2, 0.25]), olho = tr.iris || IRIS[(tr.nome || '').length % IRIS.length];
+    const estiloCab = tr.cab || 'topete', corCab = tr.cabelo || [0.13, 0.1, 0.09];
+    const ac = tr.acessorio || 'nenhum', semCab = !(ac === 'nenhum' || ac === 'oculos' || ac === 'fones' || ac === 'capacete');
+    // braço de trás
+    const braco = b => { tubo(ctx, [b[0], b[1], b[2]], 20 * s, cor, lw, true); punho(ctx, b, 20 * s, cor, lw); mao(ctx, b[2], b[1], 12.5 * s, pele, lw); };
+    braco(E.bA);
+    // pernas
+    const perna = p => { tubo(ctx, p, 19 * s, calca, lw, true); tenis(ctx, p[2], s, ol || 1, sola, lw); };
+    perna(E.pA); perna(E.pB);
+    // tronco: moletom com sombra lateral, barra e bolso
+    ctx.save(); ctx.translate(x, y); ctx.rotate(E.t); const h = 112 * s;
+    const corpo = () => { ctx.move_to(-36 * s, -h + 4 * s); ctx.curve_to(-52 * s, -h * 0.55, -50 * s, -10 * s, -44 * s, 10 * s); ctx.line_to(44 * s, 10 * s); ctx.curve_to(50 * s, -10 * s, 52 * s, -h * 0.55, 36 * s, -h + 4 * s); ctx.curve_to(18 * s, -h - 6 * s, -18 * s, -h - 6 * s, -36 * s, -h + 4 * s); ctx.close_path(); };
+    corpo(); ctx.set_source_rgb(...cor); ctx.fill();
+    ctx.save(); corpo(); ctx.clip();
+    ctx.move_to(14 * s, -h - 10 * s); ctx.curve_to(40 * s, -h * 0.5, 34 * s, -h * 0.2, 22 * s, 14 * s); ctx.line_to(60 * s, 14 * s); ctx.line_to(60 * s, -h - 10 * s); ctx.close_path(); ctx.set_source_rgba(...escurece(cor, 0.3), 0.75); ctx.fill(); // sombra
+    ctx.move_to(-40 * s, -h * 0.85); ctx.curve_to(-46 * s, -h * 0.5, -44 * s, -h * 0.25, -38 * s, -4 * s); ctx.set_source_rgba(...clareia(cor, 0.4), 0.6); ctx.set_line_width(5 * s); ctx.stroke(); // luz
+    U.util.rrect(ctx, -50 * s, -2 * s, 100 * s, 14 * s, 3 * s); ctx.set_source_rgb(...escurece(cor, 0.18)); ctx.fill(); // barra
+    ctx.restore();
+    corpo(); ctx.set_source_rgb(...K); ctx.set_line_width(lw); ctx.stroke();
+    U.util.rrect(ctx, -24 * s, -h * 0.38, 48 * s, 26 * s, 9 * s); ctx.set_source_rgb(...escurece(cor, 0.1)); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.7); ctx.stroke(); // bolso
+    ctx.move_to(-30 * s, -h + 6 * s); ctx.curve_to(-16 * s, -h + 28 * s, 16 * s, -h + 28 * s, 30 * s, -h + 6 * s); ctx.set_source_rgb(...escurece(cor, 0.25)); ctx.set_line_width(8 * s); ctx.stroke(); // gola
+    const bal = sin(t * 3 + x) * 2 * s;
+    for (const l of [-1, 1]) { ctx.move_to(l * 10 * s, -h + 22 * s); ctx.line_to(l * 12 * s + bal, -h * 0.55); ctx.set_source_rgb(...K); ctx.set_line_width(5.5 * s); ctx.stroke(); ctx.move_to(l * 10 * s, -h + 22 * s); ctx.line_to(l * 12 * s + bal, -h * 0.55); ctx.set_source_rgb(0.97, 0.97, 0.97); ctx.set_line_width(2.6 * s); ctx.stroke(); }
+    ctx.restore();
+    // cabeça
+    const [cx, cy] = E.centro, r = 64 * s * 1.1, ox = (ol || 0) * r * 0.1;
+    if (!semCab) cabelo(ctx, cx, cy, r, estiloCab, corCab, lw, t, false);
+    for (const d of [-1, 1]) { ctx.save(); ctx.translate(cx + d * r * 0.97, cy + r * 0.12); ctx.scale(0.55, 0.75); ctx.arc(0, 0, r * 0.22, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(...escurece(pele, 0.06)); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.85); ctx.stroke(); } // orelhas
+    const cabeca = () => { ctx.move_to(cx + r, cy); ctx.curve_to(cx + r, cy - r * 1.08, cx - r, cy - r * 1.08, cx - r, cy); ctx.curve_to(cx - r, cy + r * 0.82, cx - r * 0.5, cy + r * 1.02, cx, cy + r * 1.02); ctx.curve_to(cx + r * 0.5, cy + r * 1.02, cx + r, cy + r * 0.82, cx + r, cy); ctx.close_path(); };
+    cabeca(); ctx.set_source_rgb(...pele); ctx.fill();
+    ctx.save(); cabeca(); ctx.clip(); ctx.arc(cx - r * 0.35, cy - r * 0.25, r * 1.18, 0, 2 * PI); ctx.rectangle(cx + r * 2, cy - r * 2, -r * 4, r * 4); ctx.c.fill('evenodd'); ctx.c.beginPath(); ctx.restore(); // (reset)
+    ctx.save(); cabeca(); ctx.clip(); ctx.arc(cx + r * 1.25, cy + r * 0.2, r * 0.75, 0, 2 * PI); ctx.set_source_rgba(...escurece(pele, 0.22), 0.55); ctx.fill(); ctx.restore(); // sombra (cel)
+    cabeca(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 1.1); ctx.stroke();
+    for (const d of [-1, 1]) { ctx.save(); ctx.translate(cx + d * r * 0.55 + ox, cy + r * 0.38); ctx.scale(1, 0.55); ctx.arc(0, 0, r * 0.14, 0, 2 * PI); ctx.restore(); ctx.set_source_rgba(1, 0.45, 0.45, 0.35); ctx.fill(); } // bochechas
+    ctx.move_to(cx + ox - r * 0.03, cy + r * 0.2); ctx.curve_to(cx + ox + r * 0.08, cy + r * 0.26, cx + ox + r * 0.06, cy + r * 0.32, cx + ox - r * 0.02, cy + r * 0.32); ctx.set_source_rgba(...escurece(pele, 0.4), 1); ctx.set_line_width(lw * 0.65); ctx.set_line_cap(1); ctx.stroke(); // nariz
+    // olhos
+    const pis = 1 - 0.95 * (U._piscar || 0), conf = em === 'feliz';
+    const abre = em === 'surpreso' || em === 'assustado' ? 1.25 : 1, olhaY = em === 'pensando' ? -r * 0.04 : 0;
+    for (const d of [-1, 1]) {
+      const ex = cx + d * r * 0.34 + ox, ey = cy - r * 0.02, rx = r * 0.17, ry = r * 0.21 * abre;
+      ctx.save(); ctx.translate(ex, ey); ctx.scale(1, pis); ctx.arc(0, 0, 1, 0, 0); ctx.restore();
+      ctx.save(); ctx.translate(ex, ey); ctx.scale(rx, ry * Math.max(0.06, pis)); ctx.arc(0, 0, 1, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(1, 1, 1); ctx.fill_preserve();
+      ctx.save(); ctx.clip();
+      const ix = ex + (ol || 0) * rx * 0.35, iy = ey + ry * 0.12 + olhaY;
+      ctx.arc(ix, iy, rx * 0.72, 0, 2 * PI); ctx.set_source_rgb(...olho); ctx.fill();
+      ctx.arc(ix, iy, rx * 0.38, 0, 2 * PI); ctx.set_source_rgb(...K); ctx.fill();
+      ctx.arc(ix - rx * 0.22, iy - rx * 0.25, rx * 0.2, 0, 2 * PI); ctx.set_source_rgb(1, 1, 1); ctx.fill();
+      if (conf && em !== 'pensando') { ctx.rectangle(ex - rx * 1.2, ey - ry * 1.3, rx * 2.4, ry * 0.75); ctx.set_source_rgb(...pele); ctx.fill(); } // pálpebra meio fechada (confiante)
+      ctx.restore();
+      ctx.save(); ctx.translate(ex, ey); ctx.scale(rx, ry * Math.max(0.06, pis)); ctx.arc(0, 0, 1, 0, 2 * PI); ctx.restore(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.75); ctx.stroke();
+      if (conf && em !== 'pensando' && pis > 0.3) { ctx.move_to(ex - rx * 1.02, ey - ry * 0.55); ctx.line_to(ex + rx * 1.02, ey - ry * 0.55); ctx.set_line_width(lw * 0.85); ctx.stroke(); }
+      const inc = ({ feliz: -0.18, neutro: -0.12, pensando: 0.22, triste: 0.38, assustado: 0.32, surpreso: 0.08, bravo: -0.5 }[em] ?? -0.12) * d, sobe = em === 'surpreso' || em === 'assustado' ? 0.42 : em === 'feliz' ? 0.36 : 0.32;
+      ctx.save(); ctx.translate(ex, ey - r * sobe + (em === 'pensando' && d > 0 ? -r * 0.05 : 0)); ctx.rotate(inc); U.util.rrect(ctx, -r * 0.19, -r * 0.045, r * 0.38, r * 0.09, r * 0.045); ctx.restore(); ctx.set_source_rgb(...escurece(corCab, 0.2)); ctx.fill();
+    }
+    boca(ctx, cx + ox, cy + r * 0.52, r, em, fa, t, lw);
+    if (!semCab) cabelo(ctx, cx, cy, r, estiloCab, corCab, lw, t, true);
+    else U.personagem.topo(ctx, cx, cy, r, s, ac, tr.cor_acessorio || [0.86, 0.15, 0.15], ol);
+    if (ac === 'fones') U.personagem.topo(ctx, cx, cy, r, s, ac, tr.cor_acessorio || [0.6, 0.3, 0.9], ol);
+    if (ac === 'oculos') for (const d of [-1, 1]) { ctx.arc(cx + d * r * 0.34 + ox, cy, r * 0.25, 0, 2 * PI); ctx.set_source_rgba(...(tr.cor_acessorio || [0.2, 0.2, 0.25]), 0.25); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.9); ctx.stroke(); }
+    if (ac === 'capacete') { ctx.arc(cx, cy, r * 1.32, 0, 2 * PI); ctx.set_source_rgba(0.55, 0.8, 1, 0.16); ctx.fill(); ctx.arc(cx, cy, r * 1.32, 0, 2 * PI); ctx.set_source_rgb(0.92, 0.93, 0.96); ctx.set_line_width(10 * s); ctx.stroke(); }
+    // braço da frente
+    braco(E.bB);
+  }
+  U.skins.SKINS.pro = pro; U.skins.NOMES.pro = 'Cartoon PRO';
+
+  /* ---------- todo personagem com rosto passa a usar o modelo PRO ---------- */
+  const CABS = { heroi: 'topete', amigo: 'raspado', sabio: 'raspado', cientista: 'cacheado', aventureira: 'longo', vilao: 'franja', detetive: 'raspado', hacker: 'franja', rei: 'raspado', astronauta: 'topete',
+    streamer: 'franja', demonio: 'raspado', ninja: 'raspado', milionario: 'topete', anime: 'topete', empresaria: 'coque', lucas: 'topete', ana: 'longo', davi: 'cacheado', vovo: 'raspado' };
+  Object.entries(U.personagem.ELENCO).forEach(([k, t]) => {
+    if (t.estilo === 'tinta' || t.estilo === 'cabecudo') { t.estilo = 'pro'; t.cab = t.cab || CABS[k] || 'topete'; if (!t.cabelo && t.cor_acessorio && t.estilo === 'pro' && (t.acessorio || 'nenhum') === 'nenhum') t.cabelo = t.cor_acessorio; }
+  });
+  // os arquétipos do roteirista (arq_*) também
+  Object.entries(U.personagem.ELENCO).forEach(([k, t]) => { if (/^arq_/.test(k) && t.estilo === 'cabecudo') { t.estilo = 'pro'; t.cab = 'topete'; } });
+})(window.UMBRA = window.UMBRA || {});

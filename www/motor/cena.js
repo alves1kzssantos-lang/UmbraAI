@@ -59,7 +59,8 @@
   }
 
   function boneco(ctx, tema, x, chao, s, poseNome, tempo, emocao, olhar, falando, espelho = false, traje = null) {
-    const pose = U.boneco.pose_animada(poseNome, tempo);
+    let pose = U.boneco.pose_animada(poseNome, tempo);
+    if (U.boneco.mistura) pose = U.boneco.mistura((traje && traje.nome || 'b') + (espelho ? 'e' : 'd') + Math.round(x / 50), poseNome, pose);
     const pernas = traje ? U.personagem.COXA + U.personagem.CANELA : U.boneco.COXA + U.boneco.CANELA;
     const y = chao - pernas * s * 0.97 + U.boneco.pulo(poseNome, tempo) * s;
     if (emocao == null) emocao = U.boneco.EMOCAO_POR_POSE[poseNome] || 'neutro';
@@ -267,5 +268,18 @@
     }
     return cenas;
   }
-  U.cena = { TEMAS, FORMATOS, quadro, aplicarEstilo, temposPalavras, texto, caber, rotulo, objeto };
+  /** ajustes do editor de cenas (por índice): cenário, personagem, pose, emoção, objeto e duração; refaz os tempos */
+  function ajustar(cenas, ajustes) {
+    (ajustes || []).forEach((a, i) => { const c = cenas[i]; if (!c || !a) return;
+      if (a.cenario) { c._cenario = a.cenario; c._fixo = true; }
+      if (a.traje && U.personagem.ELENCO[a.traje]) c._traje = U.personagem.ELENCO[a.traje];
+      if (a.pose) { c.pose = a.pose; if (c.layout === 'titulo') c.layout = 'boneco_objeto'; }
+      if (a.emocao) c.emocao = a.emocao;
+      if (a.objeto !== undefined) { c.objeto = a.objeto || null; if (a.objeto && (c.layout === 'titulo' || !c.layout)) c.layout = 'boneco_objeto'; }
+      if (a.duracao) c.duracao = Math.max(1.2, Math.min(20, +a.duracao));
+      if (a.espelho != null) c._espelho = !!a.espelho; });
+    let t0 = 0; cenas.forEach(c => { c._inicio = t0; c._palavras = temposPalavras(c.texto, c.duracao); t0 += c.duracao; });
+    return cenas;
+  }
+  U.cena = { TEMAS, FORMATOS, quadro, aplicarEstilo, ajustar, temposPalavras, texto, caber, rotulo, objeto };
 })(window.UMBRA = window.UMBRA || {});

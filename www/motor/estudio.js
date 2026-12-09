@@ -40,7 +40,7 @@
     await garantirFontes();
 
     progresso('Lendo o roteiro', 0);
-    const cenas = U.cerebro.planejar(o.roteiro || '');
+    const cenas = Array.isArray(o.cenas) && o.cenas.length ? o.cenas.map(c => ({ ...c })) : U.cerebro.planejar(o.roteiro || ''); // o.cenas: plano vindo do editor de cenas
     if (!cenas.length) throw new Error('Escreva o roteiro primeiro.');
     if (o.cta !== false) { // cartão final "Inscreva-se"
       cenas.push({ texto: o.textoCta || 'Gostou? Se inscreva!', layout: 'cta', pose: 'em_pe', objeto: null, efeito: 'pop in', duracao: 3.2, lado: 1, marca: o.marca || '', _semVoz: true, _semLegenda: true });
@@ -59,7 +59,9 @@
     }
     const serie = o.serie === true ? { dia: 1, total: 100, barras: { fome: 0.62, sede: 0.35, energia: 0.8 } } : o.serie;
     U.cena.aplicarEstilo(cenas, { estilo: o.estilo || 'cartoon', cenario: o.cenarioFixo || null, cenarioPadrao: o.cenario || null, elenco: o.elenco || ['heroi', 'amigo'], dia: serie && serie.dia, totalDias: serie && serie.total, barras: serie && serie.barras });
+    if (Array.isArray(o.ajustes)) U.cena.ajustar(cenas, voz ? o.ajustes.map(a => a && { ...a, duracao: undefined }) : o.ajustes); // com voz, a duração vem da narração
     cenas.forEach(c => { if (c.layout === 'decisao') { c._semLegenda = true; if (!voz) c.duracao = Math.max(c.duracao, 4.2); } });
+    const qc = U.qualidade ? U.qualidade.plano(cenas, { formato: shorts ? 'shorts' : 'longo', mundo: Array.isArray(o.cenario) ? o.cenario : null }) : null, qm = U.qualidade ? U.qualidade.monitor() : null;
     const duracao = cenas.reduce((a, c) => a + c.duracao, 0);
 
     let audio = null;
@@ -97,7 +99,7 @@
         if (mx && t < mx && ci > 0) {
           if (!aux) { aux = document.createElement('canvas'); aux.width = canvas.width; aux.height = canvas.height; auxT = new U.Tela(aux, escala); }
           const ant = cenas[ci - 1]; U._falaAgora = null;
-          U.cena.quadro(auxT, tema, ant, ant.duracao + t, W, H, shorts, { ...opQuadro, legenda: false, marca: '' });
+          U._aux = true; try { U.cena.quadro(auxT, tema, ant, ant.duracao + t, W, H, shorts, { ...opQuadro, legenda: false, marca: '' }); } finally { U._aux = false; }
           U._falaAgora = boca ? boca[i] : null;
         }
         const cn = cenas[ci], semLeg = cn._semLegenda || !opQuadro.legenda;
@@ -117,6 +119,7 @@
           gradeX.globalCompositeOperation = 'copy'; gradeX.filter = 'none'; gradeX.drawImage(canvas, 0, 0);
           ctx.c.save(); ctx.c.setTransform(1, 0, 0, 1, 0, 0); ctx.c.globalCompositeOperation = 'copy'; ctx.c.filter = 'saturate(1.32) contrast(1.08) brightness(1.03)'; ctx.c.drawImage(gradeC, 0, 0); ctx.c.restore(); ctx.c.filter = 'none';
         }
+        if (qm && i % fps === 0) qm.amostra(canvas);
         if (pv && i % 3 === 0) { pv.setTransform(1, 0, 0, 1, 0, 0); pv.globalAlpha = 1; pv.drawImage(canvas, 0, 0, o.previa.width, o.previa.height); }
       },
       progresso: k => {
@@ -126,7 +129,8 @@
     });
     U._falaAgora = null;
     progresso('Pronto', 1);
-    return { blob, duracao, fps, cenas: cenas.length, plano: cenas.map(c => ({ cenario: c._cenario, layout: c.layout || null, objeto: c.objeto || null, texto: c.nar || c.texto || '' })), largura: canvas.width, altura: canvas.height, comVoz: !!voz };
+    let qualidade = null; if (qc) { qm.relatorio(qc); U.qualidade.arquivo(qc, { blob, duracao }, cenas.reduce((x, c) => x + c.duracao, 0)); qualidade = { ...qc, resumo: U.qualidade.resumo(qc) }; }
+    return { qualidade, blob, duracao, fps, cenas: cenas.length, plano: cenas.map(c => ({ cenario: c._cenario, layout: c.layout || null, objeto: c.objeto || null, texto: c.nar || c.texto || '' })), largura: canvas.width, altura: canvas.height, comVoz: !!voz };
   }
 
   /** Desenha um quadro de prévia (sem gerar vídeo), para mostrar o estilo escolhido na hora. */

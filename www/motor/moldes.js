@@ -11,7 +11,7 @@
   const DESC = { neutro: 'A cena em tela cheia.', dinamico: 'Raios girando e a cena dentro de um círculo dourado.', colagem: 'Recortes de papel, fita adesiva e letras de jornal.',
     sticker: 'Cartão com borda branca, sombra e fundo meio-tom.', aurora: 'Cartão de vidro sobre uma aurora que se mexe.', '3d': 'Cartão em perspectiva girando devagar.' };
   /** legenda fica em cima nos moldes de cartão */
-  const LEG_Y = { dinamico: 0.14, colagem: 0.12, sticker: 0.86, aurora: 0.87, '3d': 0.88 };
+  const LEG_Y = { dinamico: 0.14, colagem: 0.12, sticker: 0.74, aurora: 0.74, '3d': 0.76 }; // zona segura de Shorts/TikTok/Reels
 
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
