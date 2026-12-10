@@ -27,6 +27,7 @@ for v in ["pm_alex", "pf_dora", "pm_santa"]:
     sim = difflib.SequenceMatcher(None, narracao._norm(" ".join(FRASES)), narracao._norm(txt)).ratio()
     print(f"[{v}] {dur:.1f}s de áudio em {gasto:.1f}s (x{dur / gasto:.1f} tempo real) | Whisper ouviu: «{txt}» | acerto {sim:.0%}")
 # corte por palavras na narração importada
+os.makedirs("amostras/cortes", exist_ok=True)
 limpo, dur = narracao.preparar("amostras/pm_alex.wav", FRASES, pasta="amostras/cortes")
 print("narração importada cortada em", len(dur), "falas:", dur)
 assert len(dur) == len(FRASES)
