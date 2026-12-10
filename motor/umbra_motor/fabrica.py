@@ -112,7 +112,7 @@ def produzir_motor_js(cfg, saida, publicar=None):
         n = (dia - 1) * len(horarios) + i
         arq = os.path.join(saida, f"{fonte}-{dia:03d}-{i + 1}.mp4")
         try:
-            meta = motor_js.renderizar(fonte, n, arq, d3=cfg.get("d3", fonte == "backrooms"))
+            meta = motor_js.renderizar(fonte, n, arq, d3=cfg.get("d3", fonte == "backrooms"), legenda=cfg.get("legenda", ""))
         except Exception as e:  # noqa: BLE001 — um vídeo falhar não derruba os outros
             print(f"Falhou {fonte} #{n}:", e)
             continue

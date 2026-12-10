@@ -126,7 +126,7 @@ function montarCenario(nome) {
     const calc = malha(new THREE.BoxGeometry(200, 0.15, 5), M(0xffffff, { map: tex('calcada') }), 0, 0.07, -5); g.add(calc);
     for (let x = -30; x < 30; x += 3) g.add(malha(new THREE.BoxGeometry(1.4, 0.01, 0.15), M(0xf2c94c, { roughness: 0.6 }), x, 0.01, 2.6, false));
     predios(g, noite); for (let x = -12; x <= 12; x += 6) poste(g, x, -3.2, noite);
-  } else if (['casa', 'escritorio', 'hospital', 'sala_aula', 'mansao', 'prisao', 'laboratorio', 'escola'].includes(nome)) {
+  } else if (['casa', 'escritorio', 'hospital', 'sala_aula', 'mansao', 'prisao', 'laboratorio', 'escola', 'igreja', 'quarto', 'academia', 'supermercado', 'aeroporto', 'cafeteria'].includes(nome)) {
     cena.background = new THREE.Color(0x222226);
     luzes(cena, { forca: 1.6, dir: [3, 8, 5], ceuC: 0xfff4e6, chaoC: 0x806a55, amb: 1.1 });
     const teto = new THREE.PointLight(0xfff0d6, 14, 14, 1.4); teto.position.set(0, 6.5, 0); g.add(teto);
@@ -135,9 +135,14 @@ function montarCenario(nome) {
     else if (nome === 'mansao') { interior(g, { corParede: 0x8a3b3b }); MOVEIS.sofa(g, -3.4, -2.8, 0x6b1f2a); MOVEIS.estante(g, 5, -3.6); }
     else if (nome === 'sala_aula' || nome === 'escola') { interior(g, { corParede: 0xf3ead2 }); g.add(malha(new THREE.BoxGeometry(5, 2.2, 0.08), M(0x1f4a35, { roughness: 0.9 }), -1.5, 3.4, -3.9)); MOVEIS.mesa(g, -4, -1.5); MOVEIS.mesa(g, 4, -1.5); }
     else if (nome === 'escritorio' || nome === 'laboratorio') { interior(g, { corParede: 0xdfe6ee, piso: 'calcada' }); MOVEIS.mesa(g, -3.4, -2.2); MOVEIS.estante(g, 5, -3.6); }
+    else if (nome === 'igreja') { interior(g, { corParede: 0xb89a78, janela: false }); for (let i = 0; i < 3; i++) for (const x of [-3.6, 3.6]) g.add(malha(new THREE.BoxGeometry(2.6, 0.9, 0.5), M(0x5a3a22, { roughness: 0.6 }), x, 0.45, -1 - i * 1.4)); for (const x of [-1.2, 1.2]) { g.add(malha(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 12), M(0xf5f0e0), x, 1.35, -3.5)); const lv = new THREE.PointLight(0xffb060, 3, 4, 2); lv.position.set(x, 1.75, -3.4); g.add(lv); } g.add(malha(new THREE.BoxGeometry(2.4, 1.1, 0.8), M(0xe8e0d0), 0, 0.55, -3.6)); }
+    else if (nome === 'quarto') { interior(g, { corParede: 0x3a4170, noite: true }); MOVEIS.cama(g, 1.5, -2.6); const ab = new THREE.PointLight(0xffb870, 8, 6, 1.6); ab.position.set(3.4, 1.6, -3); g.add(ab); }
+    else if (nome === 'academia') { interior(g, { corParede: 0x3a3b40, piso: 'asfalto', janela: false }); for (let i = 0; i < 5; i++) { g.add(malha(new THREE.CylinderGeometry(0.03, 0.03, 0.8, 8), M(0x999999, { metalness: 0.8 }), -4 + i * 0.6, 0.9, -3.4, false)); } g.add(malha(new THREE.BoxGeometry(3.4, 0.1, 0.5), M(0x222222), -2.8, 0.7, -3.4)); for (const x of [3, 4]) { const an = malha(new THREE.CylinderGeometry(0.45, 0.45, 0.12, 24), M(0x151515, { roughness: 0.6 }), x, 0.45, -3.4); an.rotation.x = Math.PI / 2; g.add(an); } }
+    else if (nome === 'supermercado') { interior(g, { corParede: 0xf2f2ee, piso: 'calcada', janela: false }); const cs = [0xe53935, 0x1e88e5, 0xfdd835, 0x43a047, 0xfb8c00]; for (const x of [-4, 4]) { g.add(malha(new THREE.BoxGeometry(2.8, 2.4, 0.6), M(0xb0b4b8, { metalness: 0.3 }), x, 1.2, -3.4)); for (let r = 0; r < 4; r++) for (let i = 0; i < 7; i++) g.add(malha(new THREE.BoxGeometry(0.3, 0.38, 0.3), M(cs[(i + r) % 5], { roughness: 0.4 }), x - 1.2 + i * 0.4, 0.35 + r * 0.58, -3.1, false)); } }
+    else if (nome === 'aeroporto' || nome === 'cafeteria') { interior(g, { corParede: nome === 'aeroporto' ? 0xdfe8f2 : 0x8a5a3c, piso: nome === 'aeroporto' ? 'calcada' : 'madeira' }); if (nome === 'cafeteria') { g.add(malha(new THREE.BoxGeometry(5, 1.1, 0.8), M(0x3a2416, { roughness: 0.5 }), 0, 0.55, -3.2)); for (const x of [-1.6, 0, 1.6]) { const l = new THREE.PointLight(0xffc070, 5, 5, 1.8); l.position.set(x, 3.2, -2); g.add(l); g.add(malha(new THREE.SphereGeometry(0.14, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffc070, emissiveIntensity: 2 }), x, 3.3, -2, false)); } } else { for (let i = 0; i < 6; i++) g.add(malha(new THREE.BoxGeometry(0.55, 0.5, 0.55), M(0x1e5bb8, { roughness: 0.5 }), -3.5 + i * 0.7, 0.45, -3)); } }
     else { interior(g, {}); MOVEIS.sofa(g, -3.4, -2.8); MOVEIS.estante(g, 5, -3.6); }
-  } else if (['floresta', 'neve', 'montanha'].includes(nome)) {
-    const neve = nome === 'neve';
+  } else if (['floresta', 'neve', 'montanha', 'vale', 'fazenda'].includes(nome)) {
+    const neve = nome === 'neve' || nome === 'vale';
     cena.background = ceu(neve ? '#9fb6d4' : '#6aa9f0', neve ? '#eef3fa' : '#d8ecff'); cena.fog = new THREE.Fog(neve ? 0xe4ecf6 : 0xbfd9c8, 8, 45);
     luzes(cena, { ceuC: neve ? 0xdde8ff : 0xcfe6ff, chaoC: neve ? 0xaab4c0 : 0x3c5a2a }); chao(neve ? 'neve' : 'grama');
     for (let i = 0; i < 60; i++) { const x = (Math.random() - 0.5) * 50, z = -3 - Math.random() * 30; if (Math.abs(x) < 3 && z > -6) continue; arvore(g, x, z, 0.8 + Math.random() * 0.8, neve); }
@@ -313,5 +318,5 @@ function quadro(cn, tempo, W, H, shorts, pw, ph) {
   R.renderer.render(cena, cam);
   return R.canvas;
 }
-U.tres = { quadro, carregar, pronto: () => true, CENARIOS: ['backrooms', 'egito', 'cidade_antiga', 'cidade', 'noite', 'cidade_zumbi', 'estrada', 'casa', 'escritorio', 'hospital', 'sala_aula', 'mansao', 'prisao', 'floresta', 'neve', 'praia', 'deserto', 'espaco', 'fundo_mar'] };
+U.tres = { quadro, carregar, pronto: () => true, CENARIOS: ['igreja', 'quarto', 'academia', 'supermercado', 'aeroporto', 'cafeteria', 'fazenda', 'vale', 'backrooms', 'egito', 'cidade_antiga', 'cidade', 'noite', 'cidade_zumbi', 'estrada', 'casa', 'escritorio', 'hospital', 'sala_aula', 'mansao', 'prisao', 'floresta', 'neve', 'praia', 'deserto', 'espaco', 'fundo_mar'] };
 carregar();

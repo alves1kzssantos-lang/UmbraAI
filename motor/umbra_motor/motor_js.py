@@ -54,7 +54,7 @@ def _narrador(modelo, pasta):
     return narrar
 
 
-JS = r"""async ([fonte, n, tema, d3, hd]) => {
+JS = r"""async ([fonte, n, tema, d3, hd, leg]) => {
   const B = UMBRA.biblia, M = UMBRA.modelos;
   let roteiro, elenco, cenario, preset, meta, cartao = null;
   if (fonte === 'palavra') { const p = (tema && B.palavraDe(tema)) || B.palavraDoDia(n); roteiro = B.roteiroPalavra(p); elenco = ['sabio_b', 'maria']; cenario = ['cidade_antiga', 'floresta', 'praia']; preset = 'biblia'; cartao = { rotulo: 'Palavra do dia', grande: p.palavra, pequeno: p.ref };
@@ -64,14 +64,14 @@ JS = r"""async ([fonte, n, tema, d3, hd]) => {
   else { const t = tema || M.PORID.backrooms.exemplos[n % M.PORID.backrooms.exemplos.length]; roteiro = UMBRA.escritor.roteiro(t, { semente: n }); elenco = ['heroi', 'sombra']; cenario = ['backrooms']; preset = 'backrooms'; d3 = true;
     meta = { titulo: `${t} #shorts #backrooms`, descricao: `${t}. Nível 0 dos Backrooms em 3D.`, tags: ['backrooms', 'terror', 'liminal', 'nível 0', 'shorts'] }; }
   const pre = UMBRA.extras.PRESETS[preset] || {};
-  const o = await UMBRA.gerarVideo({ roteiro, formato: 'shorts', estilo: d3 ? '3d' : 'cartoon', tema: pre.tema, cenario, elenco, legenda: 'pro', vinheta: pre.vinheta, grao: pre.grao, cta: false, cartao,
+  const o = await UMBRA.gerarVideo({ roteiro, formato: 'shorts', estilo: d3 ? '3d' : 'cartoon', tema: pre.tema, cenario, elenco, legenda: leg || (fonte === 'backrooms' ? 'glitch' : 'pro'), vinheta: pre.vinheta, grao: pre.grao, cta: false, cartao,
     qualidade: hd ? '1080-60' : '1080-30', vozExterna: textos => window.__narrar(textos) });
   const buf = new Uint8Array(await o.blob.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
   return { b64: btoa(s), duracao: o.duracao, qualidade: o.qualidade && o.qualidade.resumo, meta };
 }"""
 
 
-def renderizar(fonte, n, saida, tema="", d3=False, hd=False, modelo=None, aviso=print):
+def renderizar(fonte, n, saida, tema="", d3=False, hd=False, modelo=None, aviso=print, legenda=""):
     """Gera o MP4 (H.264 + AAC) e devolve o meta {titulo, descricao, tags, duracao}."""
     from playwright.sync_api import sync_playwright
     modelo = modelo or voz.achar_modelo()
@@ -89,7 +89,7 @@ def renderizar(fonte, n, saida, tema="", d3=False, hd=False, modelo=None, aviso=
             pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/_teste.html")
             pg.wait_for_function("() => !!(window.UMBRA && UMBRA.biblia && UMBRA.gerarVideo && UMBRA.extras)", timeout=30000)
             aviso(f"Renderizando {fonte} #{n} com o motor do app…")
-            r = pg.evaluate(JS, [fonte, n, tema, d3, hd])
+            r = pg.evaluate(JS, [fonte, n, tema, d3, hd, legenda])
             nav.close()
         bruto = os.path.join(tmp, "bruto.mp4")
         with open(bruto, "wb") as f:
@@ -113,9 +113,10 @@ def main(argv=None):
     ap.add_argument("--n", type=int, default=0, help="número do dia (escolhe a palavra/história)")
     ap.add_argument("--tema", default="")
     ap.add_argument("--3d", dest="d3", action="store_true")
+    ap.add_argument("--legenda", default="", help="pro, impacto, tiktok, dourada, maquina, glitch, bolha, cinema, duas_cores…")
     ap.add_argument("-o", "--saida", default="video.mp4")
     a = ap.parse_args(argv)
-    renderizar(a.fonte, a.n, a.saida, a.tema, a.d3)
+    renderizar(a.fonte, a.n, a.saida, a.tema, a.d3, legenda=a.legenda)
 
 
 if __name__ == "__main__":

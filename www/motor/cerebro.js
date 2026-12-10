@@ -37,6 +37,13 @@
     [/disse|falou|perguntou|respondeu|conversa|socio|parceir|chefe|cliente/, 'conversa', null, 'fade in'],
   ];
   const CENARIOS = [
+    [/igreja|culto|altar|missa|catedral|ora[cç][aã]o|pastor\b/, 'igreja'],
+    [/academia|treino|muscula|halter|maromb|supino/, 'academia'],
+    [/supermercado|mercado|compras|carrinho de compra|prateleira/, 'supermercado'],
+    [/aeroporto|avi[aã]o|voo\b|embarque|viagem internacional/, 'aeroporto'],
+    [/caf[eé]\b|cafeteria|padaria|barista/, 'cafeteria'],
+    [/fazenda|ro[cç]a|celeiro|vaca|planta[cç][aã]o|interior do estado/, 'fazenda'],
+    [/quarto|dormir|madrugada|cama|ins[oô]nia|pesadelo/, 'quarto'],
     [/backroom|n[ií]vel 0|liminar|corredor amarel|papel de parede amarel|l[aâ]mpadas? fluoresc/, 'backrooms'],
     [/arca|dil[uú]vio|no[eé]\b|tempestade no mar|barco|navio/, 'arca'],
     [/mar vermelho|o mar se abriu|abriu o mar|atravess(ou|aram) o mar/, 'mar_vermelho'],
