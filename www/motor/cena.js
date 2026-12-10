@@ -119,9 +119,12 @@
     const fundo = cena._cenario && U.cenarios.CATALOGO[cena._cenario];
     if (fundo) {
       const rnd = U.util.aleatorio(cena._indice || 0);
-      if (cena._espelho) { ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1); }
-      chao = fundo(ctx, W, H, tempo + (cena._inicio || 0), rnd);
-      if (cena._espelho) ctx.restore();
+      if (U.real && U.real.ativo()) chao = U.real.fundo(ctx, fundo, W, H, tempo + (cena._inicio || 0), rnd, cena); // ECLIPSE X1: pipeline de realismo
+      else {
+        if (cena._espelho) { ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1); }
+        chao = fundo(ctx, W, H, tempo + (cena._inicio || 0), rnd);
+        if (cena._espelho) ctx.restore();
+      }
       if (shorts) chao = Math.min(chao, H * 0.76);
       s *= shorts ? 1.45 : 1.2;
       if (cena.noite) {
