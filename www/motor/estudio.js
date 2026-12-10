@@ -144,7 +144,7 @@
     progresso('Pronto', 1);
     let qualidade = null; if (qc) { qm.relatorio(qc); U.qualidade.arquivo(qc, { blob, duracao }, audio && audio.duration ? audio.duration - 0.3 : null, // a mixagem tem 0,3 s de cauda de propósito
       voz && voz.duration ? { voz: voz.duration, falas: cenas.filter(c => !c._semVoz).reduce((x, c) => x + c.duracao, 0) } : null); qualidade = { ...qc, resumo: U.qualidade.resumo(qc) }; }
-    return { qualidade, blob, duracao, fps, cenas: cenas.length, plano: cenas.map(c => ({ cenario: c._cenario, layout: c.layout || null, objeto: c.objeto || null, texto: c.nar || c.texto || '' })), largura: canvas.width, altura: canvas.height, comVoz: !!voz };
+    return { qualidade, blob, duracao, fps, cenas: cenas.length, plano: cenas.map(c => ({ inicio: c._inicio || 0, cenario: c._cenario, layout: c.layout || null, objeto: c.objeto || null, texto: c.nar || c.texto || '' })), largura: canvas.width, altura: canvas.height, comVoz: !!voz };
   }
 
   /** Desenha um quadro de prévia (sem gerar vídeo), para mostrar o estilo escolhido na hora. */
