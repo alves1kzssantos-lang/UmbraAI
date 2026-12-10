@@ -137,7 +137,7 @@ def _cortes_whisper(wav, textos, modelo=None):
 
 def preparar(audio, textos, pasta=None, pausa=0.35):
     """Importa a narração e devolve (wav, duracoes) com uma duração por fala, somando o áudio inteiro."""
-    pasta = pasta or tempfile.mkdtemp(prefix="umbra_narr_")
+    pasta = os.path.abspath(pasta or tempfile.mkdtemp(prefix="umbra_narr_"))  # absoluto: a lista do concat do ffmpeg resolve caminhos a partir da pasta dela
     bruto = os.path.join(pasta, "narr_bruta.wav")
     _ff("-i", audio, "-vn", "-ac", "1", "-ar", "44100", "-af", "highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11", bruto)
     total = _duracao(bruto)
