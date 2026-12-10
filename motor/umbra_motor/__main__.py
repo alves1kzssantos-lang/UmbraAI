@@ -3,7 +3,6 @@
   python -m umbra_motor roteiro.txt --plano        (só mostra o que o cérebro decidiu)
 """
 import argparse
-import json
 import sys
 
 from . import cerebro, render, voz

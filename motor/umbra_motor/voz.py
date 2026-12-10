@@ -1,4 +1,6 @@
-"""Narração offline com Piper (voz neural grátis, roda sem internet depois de baixada)."""
+"""Narração offline e grátis.
+Ordem: Kokoro (Apache-2.0, código e pesos; voz neural pt-BR que roda em CPU) > Piper (GPL-3.0) > sem voz.
+Escolha manual: UMBRA_VOZ_PROVEDOR=kokoro|piper|elevenlabs  ·  voz Kokoro: UMBRA_KOKORO_VOZ=pm_alex|pf_dora|pm_santa"""
 import os
 import shutil
 import subprocess
@@ -9,7 +11,23 @@ VOZ_PADRAO = "pt_BR-faber-medium"
 URL_VOZ = "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/"
 
 
-def piper_disponivel():
+KOKORO_VOZES = {"pt": "pm_alex", "en": "am_michael", "es": "em_alex"}
+KOKORO_LINGUA = {"pt": "p", "en": "a", "es": "e"}
+_kokoro = {}
+
+
+def kokoro_disponivel():
+    if os.environ.get("UMBRA_VOZ_PROVEDOR") == "piper":
+        return False
+    try:
+        import kokoro  # noqa: F401
+        import soundfile  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+
+def _piper_instalado():
     try:
         import piper  # noqa: F401
         return True
@@ -17,7 +35,31 @@ def piper_disponivel():
         return shutil.which("piper") is not None
 
 
-def achar_modelo(caminho=None):
+def piper_disponivel():
+    """Há voz local? (Kokoro ou Piper) — nome mantido para os chamadores antigos."""
+    return kokoro_disponivel() or _piper_instalado()
+
+
+def narrar_kokoro(texto, saida_wav, voz=None, velocidade=1.0, idioma="pt"):
+    """Voz Kokoro-82M (24 kHz). Devolve a duração em segundos."""
+    import numpy as np
+    import soundfile as sf
+    from kokoro import KPipeline
+    lang = KOKORO_LINGUA.get(idioma, "p")
+    if lang not in _kokoro:
+        _kokoro[lang] = KPipeline(lang_code=lang, repo_id="hexgrad/Kokoro-82M")
+    voz = voz or os.environ.get("UMBRA_KOKORO_VOZ") or KOKORO_VOZES.get(idioma, "pm_alex")
+    partes = [a for _, _, a in _kokoro[lang](texto, voice=voz, speed=velocidade)]
+    if not partes:
+        raise RuntimeError("Kokoro não gerou áudio")
+    audio = np.concatenate([p.numpy() if hasattr(p, "numpy") else np.asarray(p) for p in partes])
+    sf.write(saida_wav, audio, 24000)
+    return len(audio) / 24000
+
+
+def achar_modelo(caminho=None, idioma="pt"):
+    if kokoro_disponivel():
+        return "kokoro:" + (os.environ.get("UMBRA_KOKORO_VOZ") or KOKORO_VOZES.get(idioma, "pm_alex"))
     candidatos = [caminho, os.environ.get("UMBRA_VOZ"),
                   os.path.join(os.path.dirname(__file__), "..", "vozes", VOZ_PADRAO + ".onnx")]
     for c in candidatos:
@@ -27,7 +69,16 @@ def achar_modelo(caminho=None):
 
 
 def narrar(texto, saida_wav, modelo, velocidade=1.0):
-    """Gera o áudio de uma cena e devolve a duração em segundos."""
+    """Gera o áudio de uma cena e devolve a duração em segundos (Kokoro se o modelo for "kokoro:<voz>", senão Piper)."""
+    if str(modelo).startswith("kokoro:"):
+        try:
+            return narrar_kokoro(texto, saida_wav, modelo.split(":", 1)[1], velocidade)
+        except Exception as e:  # Kokoro falhou: tenta Piper se houver modelo baixado
+            alt = None if not _piper_instalado() else achar_modelo_piper()
+            if not alt:
+                raise
+            print("Kokoro falhou, usando Piper:", e)
+            modelo = alt
     cmd = [sys.executable, "-m", "piper", "-m", modelo, "-f", saida_wav,
            "--length-scale", str(round(1 / velocidade, 3))]
     r = subprocess.run(cmd, input=texto.encode("utf-8"), capture_output=True)
@@ -35,6 +86,11 @@ def narrar(texto, saida_wav, modelo, velocidade=1.0):
         raise RuntimeError("Piper falhou: " + r.stderr.decode("utf-8", "ignore")[-300:])
     with wave.open(saida_wav) as w:
         return w.getnframes() / w.getframerate()
+
+
+def achar_modelo_piper():
+    c = os.path.join(os.path.dirname(__file__), "..", "vozes", VOZ_PADRAO + ".onnx")
+    return os.path.abspath(c) if os.path.exists(c) else None
 
 
 # ---------- ElevenLabs: narração natural, numa tomada só, com tempo de cada letra ----------

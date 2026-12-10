@@ -8,9 +8,7 @@ Uso:
 """
 import argparse
 import json
-import os
 import random
-import urllib.request
 
 GANCHOS = [
     {"nome": "Perigo imediato", "modelo": "Comece no pior momento: \"Eu tinha só 3 minutos antes da maré subir.\""},

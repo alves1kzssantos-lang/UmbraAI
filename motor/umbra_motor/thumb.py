@@ -312,7 +312,9 @@ def arte_ia(titulo, texto_capa, saida_png, nicho="e se", aviso=print):
     try:
         with urllib.request.urlopen(req, timeout=180) as r:
             d = json.load(r)["data"][0]
-        dados = base64.b64decode(d["b64_json"]) if d.get("b64_json") else urllib.request.urlopen(d["url"], timeout=60).read()
+        if not d.get("b64_json") and not str(d.get("url", "")).startswith("https://"):
+            raise RuntimeError("URL de imagem inválida (só https)")
+        dados = base64.b64decode(d["b64_json"]) if d.get("b64_json") else urllib.request.urlopen(d["url"], timeout=60).read()  # nosec B310: só https
         with open(saida_png, "wb") as f:
             f.write(dados)
         return saida_png

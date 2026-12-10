@@ -8,3 +8,8 @@ fonttools
 brotli
 claude-agent-sdk
 anyio
+# voz neural grátis (Apache-2.0, código e pesos) — torch CPU é instalado antes pelo workflow
+kokoro>=0.9.4
+soundfile>=0.12
+# tempo de cada palavra para cortar a narração importada (MIT, CPU)
+faster-whisper>=1.2

@@ -64,10 +64,16 @@ jobs:
             motor/.cache
           key: umbra-${{ matrix.canal }}-${{ github.run_id }}
           restore-keys: umbra-${{ matrix.canal }}-
+      - name: Cache dos modelos de voz
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-kokoro-whisper-v1
       - name: Instalar ferramentas
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-inter libcairo2-dev pkg-config
+          sudo apt-get install -y -qq ffmpeg espeak-ng fonts-inter libcairo2-dev pkg-config
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q -r requirements.txt
           python -m playwright install --with-deps chromium
           ./baixar_voz.sh pt en es

@@ -34,6 +34,7 @@ jobs:
           mkdir -p ~/.local/share/fonts
           curl -sL -o ~/.local/share/fonts/Anton-Regular.ttf https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf
           fc-cache -f
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q -r requirements.txt
           python -m playwright install --with-deps chromium
       - name: Nome, descrição, playlists, 10 vídeos, avatar, banner e capas

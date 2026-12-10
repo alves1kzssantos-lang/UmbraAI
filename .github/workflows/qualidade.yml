@@ -1,0 +1,44 @@
+name: Qualidade do motor
+
+on:
+  push:
+    paths: ["motor/**", "www/motor/**", "tools/**", ".github/workflows/qualidade.yml"]
+  workflow_dispatch:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ferramentas de qualidade (ruff, pytest, bandit — todas MIT/Apache)
+        run: pip install -q ruff pytest bandit
+      - name: Ruff (erros reais de código)
+        run: ruff check --select E9,F63,F7,F82,F401,F811,F841 umbra_motor
+      - name: Bandit (segurança, só gravidade alta)
+        run: bandit -q -r umbra_motor -lll
+      - name: Testes
+        run: python -m pytest -q tests
+
+  javascript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Sintaxe do motor ECLIPSE X1
+        run: for f in www/motor/*.js; do node --check "$f"; done
+      - name: Vídeo de teste real (Playwright) + controle de qualidade
+        run: |
+          npm install --no-save playwright@1.47.2
+          npx playwright install --with-deps chromium
+          node tools/agente/teste_motor.js --um > relatorio.json
+          python3 -c "import json;d=json.load(open('relatorio.json'));v=d['videos'][0];print(v['qualidade']['resumo']);assert not d['erros'] and v['mb']>0.1"

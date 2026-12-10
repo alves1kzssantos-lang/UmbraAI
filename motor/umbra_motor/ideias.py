@@ -13,7 +13,6 @@ Uso:
 import argparse
 import json
 import os
-import random
 import re
 import urllib.parse
 import urllib.request

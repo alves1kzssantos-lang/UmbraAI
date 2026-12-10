@@ -93,6 +93,41 @@ def _escolher_cortes(silencios, alvos):
     return [silencios[k] for k in reversed(out)]
 
 
+def _norm(p):
+    import unicodedata
+    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", p.lower()).encode("ascii", "ignore").decode())
+
+
+def _cortes_whisper(wav, textos, modelo=None):
+    """faster-whisper (MIT, CPU): acha o tempo de cada palavra e corta exatamente entre uma fala e a próxima.
+    Devolve [(fim_da_fala, inicio_da_proxima), ...] ou [] se não estiver instalado / não conseguir alinhar."""
+    try:
+        from faster_whisper import WhisperModel
+    except Exception:
+        return []
+    try:
+        m = WhisperModel(modelo or os.environ.get("UMBRA_WHISPER", "small"), device="cpu", compute_type="int8")
+        segs, _ = m.transcribe(wav, language="pt", word_timestamps=True, vad_filter=True)
+        pal = [(_norm(w.word), w.start, w.end) for s in segs for w in (s.words or []) if _norm(w.word)]
+    except Exception as e:
+        print("Whisper falhou, usando pausas:", e)
+        return []
+    if len(pal) < 3:
+        return []
+    # alinha por contagem de palavras com correção pelo texto (tolerante a palavras trocadas)
+    alvo = [[_norm(w) for w in t.split() if _norm(w)] for t in textos]
+    total_txt, total_aud = sum(len(a) for a in alvo), len(pal)
+    cortes, acum = [], 0
+    for a in alvo[:-1]:
+        acum += len(a)
+        k = min(total_aud - 1, max(1, round(acum * total_aud / max(1, total_txt))))
+        ult = a[-1] if a else ""
+        janela = range(max(1, k - 4), min(total_aud - 1, k + 5))
+        k = min(janela, key=lambda j: (0 if pal[j - 1][0] == ult else 1, abs(j - k))) if janela else k
+        cortes.append((pal[k - 1][2], pal[k][1]))
+    return cortes
+
+
 def preparar(audio, textos, pasta=None, pausa=0.35):
     """Importa a narração e devolve (wav, duracoes) com uma duração por fala, somando o áudio inteiro."""
     pasta = pasta or tempfile.mkdtemp(prefix="umbra_narr_")
@@ -109,7 +144,9 @@ def preparar(audio, textos, pasta=None, pausa=0.35):
     for L in letras[:-1]:
         acum += L
         alvos.append(comeco + fala * acum / soma)
-    cortes = _escolher_cortes(internos, alvos) if alvos else []
+    cortes = _cortes_whisper(bruto, textos) if len(textos) > 1 else []  # tempo exato de cada palavra
+    if not cortes:
+        cortes = _escolher_cortes(internos, alvos) if alvos else []
     if cortes is None:  # narração sem pausas suficientes: divide pelo tamanho do texto
         cortes = [(t, t) for t in alvos]
     # cada fala: do fim da pausa anterior até o começo da próxima, com respiro curto dos dois lados
