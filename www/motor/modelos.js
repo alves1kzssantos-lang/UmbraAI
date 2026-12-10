@@ -131,8 +131,20 @@
       'sabio', 'anime', ['escola', 'laboratorio', 'casa'], 'ese', [0.4, 0.85, 0.5],
       ['Como funciona a inflação', 'Revolução Francesa em 1 minuto', 'Fotossíntese explicada fácil'],
       'didático e simpático, como um professor bom explicando para um aluno', null),
+    M('biblia', 'Histórias bíblicas', 'Fé', '20 histórias da Bíblia contadas com palavras próprias e a referência no final: Davi e Golias, Moisés, Noé, Jonas, Daniel, o filho pródigo… Escolha uma ou deixe a do dia.',
+      'jesus', 'pedro', ['cidade_antiga', 'deserto', 'arca'], 'biblia', [0.98, 0.78, 0.35],
+      ['Davi e Golias', 'Moisés e o Mar Vermelho', 'Noé e a arca', 'Jonas e o grande peixe', 'Daniel na cova dos leões', 'O filho pródigo'],
+      'reverente, emocionante e fiel ao texto bíblico, com a referência no final', null),
+    M('palavra', 'Palavra do dia', 'Fé', 'Short diário: uma palavra da Bíblia (Fé, Paz, Coragem…), o versículo com a referência, uma reflexão curta e o final “Se você ama Jesus, curte e comenta amém”. 30 palavras prontas, uma por dia.',
+      'sabio_b', 'maria', ['cidade_antiga', 'floresta', 'praia'], 'biblia', [0.95, 0.85, 0.55],
+      ['Fé', 'Paz', 'Coragem', 'Esperança', 'Perdão', 'Força'],
+      'devocional, acolhedor e curto, com o versículo e a referência', null),
+    M('backrooms', 'Backrooms 3D', 'Terror', 'O nível 0 dos Backrooms em 3D: corredores amarelos sem fim, carpete úmido e lâmpadas que piscam. Terror liminar com regras e final em loop.',
+      'heroi', 'sombra', ['backrooms'], 'backrooms', [0.86, 0.78, 0.36],
+      ['Eu caí nos Backrooms', 'As 5 regras para sobreviver nos Backrooms', 'O que existe no nível 0', 'A porta que não deveria estar ali'],
+      'tenso, em segunda pessoa, com pausas, regras de sobrevivência e final em loop', null),
   ];
-  MODELOS.find(m => m.id === 'niveis').roteirista = true; MODELOS.find(m => m.id === 'cronica').roteirista = true;
+  MODELOS.find(m => m.id === 'niveis').roteirista = true; MODELOS.find(m => m.id === 'backrooms').d3 = true; MODELOS.find(m => m.id === 'biblia').fonte = 'biblia'; MODELOS.find(m => m.id === 'palavra').fonte = 'palavra'; MODELOS.find(m => m.id === 'cronica').roteirista = true;
   const PORID = Object.fromEntries(MODELOS.map(m => [m.id, m]));
 
   /** Opções do motor para gerar o vídeo com este modelo. */

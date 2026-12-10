@@ -209,6 +209,21 @@
     rotulo(ctx, tema, cena.destaque, ox, oy - (shorts ? 215 : 230), tempo, 56, !!cena._cenario);
   }
 
+  /** Cartão de abertura elegante (ex.: Palavra do dia): rótulo pequeno, palavra grande dourada e a referência. */
+  function cartao(ctx, k, tempo, W, H, shorts) {
+    const a = Math.min(1, Math.max(0, tempo / 0.45)), e = 1 - Math.pow(1 - a, 3), cx = W / 2, cy = H * (shorts ? 0.2 : 0.22);
+    const pw = W * (shorts ? 0.82 : 0.5), ph = shorts ? 330 : 260;
+    ctx.save(); ctx.translate(0, (1 - e) * -40);
+    U.util.rrect(ctx, cx - pw / 2, cy - ph / 2, pw, ph, 36); ctx.set_source_rgba(0.06, 0.05, 0.04, 0.72 * e); ctx.fill_preserve(); ctx.set_source_rgba(0.95, 0.8, 0.45, 0.9 * e); ctx.set_line_width(4); ctx.stroke();
+    ctx.select_font_face('Inter', 0, 1);
+    const top = (k.rotulo || '').toUpperCase(); ctx.set_font_size(shorts ? 40 : 34); let w = ctx.text_extents(top).x_advance; ctx.move_to(cx - w / 2, cy - ph / 2 + 70); ctx.set_source_rgba(1, 1, 1, 0.85 * e); ctx.show_text(top);
+    const pal = (k.grande || '').toUpperCase(); let tam = shorts ? 132 : 110; ctx.set_font_size(tam); w = ctx.text_extents(pal).x_advance; if (w > pw * 0.88) { tam *= pw * 0.88 / w; ctx.set_font_size(tam); w = ctx.text_extents(pal).x_advance; }
+    const g = ctx.linear(0, cy - tam * 0.6, 0, cy + tam * 0.3); g.add_color_stop_rgba(0, 1, 0.92, 0.62, e); g.add_color_stop_rgba(1, 0.86, 0.6, 0.2, e);
+    ctx.move_to(cx - w / 2, cy + tam * 0.35); ctx.text_path(pal); ctx.set_source(g); ctx.fill();
+    const ref = k.pequeno || ''; ctx.set_font_size(shorts ? 42 : 34); w = ctx.text_extents(ref).x_advance; ctx.move_to(cx - w / 2, cy + ph / 2 - 40); ctx.set_source_rgba(0.95, 0.8, 0.45, e); ctx.show_text(ref);
+    ctx.restore();
+  }
+
   /** Desenha um quadro completo. */
   function quadro(ctx, tema, cena, tempo, W, H, shorts, opcoes = {}) {
     ctx.reiniciar();
@@ -225,6 +240,7 @@
     U._legPro = !!opcoes && opcoes.legenda !== false && (opcoes.legenda === 'pro' || opcoes._pro); U._t = tempo + (cena._inicio || 0);
     U._segura = cena.segura || null;
     desenharCena(ctx, tema, cena, tempo, W, H, shorts);
+    if (cena._cartao) cartao(ctx, cena._cartao, tempo + (cena._inicio || 0), W, H, shorts);
     U._segura = null;
     if (U.extras) U.extras.particulas(ctx, cena, tempo, W, H, opcoes);
     ctx.restore(); ctx.alpha(1);

@@ -146,10 +146,27 @@ function montarCenario(nome) {
     luzes(cena, { sol: 0xfff0d0, forca: 3 }); chao('areia');
     const mar = malha(new THREE.PlaneGeometry(200, 80, 60, 20), M(0x1f8fb8, { roughness: 0.08, metalness: 0.3 }), 0, 0.05, -45, false); mar.rotation.x = -Math.PI / 2; mar.userData.mar = true; g.add(mar);
     for (const [x, z] of [[-5, -4], [6, -6], [-9, -8]]) { g.add(malha(new THREE.CylinderGeometry(0.12, 0.2, 4.5, 8), M(0x8a6a44), x, 2.25, z)); for (let i = 0; i < 7; i++) { const f = malha(new THREE.ConeGeometry(0.35, 2.4, 4), M(0x2f8a3a), x, 4.4, z); f.rotation.z = Math.PI / 2.3; f.rotation.y = i / 7 * Math.PI * 2; f.geometry.translate(0, 1.1, 0); g.add(f); } }
-  } else if (nome === 'deserto') {
-    cena.background = ceu('#f0a35a', '#ffe3b0'); cena.fog = new THREE.Fog(0xf5d3a0, 15, 70); luzes(cena, { sol: 0xffd9a0, forca: 3.2, ceuC: 0xffd2a0, chaoC: 0xa0703a });
+  } else if (nome === 'backrooms') { // nível 0: papel de parede amarelo, carpete úmido, lâmpadas fluorescentes zumbindo
+    cena.background = new THREE.Color(0x8a7d3e); cena.fog = new THREE.Fog(0xb9a85c, 3, 26);
+    cena.add(new THREE.HemisphereLight(0xfff6c8, 0x6b5a2a, 1.4));
+    const papel = texCanvas(256, 256, (x, w, h) => { x.fillStyle = '#cdbd6c'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(140,120,50,.35)'; x.lineWidth = 4; for (let yy = 0; yy < h; yy += 32) for (let xx = 0; xx < w; xx += 32) { x.beginPath(); x.moveTo(xx, yy + 16); x.lineTo(xx + 16, yy); x.lineTo(xx + 32, yy + 16); x.stroke(); } ruido(x, w, h, 0.12); for (let i = 0; i < 6; i++) { x.fillStyle = 'rgba(110,90,40,.12)'; x.beginPath(); x.arc(Math.random() * w, Math.random() * h, 10 + Math.random() * 30, 0, 7); x.fill(); } }, [3, 1]);
+    const carpete = texCanvas(256, 256, (x, w, h) => { x.fillStyle = '#9c8b56'; x.fillRect(0, 0, w, h); ruido(x, w, h, 0.2); for (let i = 0; i < 5; i++) { x.fillStyle = 'rgba(70,55,25,.18)'; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, 20 + Math.random() * 40, 10 + Math.random() * 20, 0, 0, 7); x.fill(); } }, [20, 20]);
+    const forro = texCanvas(256, 256, (x, w, h) => { x.fillStyle = '#d9d2b0'; x.fillRect(0, 0, w, h); x.strokeStyle = '#a89f78'; x.lineWidth = 4; x.strokeRect(0, 0, w, h); ruido(x, w, h, 0.08); }, [30, 30]);
+    const ch = malha(new THREE.PlaneGeometry(80, 80), M(0xffffff, { map: carpete, roughness: 1 })); ch.rotation.x = -Math.PI / 2; g.add(ch);
+    const te = malha(new THREE.PlaneGeometry(80, 80), M(0xffffff, { map: forro }), 0, 3.6, 0, false); te.rotation.x = Math.PI / 2; g.add(te);
+    const mp = M(0xffffff, { map: papel, roughness: 0.9 });
+    const paredes = [[-3.2, -6, 0.25, 12], [3.2, -8, 0.25, 10], [0, -14, 9, 0.25], [-6.5, -9, 6.5, 0.25], [6.5, -3, 6.5, 0.25], [-9, -18, 0.25, 8], [5, -19, 0.25, 9], [-2, -24, 10, 0.25]];
+    paredes.forEach(([x, z, w, d]) => g.add(malha(new THREE.BoxGeometry(w, 3.6, d), mp, x, 1.8, z)));
+    for (let z = 2; z > -26; z -= 4.5) for (const x of [-1.5, 1.5]) { const pa = malha(new THREE.BoxGeometry(1.2, 0.05, 0.6), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfffbe0, emissiveIntensity: 2.2 }), x, 3.57, z, false); pa.userData.flicker = Math.random() * 10; g.add(pa); }
+    for (let z = 0; z > -24; z -= 8) { const l = new THREE.PointLight(0xfff4c2, 9, 12, 1.5); l.position.set(0, 3.3, z); l.userData.flickerLuz = z; g.add(l); }
+  } else if (['deserto', 'egito', 'cidade_antiga', 'mar_vermelho', 'arca'].includes(nome)) {
+    const base = montarCenario('deserto_base'); if (nome === 'egito') for (const [x, z, h] of [[5, -16, 10], [-9, -22, 8], [15, -26, 7]]) base.add(malha(new THREE.ConeGeometry(h * 0.9, h, 4), M(0xd9b27a, { roughness: 0.95 }), x, h / 2, z));
+    if (nome === 'cidade_antiga') for (let i = 0; i < 14; i++) { const w = 2 + Math.random() * 2, h = 2 + Math.random() * 2.5; base.add(malha(new THREE.BoxGeometry(w, h, 2.5), M(new THREE.Color().setHSL(0.09, 0.35, 0.62 + Math.random() * 0.12), { roughness: 0.95 }), -18 + i * 2.8, h / 2, -9 - Math.random() * 8)); }
+    return base;
+  } else if (nome === 'deserto_base') {
+    cena.background = ceu('#e8894a', '#ffd9a0'); cena.fog = new THREE.Fog(0xf0c890, 18, 75); luzes(cena, { sol: 0xffd9a0, forca: 2.1, ceuC: 0xffd2a0, chaoC: 0xa0703a });
     const gd = new THREE.PlaneGeometry(200, 200, 100, 100), pos = gd.attributes.position; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); pos.setZ(i, (y > 4 ? 1 : 0) * (sin(x * 0.12) * 1.6 + cos(y * 0.09) * 1.2 + 1.5)); } gd.computeVertexNormals();
-    const d = malha(gd, M(0xffffff, { map: tex('areia') })); d.rotation.x = -Math.PI / 2; g.add(d);
+    const d = malha(gd, M(0xe2bd88, { map: tex('areia') })); d.rotation.x = -Math.PI / 2; g.add(d);
     for (const [x, z] of [[-6, -5], [7, -8]]) { g.add(malha(new THREE.CapsuleGeometry(0.3, 2, 6, 10), M(0x3f8a45), x, 1.3, z)); g.add(malha(new THREE.CapsuleGeometry(0.18, 0.7, 6, 10), M(0x3f8a45), x + 0.5, 1.7, z)); }
   } else if (nome === 'espaco') {
     cena.background = new THREE.Color(0x020208); luzes(cena, { sol: 0xffffff, forca: 3, ceuC: 0x334466, chaoC: 0x111111, amb: 0.3 });
@@ -191,6 +208,11 @@ function criarPersonagem(tr) {
     const gola = malha(new THREE.TorusGeometry(0.15, 0.035, 10, 28), M(cor(rgbDe(tr.roupa, [0.25, 0.45, 0.85]).map(v => v * 0.75))), 0, 0.84, 0.02); gola.rotation.x = Math.PI / 2; tronco.add(gola); }
   if (tr.traje === 'terno') { const g = malha(new THREE.BoxGeometry(0.08, 0.36, 0.02), M(cor(tr.gravata || [0.8, 0.12, 0.16])), 0, 0.55, 0.235); tronco.add(g); tronco.add(malha(new THREE.ConeGeometry(0.12, 0.2, 3), M(0xf8f8f8), 0, 0.73, 0.2)); }
   if (tr.traje === 'vestido') tronco.add(malha(new THREE.ConeGeometry(0.48, 0.75, 20, 1, true), mRoupa, 0, -0.05, 0));
+  if (tr.traje === 'tunica') { // túnica até o tornozelo, faixa na cintura e manto em diagonal
+    const saia = malha(new THREE.LatheGeometry([[0.42, -0.86], [0.36, -0.6], [0.3, -0.25], [0.27, 0.02]].map(([r, y]) => new THREE.Vector2(r, y)), 32), mRoupa, 0, 0, 0); saia.scale.set(1.08, 1, 0.8); tronco.add(saia);
+    const fx = malha(new THREE.TorusGeometry(0.29, 0.04, 10, 32), M(cor(tr.faixa || [0.55, 0.35, 0.18]), { roughness: 0.7 }), 0, 0.06, 0); fx.rotation.x = Math.PI / 2; fx.scale.set(1.08, 0.76, 1); tronco.add(fx);
+    if (tr.manto) { const mt = malha(new THREE.BoxGeometry(0.2, 0.95, 0.5), new THREE.MeshPhysicalMaterial({ color: cor(tr.manto), roughness: 0.8, sheen: 0.6, sheenColor: cor(tr.manto).lerp(new THREE.Color(1, 1, 1), 0.3) }), 0.02, 0.42, 0.02); mt.rotation.z = 0.62; mt.scale.set(1, 1, 0.98); tronco.add(mt); }
+  }
   const pescoco = malha(new THREE.CylinderGeometry(0.09, 0.1, 0.14, 12), mPele, 0, 0.86, 0); tronco.add(pescoco);
   const cabeca = new THREE.Group(); cabeca.position.y = 0.9; cabeca.scale.setScalar(1.12); tronco.add(cabeca);
   const crânio = malha(new THREE.SphereGeometry(0.36, 48, 36), mPele, 0, 0.33, 0); crânio.scale.set(1, 1.04, 0.95); cabeca.add(crânio);
@@ -260,7 +282,7 @@ function quadro(cn, tempo, W, H, shorts, pw, ph) {
   const cena = R.cenas[nome], T = (cn._inicio || 0) + tempo;
   // limpa personagens/itens do quadro anterior
   (cena.userData.temp || []).forEach(o => cena.remove(o)); cena.userData.temp = [];
-  cena.traverse(o => { if (o.userData.mar) { o.position.y = 0.05 + Math.sin(T * 0.8) * 0.03; } if (o.userData.alga != null) o.rotation.z = Math.sin(T * 1.5 + o.userData.alga) * 0.15; });
+  cena.traverse(o => { if (o.userData.flicker != null && o.material) o.material.emissiveIntensity = (Math.floor(T * 9 + o.userData.flicker) % 31 === 0) ? 0.3 : 2.2; if (o.userData.flickerLuz != null) o.intensity = (Math.floor(T * 9 + o.userData.flickerLuz) % 37 === 0) ? 2 : 9; if (o.userData.mar) { o.position.y = 0.05 + Math.sin(T * 0.8) * 0.03; } if (o.userData.alga != null) o.rotation.z = Math.sin(T * 1.5 + o.userData.alga) * 0.15; });
   const dois = cn.layout === 'conversa', trajes = [cn._traje, dois ? cn._traje2 : null].filter(Boolean);
   trajes.forEach((tr, i) => {
     const chave = (tr.nome || 'p') + (tr.estilo || ''), x = dois ? (i ? 1.25 : -1.25) : (cn.lado === -1 ? 0.6 : -0.6);
@@ -291,5 +313,5 @@ function quadro(cn, tempo, W, H, shorts, pw, ph) {
   R.renderer.render(cena, cam);
   return R.canvas;
 }
-U.tres = { quadro, carregar, pronto: () => true, CENARIOS: ['cidade', 'noite', 'cidade_zumbi', 'estrada', 'casa', 'escritorio', 'hospital', 'sala_aula', 'mansao', 'prisao', 'floresta', 'neve', 'praia', 'deserto', 'espaco', 'fundo_mar'] };
+U.tres = { quadro, carregar, pronto: () => true, CENARIOS: ['backrooms', 'egito', 'cidade_antiga', 'cidade', 'noite', 'cidade_zumbi', 'estrada', 'casa', 'escritorio', 'hospital', 'sala_aula', 'mansao', 'prisao', 'floresta', 'neve', 'praia', 'deserto', 'espaco', 'fundo_mar'] };
 carregar();

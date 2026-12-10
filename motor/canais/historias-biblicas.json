@@ -1,0 +1,17 @@
+{
+  "nome": "Palavra e Histórias da Bíblia",
+  "tema": "Palavra do dia e histórias bíblicas animadas",
+  "idioma": "pt",
+  "fonte": "biblia",
+  "fontes": [
+    "palavra",
+    "biblia"
+  ],
+  "horarios": [
+    "07:00",
+    "19:00"
+  ],
+  "fuso": "America/Sao_Paulo",
+  "proximo_dia": 1,
+  "publicar": true
+}

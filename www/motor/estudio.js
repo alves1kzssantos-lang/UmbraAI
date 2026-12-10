@@ -42,6 +42,7 @@
     progresso('Lendo o roteiro', 0);
     const cenas = Array.isArray(o.cenas) && o.cenas.length ? o.cenas.map(c => ({ ...c })) : U.cerebro.planejar(o.roteiro || ''); // o.cenas: plano vindo do editor de cenas
     if (!cenas.length) throw new Error('Escreva o roteiro primeiro.');
+    if (o.cartao) cenas.slice(0, o.cartao.cenas || 3).forEach(c => { c._cartao = o.cartao; });
     if (o.cta !== false) { // cartão final "Inscreva-se"
       cenas.push({ texto: o.textoCta || 'Gostou? Se inscreva!', layout: 'cta', pose: 'em_pe', objeto: null, efeito: 'pop in', duracao: 3.2, lado: 1, marca: o.marca || '', _semVoz: true, _semLegenda: true });
     }
@@ -56,6 +57,14 @@
       const r = await U.voz.narrar(faladas.map(c => c.texto), { chave: o.eleven.chave, vozId: o.eleven.vozId || U.voz.VOZ_PADRAO, sr, progresso: k => progresso('Gravando a narração', k) });
       r.duracoes.forEach((d, i) => { faladas[i].duracao = Math.max(0.3, d); }); // duração exata da fala: a voz toca contínua, sem folga
       voz = r.buffer;
+    }
+    if (!voz && typeof o.vozExterna === 'function') { // narração feita fora (Kokoro na fábrica do GitHub): recebe 1 WAV em base64 por fala
+      progresso('Gravando a narração', 0);
+      const faladas = cenas.filter(c => !c._semVoz), wavs = await o.vozExterna(faladas.map(c => c.texto));
+      const dec = new OfflineAudioContext(1, 1, sr), bufs = []; for (const w of wavs) bufs.push(await dec.decodeAudioData(Uint8Array.from(atob(w), ch => ch.charCodeAt(0)).buffer));
+      const folga = 0.12, total = bufs.reduce((a, b) => a + b.duration + folga, 0), saida = new AudioBuffer({ numberOfChannels: 1, length: Math.ceil(total * sr) + 1, sampleRate: sr }); let em = 0;
+      bufs.forEach((b, i) => { saida.getChannelData(0).set(b.getChannelData(0).subarray(0, Math.min(b.length, saida.length - Math.floor(em * sr))), Math.floor(em * sr)); faladas[i].duracao = Math.max(0.3, b.duration + folga); em += b.duration + folga; });
+      faladas[faladas.length - 1].duracao += 0.5; voz = saida;
     }
     const serie = o.serie === true ? { dia: 1, total: 100, barras: { fome: 0.62, sede: 0.35, energia: 0.8 } } : o.serie;
     const tres = o.estilo === '3d';

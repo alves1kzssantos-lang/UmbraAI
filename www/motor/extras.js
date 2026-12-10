@@ -533,6 +533,8 @@
     serie: { nome: 'Sobrevivência 100 Dias', estilo: 'cartoon', tema: 'papel', legenda: 'pro', trilha: 'sobrevivencia', serie: true, vinheta: true },
     grana: { nome: 'Dinheiro & Negócios', estilo: 'cartoon', tema: 'papel', legenda: 'pro', trilha: 'dinheiro', cenario: 'cidade', vinheta: true },
     rapido: { nome: 'Curiosidades Rápidas', estilo: 'cartoon', tema: 'papel', legenda: 'pro', trilha: 'aventura', particulas: true, vinheta: true },
+    biblia: { nome: 'Histórias Bíblicas', estilo: 'cartoon', tema: 'papel', legenda: 'pro', trilha: 'documentario', cenario: 'cidade_antiga', vinheta: true, grao: true },
+    backrooms: { nome: 'Backrooms', estilo: 'cartoon', tema: 'umbra', legenda: 'pro', trilha: 'sombrio', cenario: 'backrooms', vinheta: 'forte', grao: true },
     terror: { nome: 'Terror Leve', estilo: 'cartoon', tema: 'umbra', legenda: 'pro', trilha: 'sombrio', cenario: 'tempestade', vinheta: 'forte', grao: true },
   };
   U.extras = { layouts, tremor, particulas, pos, legendas, PRESETS };

@@ -24,7 +24,7 @@
     [/secret|mystery|why|how |secreto|segredo|misterio|ninguem sabe|por que|porque|como /, 'pensando', 'interrogacao', 'pop in'],
     [/choc|incrivel|inacreditavel|absurd|surpre|bizarr|assust/, 'surpreso', 'exclamacao', 'punch zoom'],
     [/carta|baralho/, 'apontando', 'cartas', 'stagger'],
-    [/\bgol\b|chute|bola|chuteira|campinho|futebol/, 'comemorando', 'bola', 'bounce'],
+    [/\bgol\b|chute|\bbola\b|chuteira|campinho|futebol/, 'comemorando', 'bola', 'bounce'],
     [/campeao|titulo|trofeu|medalha|vitoria|idolo/, 'comemorando', 'trofeu', 'pop in'],
     [/\bano|\bseculo|decada|\btempo\b|\bhora|\bnoite|\b1[0-9]{3}\b|\b20[0-9]{2}\b/, 'falando', 'relogio', 'fade in'],
     [/empresa|fabrica|predio|escritorio|loja|banco|corpora/, 'apontando', 'predio', 'scale up'],
@@ -37,6 +37,11 @@
     [/disse|falou|perguntou|respondeu|conversa|socio|parceir|chefe|cliente/, 'conversa', null, 'fade in'],
   ];
   const CENARIOS = [
+    [/backroom|n[ií]vel 0|liminar|corredor amarel|papel de parede amarel|l[aâ]mpadas? fluoresc/, 'backrooms'],
+    [/arca|dil[uú]vio|no[eé]\b|tempestade no mar|barco|navio/, 'arca'],
+    [/mar vermelho|o mar se abriu|abriu o mar|atravess(ou|aram) o mar/, 'mar_vermelho'],
+    [/egito|fara[oó]|pir[aâ]mide|escravid/, 'egito'],
+    [/jerusal[eé]m|bel[eé]m|jeric[oó]|babil[oô]nia|n[ií]nive|betânia|bet[aâ]nia|templo|filisteu|israel|profeta|rei saul|disc[ií]pulo|t[uú]mulo/, 'cidade_antiga'],
     [/hospital|m[eé]dic|enferm|cirurg|uti\b|doen[çc]a|paciente/, 'hospital'],
     [/pris[aã]o|cadeia|pres[oa]\b|cela|penitenci|deten/, 'prisao'],
     [/cassino|aposta|bet\b|roleta|jogo de azar|loteria|ca[çc]a.n[ií]quel/, 'cassino'],

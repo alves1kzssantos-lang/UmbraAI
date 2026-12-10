@@ -148,6 +148,10 @@
       U.util.rrect(ctx, -27 * s, -h * 0.5, 54 * s, 22 * s, 4 * s); ctx.set_source_rgb(1, 1, 1); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.5); ctx.stroke();
       ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(13 * s); ctx.set_source_rgb(...K); ctx.move_to(-21 * s, -h * 0.5 + 15.5 * s); ctx.show_text(tr.numero || '0471');
       ctx.move_to(-28 * s, -h + 6 * s); ctx.curve_to(-14 * s, -h + 22 * s, 14 * s, -h + 22 * s, 28 * s, -h + 6 * s); ctx.set_source_rgb(...escurece(cor, 0.3)); ctx.set_line_width(7 * s); ctx.stroke();
+    } else if (traje === 'tunica') {
+      U.util.rrect(ctx, -48 * s, -10 * s, 96 * s, 12 * s, 4 * s); ctx.set_source_rgb(...(tr.faixa || [0.55, 0.35, 0.18])); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.6); ctx.stroke();
+      ctx.move_to(-24 * s, -h + 4 * s); ctx.curve_to(-10 * s, -h + 22 * s, 10 * s, -h + 22 * s, 24 * s, -h + 4 * s); ctx.set_source_rgb(...escurece(cor, 0.2)); ctx.set_line_width(6 * s); ctx.stroke();
+      if (tr.manto) { ctx.move_to(-38 * s, -h + 6 * s); ctx.curve_to(-6 * s, -h * 0.7, 20 * s, -h * 0.3, 44 * s, -4 * s); ctx.line_to(48 * s, -h * 0.3); ctx.curve_to(40 * s, -h * 0.75, 0, -h + 4 * s, -38 * s, -h + 6 * s); ctx.close_path(); ctx.set_source_rgb(...tr.manto); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.7); ctx.stroke(); }
     } else if (traje === 'vestido') {
       ctx.move_to(-28 * s, -h + 6 * s); ctx.curve_to(-14 * s, -h + 24 * s, 14 * s, -h + 24 * s, 28 * s, -h + 6 * s); ctx.set_source_rgb(...clareia(cor, 0.25)); ctx.set_line_width(6 * s); ctx.stroke();
       U.util.rrect(ctx, -46 * s, -h * 0.4, 92 * s, 10 * s, 4 * s); ctx.set_source_rgb(...escurece(cor, 0.25)); ctx.fill();
@@ -182,6 +186,8 @@
     // pernas
     const perna = p => { tubo(ctx, p, 19 * s, calca, lw, true); tenis(ctx, p[2], s, ol || 1, sola, lw); };
     perna(E.pA); perna(E.pB);
+    if (tr.traje === 'tunica') { ctx.save(); ctx.translate(x, y); ctx.rotate(E.t); ctx.move_to(-44 * s, -4 * s); ctx.curve_to(-54 * s, 50 * s, -58 * s, 100 * s, -60 * s, 128 * s); ctx.line_to(60 * s, 128 * s); ctx.curve_to(58 * s, 100 * s, 54 * s, 50 * s, 44 * s, -4 * s); ctx.close_path();
+      ctx.set_source_rgb(...ROUPA(tr)); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw); ctx.stroke(); for (const xx of [-24, 0, 26]) { ctx.move_to(xx * s, 20 * s); ctx.line_to(xx * 1.15 * s, 120 * s); ctx.set_source_rgba(0, 0, 0, 0.12); ctx.set_line_width(3 * s); ctx.stroke(); } ctx.restore(); }
     if (tr.traje === 'vestido') { ctx.save(); ctx.translate(x, y); ctx.rotate(E.t); ctx.move_to(-46 * s, 0); ctx.curve_to(-60 * s, 40 * s, -66 * s, 70 * s, -70 * s, 92 * s); ctx.line_to(70 * s, 92 * s); ctx.curve_to(66 * s, 70 * s, 60 * s, 40 * s, 46 * s, 0); ctx.close_path(); ctx.set_source_rgb(...ROUPA(tr)); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw); ctx.stroke(); ctx.restore(); }
     // tronco: moletom com sombra lateral, barra e bolso
     ctx.save(); ctx.translate(x, y); ctx.rotate(E.t); const h = 112 * s;
@@ -234,6 +240,7 @@
     boca(ctx, cx + ox, cy + r * 0.52, r, em, fa, t, lw);
     if (tr.barba) pelos(ctx, cx + ox, cy, r, tr.barba, corCab, lw);
     if (!semCab) cabelo(ctx, cx, cy, r, estiloCab, corCab, lw, t, true);
+    else if (ac === 'capacete_bronze') { ctx.arc(cx, cy - r * 0.05, r * 1.04, Math.PI * 1.02, Math.PI * 1.98); ctx.close_path(); ctx.set_source_rgb(0.78, 0.55, 0.22); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw); ctx.stroke(); ctx.move_to(cx - r * 1.04, cy - r * 0.05); ctx.line_to(cx + r * 1.04, cy - r * 0.05); ctx.set_line_width(lw * 1.6); ctx.stroke(); ctx.rectangle(cx - r * 0.06, cy - r * 0.9, r * 0.12, r * 0.75); ctx.set_source_rgb(0.65, 0.45, 0.18); ctx.fill(); }
     else U.personagem.topo(ctx, cx, cy, r, s, ac, tr.cor_acessorio || [0.86, 0.15, 0.15], ol);
     if (ac === 'fones') U.personagem.topo(ctx, cx, cy, r, s, ac, tr.cor_acessorio || [0.6, 0.3, 0.9], ol);
     if (ac === 'oculos') for (const d of [-1, 1]) { ctx.arc(cx + d * r * 0.34 + ox, cy, r * 0.25, 0, 2 * PI); ctx.set_source_rgba(...(tr.cor_acessorio || [0.2, 0.2, 0.25]), 0.25); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.9); ctx.stroke(); }
@@ -269,6 +276,47 @@
     gamer2: { estilo: 'pro', roupa: [0.15, 0.85, 0.5], calca: 'preta', pele: P[0], cab: 'franja', cabelo: [0.2, 0.5, 1], acessorio: 'fones', cor_acessorio: [0.1, 0.1, 0.12], nome: 'Kaio' },
     bombeiro: { estilo: 'pro', traje: 'farda', roupa: [0.75, 0.12, 0.1], calca: 'preta', pele: P[2], cab: 'raspado', cabelo: [0.1, 0.08, 0.06], barba: 'bigode', nome: 'Bombeiro Léo' },
     professor: { estilo: 'pro', traje: 'terno', roupa: [0.55, 0.42, 0.28], gravata: [0.2, 0.35, 0.2], calca: 'bege', pele: P[1], cab: 'raspado', cabelo: [0.7, 0.7, 0.72], acessorio: 'oculos', barba: 'bigode', nome: 'Professor Hélio' },
+  });
+  // elenco das histórias bíblicas (túnica, faixa, manto, barba)
+  const tun = (nome, roupa, pele, cab, cabelo, extra = {}) => Object.assign({ estilo: 'pro', traje: 'tunica', roupa, pele, cab, cabelo, calca: 'bege', sola: [0.55, 0.38, 0.22], nome }, extra);
+  const BR = [0.88, 0.88, 0.9], CAST = [0.3, 0.2, 0.12], PRETO = [0.1, 0.08, 0.07];
+  Object.assign(U.personagem.ELENCO, {
+    sabio_b: tun('Narrador', [0.92, 0.9, 0.84], P[1], 'raspado', BR, { barba: 'barba', manto: [0.45, 0.3, 0.6] }),
+    adao: tun('Adão', [0.62, 0.5, 0.32], P[2], 'cacheado', CAST),
+    noe: tun('Noé', [0.6, 0.48, 0.34], P[2], 'raspado', BR, { barba: 'barba', manto: [0.32, 0.42, 0.55] }),
+    sem: tun('Sem', [0.75, 0.6, 0.4], P[2], 'cacheado', CAST, { barba: 'cavanhaque' }),
+    jose: tun('José', [0.9, 0.3, 0.25], P[2], 'cacheado', CAST, { manto: [0.98, 0.78, 0.15], faixa: [0.2, 0.5, 0.85] }),
+    irmao: tun('Irmão de José', [0.55, 0.45, 0.32], P[3], 'raspado', PRETO, { barba: 'barba' }),
+    moises: tun('Moisés', [0.85, 0.8, 0.7], P[2], 'longo', BR, { barba: 'barba', manto: [0.5, 0.22, 0.2] }),
+    arao: tun('Arão', [0.4, 0.3, 0.6], P[2], 'raspado', [0.6, 0.6, 0.62], { barba: 'barba' }),
+    davi: tun('Davi', [0.85, 0.72, 0.5], P[1], 'cacheado', [0.55, 0.32, 0.12], { faixa: [0.75, 0.2, 0.2] }),
+    golias: tun('Golias', [0.45, 0.42, 0.38], P[3], 'raspado', PRETO, { barba: 'barba', escala: 1.45, acessorio: 'capacete_bronze', faixa: [0.7, 0.55, 0.2] }),
+    daniel: tun('Daniel', [0.3, 0.45, 0.7], P[2], 'cacheado', PRETO, { barba: 'cavanhaque' }),
+    rei_dario: tun('Rei', [0.55, 0.12, 0.25], P[1], 'raspado', CAST, { barba: 'barba', acessorio: 'coroa', cor_acessorio: [0.95, 0.75, 0.15], manto: [0.85, 0.65, 0.15] }),
+    jonas: tun('Jonas', [0.5, 0.62, 0.7], P[2], 'cacheado', CAST, { barba: 'cavanhaque' }),
+    marinheiro: tun('Marinheiro', [0.35, 0.45, 0.55], P[3], 'raspado', PRETO, { barba: 'bigode' }),
+    sansao: tun('Sansão', [0.7, 0.55, 0.35], P[3], 'longo', PRETO, { barba: 'barba', escala: 1.12 }),
+    dalila: Object.assign(tun('Dalila', [0.6, 0.15, 0.35], P[2], 'longo', PRETO), { traje: 'vestido' }),
+    ester: Object.assign(tun('Ester', [0.45, 0.25, 0.65], P[1], 'longo', [0.2, 0.12, 0.08]), { traje: 'vestido', acessorio: 'coroa', cor_acessorio: [0.95, 0.78, 0.2] }),
+    elias: tun('Elias', [0.55, 0.42, 0.3], P[2], 'longo', [0.7, 0.7, 0.72], { barba: 'barba', manto: [0.35, 0.25, 0.15] }),
+    acabe: tun('Rei Acabe', [0.3, 0.2, 0.4], P[1], 'raspado', CAST, { acessorio: 'coroa', cor_acessorio: [0.9, 0.7, 0.2] }),
+    maria: Object.assign(tun('Maria', [0.92, 0.9, 0.86], P[1], 'longo', CAST, { manto: [0.25, 0.42, 0.75] })),
+    jose_carp: tun('José', [0.62, 0.48, 0.3], P[2], 'raspado', CAST, { barba: 'barba' }),
+    jesus: tun('Jesus', [0.95, 0.94, 0.9], P[2], 'longo', [0.32, 0.2, 0.1], { barba: 'barba', manto: [0.62, 0.15, 0.18] }),
+    pedro: tun('Pedro', [0.45, 0.55, 0.62], P[2], 'cacheado', [0.25, 0.2, 0.15], { barba: 'barba' }),
+    menino: tun('Menino', [0.8, 0.7, 0.5], P[2], 'cacheado', PRETO, { escala: 0.78 }),
+    samaritano: tun('Samaritano', [0.25, 0.5, 0.45], P[3], 'raspado', PRETO, { barba: 'barba', manto: [0.7, 0.5, 0.2] }),
+    viajante: tun('Viajante', [0.7, 0.65, 0.55], P[1], 'raspado', CAST),
+    filho: tun('Filho', [0.65, 0.55, 0.4], P[1], 'franja', CAST),
+    pai: tun('Pai', [0.85, 0.82, 0.75], P[1], 'raspado', BR, { barba: 'barba', manto: [0.5, 0.3, 0.2] }),
+    zaqueu: tun('Zaqueu', [0.75, 0.55, 0.15], P[1], 'raspado', CAST, { escala: 0.82, barba: 'cavanhaque' }),
+    marta: Object.assign(tun('Marta', [0.55, 0.65, 0.5], P[2], 'coque', PRETO), { traje: 'vestido' }),
+    maria_m: Object.assign(tun('Maria Madalena', [0.85, 0.75, 0.65], P[1], 'longo', [0.45, 0.25, 0.1], { manto: [0.4, 0.25, 0.5] })),
+    anjo: tun('Anjo', [0.98, 0.98, 1], P[0], 'cacheado', [0.95, 0.82, 0.45], { faixa: [0.95, 0.8, 0.3] }),
+    paulo: tun('Paulo', [0.55, 0.42, 0.3], P[1], 'raspado', CAST, { barba: 'barba', manto: [0.3, 0.3, 0.4] }),
+    ananias: tun('Ananias', [0.85, 0.82, 0.72], P[2], 'raspado', BR, { barba: 'barba' }),
+    rute: Object.assign(tun('Rute', [0.75, 0.55, 0.3], P[2], 'longo', [0.3, 0.18, 0.1]), { traje: 'vestido' }),
+    noemi: tun('Noemi', [0.55, 0.5, 0.45], P[1], 'coque', BR, { manto: [0.4, 0.35, 0.3] }),
   });
   // os arquétipos do roteirista (arq_*) também
   Object.entries(U.personagem.ELENCO).forEach(([k, t]) => { if (/^arq_/.test(k) && t.estilo === 'cabecudo') { t.estilo = 'pro'; t.cab = 'topete'; } });

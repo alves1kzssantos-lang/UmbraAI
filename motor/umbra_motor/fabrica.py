@@ -27,6 +27,8 @@ CHAMADA = {"pt": "Episódio completo no canal. Inscreva-se para não perder o Di
 
 def produzir(cfg, saida, publicar=None):
     os.makedirs(saida, exist_ok=True)
+    if cfg.get("fonte") in ("biblia", "palavra", "backrooms"):
+        return produzir_motor_js(cfg, saida, publicar)
     idi = cfg.get("idioma", "pt")
     dia = cfg.get("proximo_dia", 1)
     plano = series.planejar_serie(cfg["tema"], cfg.get("total", 100), idi)
@@ -95,6 +97,38 @@ def produzir(cfg, saida, publicar=None):
             upload.enviar(arq, titulo, desc, TAGS.get(idi, TAGS["pt"]).split(","), cp,
                           upload.proximo_horario(hora, plano["fuso"]), idi)
     print(json.dumps({"dia": dia, "arquivos": [a[1] for a in arquivos]}, ensure_ascii=False))
+    return arquivos
+
+
+def produzir_motor_js(cfg, saida, publicar=None):
+    """Canais que usam o motor do app (Histórias bíblicas, Palavra do dia, Backrooms 3D): 1 Short por horário."""
+    from . import motor_js
+    dia = cfg.get("proximo_dia", 1)
+    horarios = cfg.get("horarios", ["19:00"])
+    fontes = cfg.get("fontes") or [cfg["fonte"]] * len(horarios)
+    arquivos = []
+    for i, hora in enumerate(horarios):
+        fonte = fontes[i % len(fontes)]
+        n = (dia - 1) * len(horarios) + i
+        arq = os.path.join(saida, f"{fonte}-{dia:03d}-{i + 1}.mp4")
+        try:
+            meta = motor_js.renderizar(fonte, n, arq, d3=cfg.get("d3", fonte == "backrooms"))
+        except Exception as e:  # noqa: BLE001 — um vídeo falhar não derruba os outros
+            print(f"Falhou {fonte} #{n}:", e)
+            continue
+        arquivos.append((arq, meta, hora))
+    pub = publicar if publicar is not None else cfg.get("publicar")
+    if pub and not os.environ.get("YT_REFRESH_TOKEN"):
+        print("Sem YT_REFRESH_TOKEN nos Secrets: os vídeos ficam só no Releases (não publicados).")
+        pub = False
+    if pub:
+        for arq, meta, hora in arquivos:
+            desc = meta["descricao"]
+            if cfg.get("link_produto"):
+                desc += f"\n\n📘 {cfg.get('nome_produto', 'Material completo')}: {cfg['link_produto']}"
+            upload.enviar(arq, meta["titulo"][:100], desc, meta["tags"], None,
+                          upload.proximo_horario(hora, cfg.get("fuso", "America/Sao_Paulo")), cfg.get("idioma", "pt"))
+    print(json.dumps({"dia": dia, "arquivos": [a[0] for a in arquivos]}, ensure_ascii=False))
     return arquivos
 
 

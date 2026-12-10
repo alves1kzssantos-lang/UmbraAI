@@ -129,7 +129,57 @@
     return chao + 30 * k;
   }
 
-  const NOVOS = { hospital, prisao, cassino, fundo_mar, mansao, estrada, metro, sala_aula };
+
+  function cidade_antiga(c, W, H, t) {
+    const k = k0(Math.max(W, H)), chao = H * 0.8;
+    grad(c, 0, 0, W, chao, [0.98, 0.72, 0.42], [1, 0.9, 0.7]); bola(c, W * 0.78, H * 0.16, 70 * k, [1, 0.95, 0.75], 0.95);
+    for (let i = 0; i < 9; i++) { const x = W * (i * 0.12 - 0.04), w = W * 0.13, h = H * (0.12 + (i * 37 % 5) * 0.03), y = chao - h;
+      ret(c, x, y, w, h, [0.86 - (i % 3) * 0.05, 0.74 - (i % 3) * 0.04, 0.56]); ret(c, x - 6 * k, y - 10 * k, w + 12 * k, 12 * k, [0.72, 0.6, 0.44]);
+      ret(c, x + w * 0.4, chao - h * 0.45, w * 0.2, h * 0.45, [0.42, 0.3, 0.2]); ret(c, x + w * 0.12, y + h * 0.2, w * 0.14, h * 0.15, [0.3, 0.22, 0.15]); }
+    for (const x of [0.08, 0.9]) { c.move_to(W * x, chao); c.curve_to(W * x + 10 * k, chao - 200 * k, W * x + 30 * k, chao - 300 * k, W * x + 40 * k, chao - 360 * k); c.set_source_rgb(0.45, 0.3, 0.16); c.set_line_width(22 * k); c.stroke();
+      for (let i = 0; i < 6; i++) { c.save(); c.translate(W * x + 40 * k, chao - 360 * k); c.rotate(-2.6 + i * 0.75 + sin(t + i) * 0.04); c.move_to(0, 0); c.curve_to(60 * k, -40 * k, 120 * k, -10 * k, 160 * k, 40 * k); c.curve_to(110 * k, 10 * k, 60 * k, 10 * k, 0, 0); c.set_source_rgb(0.2, 0.55, 0.25); c.fill(); c.restore(); } }
+    grad(c, 0, chao, W, H - chao, [0.88, 0.75, 0.55], [0.75, 0.6, 0.42]);
+    return chao + 20 * k;
+  }
+  function egito(c, W, H, t) {
+    const k = k0(Math.max(W, H)), chao = H * 0.8;
+    grad(c, 0, 0, W, chao, [0.95, 0.6, 0.3], [1, 0.88, 0.6]); bola(c, W * 0.25, H * 0.2, 80 * k, [1, 0.92, 0.6]);
+    for (const [x, b, a] of [[0.62, 0.34, 0.3], [0.88, 0.24, 0.22], [0.36, 0.2, 0.17]]) { c.move_to(W * x - W * b / 2, chao * 0.92); c.line_to(W * x, chao * 0.92 - H * a); c.line_to(W * x + W * b / 2, chao * 0.92); c.close_path(); c.set_source_rgb(0.86, 0.68, 0.42); c.fill();
+      c.move_to(W * x, chao * 0.92 - H * a); c.line_to(W * x + W * b / 2, chao * 0.92); c.line_to(W * x + W * b * 0.1, chao * 0.92); c.close_path(); c.set_source_rgba(0, 0, 0, 0.18); c.fill(); }
+    grad(c, 0, chao * 0.9, W, H - chao * 0.9, [0.92, 0.76, 0.5], [0.82, 0.64, 0.4]);
+    return chao + 20 * k;
+  }
+  function arca(c, W, H, t) {
+    const k = k0(Math.max(W, H)), mar = H * 0.66;
+    grad(c, 0, 0, W, mar, [0.22, 0.26, 0.34], [0.45, 0.5, 0.58]);
+    for (let i = 0; i < 90; i++) { const x = (i * 137 % W), y = ((t * 900 * k + i * 211) % mar); c.move_to(x, y); c.line_to(x - 8 * k, y + 40 * k); c.set_source_rgba(0.85, 0.9, 1, 0.35); c.set_line_width(2 * k); c.stroke(); }
+    const by = mar - 40 * k + sin(t * 1.2) * 12 * k; c.save(); c.translate(W / 2, by); c.rotate(sin(t * 0.9) * 0.025);
+    c.move_to(-W * 0.38, 0); c.line_to(W * 0.38, 0); c.line_to(W * 0.3, 120 * k); c.line_to(-W * 0.3, 120 * k); c.close_path(); c.set_source_rgb(0.45, 0.28, 0.14); c.fill();
+    for (let i = 1; i < 4; i++) ret(c, -W * 0.36, i * 28 * k, W * 0.72, 4 * k, [0.32, 0.2, 0.1]);
+    ret(c, -W * 0.22, -110 * k, W * 0.44, 110 * k, [0.55, 0.36, 0.18]); c.move_to(-W * 0.26, -110 * k); c.line_to(0, -190 * k); c.line_to(W * 0.26, -110 * k); c.close_path(); c.set_source_rgb(0.4, 0.25, 0.12); c.fill(); c.restore();
+    c.move_to(0, mar); for (let x = 0; x <= W; x += 30 * k) c.line_to(x, mar + sin(x * 0.012 + t * 2) * 14 * k); c.line_to(W, H); c.line_to(0, H); c.close_path(); grad(c, 0, mar, W, H - mar, [0.15, 0.35, 0.5], [0.05, 0.15, 0.25]);
+    return H * 0.9;
+  }
+  function mar_vermelho(c, W, H, t) {
+    const k = k0(Math.max(W, H)), chao = H * 0.8;
+    grad(c, 0, 0, W, chao, [0.35, 0.45, 0.7], [0.85, 0.75, 0.6]);
+    for (const lado of [-1, 1]) { const x0 = lado < 0 ? 0 : W * 0.68, x1 = lado < 0 ? W * 0.32 : W; c.move_to(x0, chao); c.line_to(x0, H * 0.22); for (let x = x0; x <= x1; x += 20 * k) c.line_to(x, H * 0.22 + sin(x * 0.02 + t * 2) * 16 * k); c.line_to(x1, chao); c.close_path();
+      const g = c.linear(0, H * 0.2, 0, chao); g.add_color_stop_rgb(0, 0.2, 0.55, 0.75); g.add_color_stop_rgb(1, 0.05, 0.2, 0.4); c.set_source(g); c.fill();
+      for (let i = 0; i < 6; i++) { const yy = H * 0.3 + i * H * 0.08, xx = lado < 0 ? x1 - 8 * k : x0 + 8 * k; c.move_to(xx, yy); c.line_to(xx - lado * 30 * k, yy + 40 * k + sin(t * 3 + i) * 8 * k); c.set_source_rgba(1, 1, 1, 0.35); c.set_line_width(4 * k); c.stroke(); } }
+    grad(c, W * 0.32, chao, W * 0.36, H - chao, [0.82, 0.7, 0.5], [0.7, 0.58, 0.4]); ret(c, 0, chao, W * 0.32, H - chao, [0.05, 0.2, 0.35]); ret(c, W * 0.68, chao, W * 0.32, H - chao, [0.05, 0.2, 0.35]);
+    return chao + 20 * k;
+  }
+  function backrooms(c, W, H, t) {
+    const k = k0(Math.max(W, H)), chao = H * 0.78, pisca = (Math.floor(t * 7) % 23 === 0) ? 0.55 : 1;
+    ret(c, 0, 0, W, chao, [0.84 * pisca, 0.78 * pisca, 0.45 * pisca]);
+    for (let x = 0; x < W; x += 50 * k) for (let y = 0; y < chao; y += 50 * k) { c.move_to(x, y + 25 * k); c.line_to(x + 25 * k, y); c.line_to(x + 50 * k, y + 25 * k); c.set_source_rgba(0.6, 0.55, 0.25, 0.25); c.set_line_width(3 * k); c.stroke(); }
+    for (const x of [0.18, 0.5, 0.82]) { ret(c, W * x - 120 * k, H * 0.03, 240 * k, 50 * k, [1, 1, 0.92], pisca); const g = c.radial(W * x, H * 0.05, 10, W * x, H * 0.05, H * 0.35); g.add_color_stop_rgba(0, 1, 1, 0.85, 0.35 * pisca); g.add_color_stop_rgba(1, 1, 1, 0.85, 0); c.rectangle(0, 0, W, H); c.set_source(g); c.fill(); }
+    ret(c, W * 0.38, chao * 0.35, W * 0.24, chao * 0.65, [0.25, 0.22, 0.1]); const gp = c.linear(0, chao * 0.35, 0, chao); gp.add_color_stop_rgba(0, 0.9, 0.85, 0.5, 0.3); gp.add_color_stop_rgba(1, 0.5, 0.45, 0.2, 0.9); c.rectangle(W * 0.38, chao * 0.35, W * 0.24, chao * 0.65); c.set_source(gp); c.fill();
+    grad(c, 0, chao, W, H - chao, [0.62, 0.56, 0.36], [0.48, 0.42, 0.26]);
+    for (let i = 0; i < 6; i++) { c.save(); c.translate(W * ((i * 0.37) % 1), chao + (H - chao) * ((i * 0.53) % 1)); c.scale(1, 0.4); c.arc(0, 0, 60 * k, 0, 2 * PI); c.restore(); c.set_source_rgba(0.35, 0.3, 0.15, 0.25); c.fill(); }
+    return chao + 30 * k;
+  }
+  const NOVOS = { cidade_antiga, egito, arca, mar_vermelho, backrooms, hospital, prisao, cassino, fundo_mar, mansao, estrada, metro, sala_aula };
   Object.assign(U.cenarios.CATALOGO, NOVOS);
-  Object.assign(U.cenarios.NOMES, { hospital: 'Hospital', prisao: 'Prisão', cassino: 'Cassino', fundo_mar: 'Fundo do mar', mansao: 'Mansão', estrada: 'Estrada à noite', metro: 'Metrô', sala_aula: 'Sala de aula' });
+  Object.assign(U.cenarios.NOMES, { cidade_antiga: 'Cidade antiga', egito: 'Egito', arca: 'Arca de Noé', mar_vermelho: 'Mar Vermelho', backrooms: 'Backrooms', hospital: 'Hospital', prisao: 'Prisão', cassino: 'Cassino', fundo_mar: 'Fundo do mar', mansao: 'Mansão', estrada: 'Estrada à noite', metro: 'Metrô', sala_aula: 'Sala de aula' });
 })(window.UMBRA = window.UMBRA || {});

@@ -251,7 +251,7 @@
     const f = traje && traje.estilo && SKINS[traje.estilo], v = vida(x), pe = y + (COXA + CANELA) * s * 0.97;
     const antes = U._piscar; U._piscar = v.pis;
     ctx.save();
-    ctx.translate(x, pe); ctx.rotate(v.bal * 0.012 + (fala > 0.3 ? Math.sin((U._t || 0) * 9) * 0.006 : 0)); ctx.scale(1 + v.resp * 0.006, 1 + v.resp * 0.016); ctx.translate(-x, -pe);
+    ctx.translate(x, pe); if (traje && traje.escala) ctx.scale(traje.escala, traje.escala); ctx.rotate(v.bal * 0.012 + (fala > 0.3 ? Math.sin((U._t || 0) * 9) * 0.006 : 0)); ctx.scale(1 + v.resp * 0.006, 1 + v.resp * 0.016); ctx.translate(-x, -pe);
     try { if (f) f(ctx, x, y, s, pose, traje, emocao, olhar, fala); else original(ctx, x, y, s, pose, traje, emocao, olhar, fala); }
     finally { ctx.restore(); U._piscar = antes; }
   };

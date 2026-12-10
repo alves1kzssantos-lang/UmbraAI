@@ -30,6 +30,9 @@
 
   /* ---------- leitura do título ---------- */
   const TIPOS = [
+    ['palavra', /palavra do dia|vers[ií]culo do dia|devocional/i],
+    ['biblia', /b[ií]bli|\bdavi\b|golias|mois[eé]s|\bno[eé]\b|arca de|jonas|daniel|sans[aã]o|\bester\b|elias|zaqueu|l[aá]zaro|samaritano|pr[oó]digo|jesus|ressurrei|\bpaulo\b|\brute\b|g[eê]nesis|par[aá]bola/i],
+    ['backrooms', /backroom|n[ií]vel 0|liminar|level 0|sala infinita|corredor(es)? amarel/i],
     ['niveis', /n[ií]vel|n[ií]veis|cada (idade|classe|faixa|fase)|de pobre a rico|classe (baixa|m[eé]dia|alta)/i],
     ['ese', /^\s*e\s+se\b/i],
     ['dias', /\b(dia\s*\d+|\d+\s*dias?)\b|sobreviv/i],
@@ -192,6 +195,28 @@
     return out;
   }
 
+  /* ================= BÍBLIA (histórias com referência) ================= */
+  function escrevePalavra(X) {
+    const B = U.biblia; if (!B) return [cap(X) + '.'];
+    const p = B.palavraDe(X.replace(/palavra do dia:?/i, '')) || B.palavraDoDia(Math.floor(Date.now() / 864e5));
+    return B.roteiroPalavra(p).split(/(?<=[.!?])\s+/).filter(Boolean);
+  }
+  function escreveBiblia(X) {
+    const B = U.biblia; if (!B) return [cap(X) + '.'];
+    const h = B.achar(X) || B.doDia(Math.floor(Date.now() / 864e5));
+    return B.roteiro(h).split(/(?<=[.!?])\s+/).filter(Boolean);
+  }
+  /* ================= BACKROOMS (terror liminar) ================= */
+  const BR = {
+    gancho: ['Se você atravessar a parede no lugar errado, você cai aqui. E quase ninguém volta.', 'Imagina acordar num corredor amarelo que nunca termina.', 'Existe um lugar com seiscentos milhões de quilômetros de salas vazias. E você acabou de entrar.', '{X}. E a luz acabou de piscar.'],
+    corpo: ['O carpete está úmido. O cheiro é de mofo antigo.', 'As lâmpadas fluorescentes zumbem sem parar, no mesmo tom, o tempo todo.', 'Toda parede tem o mesmo papel de parede amarelo. Toda sala parece a anterior.', 'Você anda por horas e não encontra uma janela. Nem uma porta de saída.', 'Ao longe, um barulho. Passos molhados no carpete.', 'A regra número um: não corra. Correr faz barulho.', 'A regra número dois: se a luz apagar de vez, fique parado.', 'Num canto, uma mensagem riscada na parede: eles não gostam de luz.', 'O tempo aqui não passa igual. O relógio parou na mesma hora.', 'De repente, uma porta de metal que não estava ali antes.', 'Você ouve o seu próprio nome, vindo de outra sala.', 'O zumbido das lâmpadas fica mais alto. Alguma coisa está perto.'],
+    final: ['Você abre a porta. E é o mesmo corredor amarelo. Você nunca saiu.', 'A luz pisca. Quando volta, você não está mais sozinho.', 'Se um dia você notar uma parede amarela demais, não encoste nela.'],
+  };
+  function escreveBackrooms(X, c, o) {
+    const out = [fill(c.pick(BR.gancho), { X: cap(X.replace(/[?.]$/, '')) })];
+    c.seq(BR.corpo, o.longo ? 10 : 6).forEach(f => out.push(f)); out.push(c.pick(BR.final)); return out;
+  }
+
   /* ================= DIAS (sobrevivência) ================= */
   const LUGARES = {
     ilha: /ilha|praia|naufrag/, floresta: /floresta|selva|amaz|mata/, neve: /neve|gelo|frio|polo|ant[aá]rtida/, deserto: /deserto|duna|saara/,
@@ -290,7 +315,7 @@
     return out;
   }
 
-  const ESCRITORES = { ese: escreveEse, niveis: escreveNiveis, virada: escreveVirada, misterio: escreveMisterio, terror: escreveTerror, dias: escreveDias, versus: escreveVersus, lista: escreveLista, dinheiro: escreveDinheiro, historia: escreveHistoria };
+  const ESCRITORES = { palavra: escrevePalavra, biblia: escreveBiblia, backrooms: escreveBackrooms, ese: escreveEse, niveis: escreveNiveis, virada: escreveVirada, misterio: escreveMisterio, terror: escreveTerror, dias: escreveDias, versus: escreveVersus, lista: escreveLista, dinheiro: escreveDinheiro, historia: escreveHistoria };
 
   /**
    * roteiro(titulo, {longo, minutos, interativo, semente}) → texto
