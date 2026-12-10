@@ -139,6 +139,8 @@ html.android .app.open .scrim{background:rgba(0,0,0,.7)}
 @media(max-width:520px){.es-exp-o{grid-template-columns:auto minmax(0,1fr)}}
 .es-exp .go{margin:0}.es-prog{margin-top:10px}.es-prog small{color:var(--mute);display:block;margin-top:6px}
 .es-fim{margin-top:12px}.es-fim-b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.es-fim-b .btn{width:100%;padding:0 6px;font-size:13px}
+.up-add{grid-template-columns:minmax(0,1fr) 180px auto auto}@media (max-width:640px){.up-add{grid-template-columns:1fr 1fr}.up-add input,.up-add select{grid-column:1/-1}}#up-acoes2{gap:10px}#up-acoes2 select{width:auto;margin:0}
+.tb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tb-grid button{padding:0;border:2px solid transparent;border-radius:14px;overflow:hidden;background:#111;position:relative}.tb-grid button.on{border-color:#fff}.tb-grid canvas{width:100%;display:block;aspect-ratio:16/9}.tb-grid span{position:absolute;left:6px;bottom:6px;font:700 11px Inter;background:rgba(0,0,0,.7);padding:2px 7px;border-radius:6px;color:#fff}
 </style>
 <style>
 html,body{margin:0}[hidden]{display:none!important}img{max-width:100%}
@@ -776,6 +778,10 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
  <div class="cz-escl" id="cz-escl"></div>
 </div></div>
 
+<div id="tb" class="folha" aria-hidden="true"><div class="folha-in">
+ <div class="folha-top"><b>Escolha a thumbnail</b><button class="x" type="button" id="tb-x" aria-label="Fechar">×</button></div>
+ <p class="sub" style="margin:0 0 12px">Toque na que chama mais atenção.</p><div class="tb-grid" id="tb-grid"></div>
+</div></div>
 <div id="pb" class="folha" aria-hidden="true"><div class="folha-in">
  <div class="folha-top"><b>Publicar no YouTube</b><button class="x" type="button" id="pb-x" aria-label="Fechar">×</button></div>
  <img id="pb-capa" alt="" style="width:100%;border-radius:14px;aspect-ratio:16/9;object-fit:cover" hidden>
@@ -1107,9 +1113,10 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
 <section class="view" id="v-upload" hidden>
  <div class="head"><div><h1>Upload</h1><p class="sub">Da ideia ao vídeo publicado. Adicione temas, produza tudo de uma vez e envie ou agende.</p></div></div>
  <div class="up-top"><div class="mseg" id="up-aba"><button type="button" data-t="prod" class="on">Produção <span id="up-n1"></span></button><button type="button" data-t="fila">Fila de upload <span id="up-n2"></span></button><button type="button" data-t="ag">Agendados <span id="up-n3"></span></button></div></div>
- <form class="up-add" id="up-f"><input id="up-t" placeholder="Tema ou link de um vídeo famoso (pode colar vários)" autocomplete="off" inputmode="url"><select id="up-canal" aria-label="Canal"></select><button class="btn" id="up-add">Adicionar</button></form>
+ <form class="up-add" id="up-f"><input id="up-t" placeholder="Tema ou link de um vídeo famoso (pode colar vários)" autocomplete="off" inputmode="url"><select id="up-canal" aria-label="Canal"></select><button class="btn" id="up-add">Adicionar</button><button class="btn" type="button" id="up-serie" title="Cria Parte 1, 2 e 3 com gancho de continuação">Série</button></form>
  <p class="up-dica" id="up-dica">🔗 <b>Recriar de um link:</b> cole o link de um Short ou vídeo que está bombando. O motor lê o título, o formato e a thumb e faz um vídeo igual, com roteiro novo.</p>
  <div class="up-acoes" id="up-acoes"><button class="go" type="button" id="up-tudo">▶ Produzir tudo</button><small id="up-info"></small></div>
+ <div class="up-acoes" id="up-acoes2" hidden><button class="go" type="button" id="up-ag">📅 Agendar tudo</button><select id="up-freq" aria-label="Frequência"><option value="1">1 por dia · 19h</option><option value="2">2 por dia · 12h e 19h</option><option value="3">3 por dia · 9h, 13h e 19h</option></select></div>
  <div class="up-lista" id="up-lista"></div>
 </section>
 
@@ -1338,7 +1345,7 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
 
 <script src="lib/jszip.min.js"></script><script src="lib/mp4-muxer.js"></script>
 <script src="motor/tela.js"></script><script src="motor/efeitos.js"></script><script src="motor/boneco.js"></script><script src="motor/personagem.js"></script><script src="motor/skins.js"></script>
-<script src="motor/cenarios.js"></script><script src="motor/objetos.js"></script><script src="motor/cerebro.js"></script><script src="motor/cena.js"></script>
+<script src="motor/cenarios.js"></script><script src="motor/cenarios2.js"></script><script src="motor/objetos.js"></script><script src="motor/cerebro.js"></script><script src="motor/cena.js"></script>
 <script src="motor/som.js"></script><script src="motor/voz.js"></script><script src="motor/exportar.js"></script><script src="motor/extras.js"></script><script src="motor/qualidade.js"></script><script src="motor/estudio.js"></script>
 <script src="motor/pro.js"></script><script src="motor/m_anima.js"></script>
 <script src="motor/m_impacto.js"></script>
@@ -1620,7 +1627,7 @@ $('f-cat').innerHTML=CATS.map(c=>`<button class="chip${c===fCat?' on':''}" data-
 const obsPv='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
  if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{rootMargin:'120px'}):null;
 /* exemplos feitos pelo motor */
-const EXEMPLOS=[['ese','E se? · Dinâmico'],['grana','Dinheiro · Sticker'],['dark','Mistério'],['rapido','Curiosidades · Colagem'],['serie','Sobrevivência · 3D'],['neon','Espaço · Aurora'],['lousa','Níveis de salário'],['terror','Terror'],['hacker','Hacker · 3D'],['ovni','OVNI · Aurora']];
+const EXEMPLOS=[['ese','E se?'],['grana','Dinheiro'],['dark','Mistério'],['rapido','Curiosidades · Colagem'],['serie','Sobrevivência · 3D'],['neon','Espaço · Aurora'],['lousa','Níveis de salário'],['terror','Terror'],['hacker','Hacker · 3D'],['ovni','OVNI · Aurora']];
 $('home-ex').innerHTML=EXEMPLOS.map(([id,n],i)=>`<button class="ex" data-i="${i}"><video class="pv" muted loop playsinline preload="none" poster="exemplos/${id}.jpg" data-src="exemplos/${id}.mp4"></video><span>${n}</span></button>`).join('');
 let exI=0;const exV=$('exv').querySelector('video');
 function exAbrir(i){delete exV.dataset.fila;exI=(i+EXEMPLOS.length)%EXEMPLOS.length;exV.src='exemplos/'+EXEMPLOS[exI][0]+'.mp4';exV.muted=false;exV.currentTime=0;exV.play().catch(()=>{});
@@ -1986,7 +1993,7 @@ const GV={fmt:'shorts',blob:null,url:null,cancel:false,nome:''};
 const MOLDE_MINI={on:false};
 function moldesUI(modeloId){
   const box=$('gv-molde');if(!box||!UMBRA.moldes)return;
-  if(!GV.molde)GV.molde=store.get('molde')||'neutro';
+  if(!GV.molde||!UMBRA.moldes.LISTA[GV.molde])GV.molde=UMBRA.moldes.LISTA[store.get('molde')]?store.get('molde'):'neutro';
   box.innerHTML='';const W=180,H=320,src=document.createElement('canvas');src.width=W;src.height=H;const st=new UMBRA.Tela(src,W/1080);
   const ids=Object.keys(UMBRA.moldes.LISTA),cvs=[];
   ids.forEach(id=>{const b=document.createElement('button');b.type='button';b.className='molde'+(GV.molde===id?' on':'');b.setAttribute('aria-pressed',GV.molde===id);
@@ -2435,7 +2442,7 @@ const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth(
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- Canais ---------- */
-const canais=()=>store.get('canais',[]);
+const canais=()=>store.get('canais',[]).map(c=>UMBRA.moldes&&!UMBRA.moldes.LISTA[c.molde]?{...c,molde:'neutro'}:c);
 const canalDe=id=>canais().find(c=>c.id===id)||null;
 const NOMES_TOM=['Curioso e rápido','Sombrio e misterioso','Engraçado e irônico','Sério, de documentário','Motivacional','Tenso, de suspense'];
 function capaCanal(cv,c,esc){const M=UMBRA.modelos,MOD=M.PORID[c.modelo]||M.MODELOS[0],ex=(MOD.exemplos&&MOD.exemplos[0])||c.nome;
@@ -2448,9 +2455,9 @@ function renderCanais(){const L=canais(),box=$('cn-lista');
  $('cn-add').onclick=()=>abrirCanal(null);}
 $('cn-lista').onclick=e=>{const b=e.target.closest('.cn-c');if(b)abrirCanal(b.dataset.id)};
 $('cn-novo').onclick=()=>abrirCanal(null);
-let CN={id:null,molde:'dinamico'};
+let CN={id:null,molde:'neutro'};
 function cnPrevia(){const c={nome:$('cn-nome').value||'Seu canal',modelo:$('cn-mod').value,thumb:+$('cn-thumb').value};capaCanal($('cn-cv'),c,0.5)}
-function abrirCanal(id){const c=id?canalDe(id):{nome:'',handle:'',fmt:'shorts',modelo:'ese_moletom',tom:NOMES_TOM[0],molde:'dinamico',thumb:7,q:QPAD,rpm:'',voz:'',prod:''};CN={id,molde:c.molde};
+function abrirCanal(id){const c=id?canalDe(id):{nome:'',handle:'',fmt:'shorts',modelo:'ese_moletom',tom:NOMES_TOM[0],molde:'neutro',thumb:7,q:QPAD,rpm:'',voz:'',prod:''};CN={id,molde:c.molde};
  $('cn-tt').textContent=id?'Editar canal':'Novo canal';$('cn-del').hidden=!id;
  $('cn-mod').innerHTML=UMBRA.modelos.MODELOS.map(m=>`<option value="${m.id}">${esc(m.nome)} · ${esc(m.nicho)}</option>`).join('');
  $('cn-thumb').innerHTML=UMBRA.arte.ESTILOS_CAPA.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
@@ -2538,11 +2545,11 @@ function abaUp(){$('up-aba').querySelectorAll('button').forEach(b=>b.classList.t
 $('up-aba').onclick=e=>{const b=e.target.closest('button');if(b){FILA.ab=b.dataset.t;abaUp()}};
 const ROT_ST={ideia:'Na fila',produzindo:'Produzindo',erro:'Erro',pronto:'Pronto',agendado:'Agendado',enviado:'Enviado'};
 function htmlItem(it){const c=canalDe(it.canal),pr=it.st==='produzindo',q=it.quando?new Date(it.quando).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
- const bts=it.st==='pronto'?`<button type="button" data-a="ver">▶ Ver</button><button type="button" data-a="thumb">Trocar thumb</button><button type="button" data-a="seo">Editar SEO</button><button type="button" data-a="baixar">Baixar</button><button type="button" data-a="tiktok">TikTok</button><button type="button" data-a="reels">Reels</button><button type="button" data-a="up" class="pr">${it.quando?'Agendar':'Upload'}</button>`
+ const bts=it.st==='pronto'?`<button type="button" data-a="ver">▶ Ver</button><button type="button" data-a="thumb">Escolher thumb</button><button type="button" data-a="seo">Editar SEO</button><button type="button" data-a="baixar">Baixar</button><button type="button" data-a="tiktok">TikTok</button><button type="button" data-a="reels">Reels</button><button type="button" data-a="up" class="pr">${it.quando?'Agendar':'Upload'}</button>`
   :it.st==='ideia'||it.st==='erro'?`<button type="button" data-a="prod">Produzir</button><button type="button" data-a="del">Remover</button>`
   :pr?`<button type="button" data-a="parar">Parar</button>`:`<button type="button" data-a="ver">▶ Ver</button>${it.yt?`<button type="button" data-a="abrir">Abrir no YouTube</button>`:''}<button type="button" data-a="del">Remover</button>`;
  return `<div class="up-i" data-id="${esc(it.id)}"><div class="th">${it.st==='ideia'||pr||it.st==='erro'?(it.ref&&it.ref.th&&/^https:\/\//.test(it.ref.th)?`<img src="${esc(it.ref.th)}" alt="" loading="lazy"><span class="rc">${pr?'⏳ ':'↻ '}${it.ref.x?fx(it.ref.x):'recriar'}</span>`:pr?'⏳':it.ref&&it.ref.x?`<small style="font:800 13px Inter;color:#30d158">${fx(it.ref.x)}</small>`:'💡'):''}</div>
-  <div><b>${esc((it.seo&&it.seo.titulo)||it.tema)}</b>${it.ref&&it.ref.canal&&!it.seo?`<small>Inspirado em ${esc(it.ref.canal)}${it.ref.views?' · '+nfmt(it.ref.views)+' views':''}</small>`:''}<small><span class="up-st ${it.st}">${ROT_ST[it.st]}</span>${esc(c?c.nome:'Automático')}${it.dur?' · '+durF(Math.round(it.dur)):''}${it.mb?' · '+it.mb+' MB':''}${q?' · 📅 '+q:''}</small>
+  <div><b>${esc((it.seo&&it.seo.titulo)||it.tema)}${it.serie&&!it.seo?` · Parte ${it.serie.n}/${it.serie.total}`:''}</b>${it.ref&&it.ref.canal&&!it.seo?`<small>Inspirado em ${esc(it.ref.canal)}${it.ref.views?' · '+nfmt(it.ref.views)+' views':''}</small>`:''}<small><span class="up-st ${it.st}">${ROT_ST[it.st]}</span>${esc(c?c.nome:'Automático')}${it.dur?' · '+durF(Math.round(it.dur)):''}${it.mb?' · '+it.mb+' MB':''}${q?' · 📅 '+q:''}</small>
   ${pr?`<div class="up-bar"><i style="width:${Math.round((it.prog||0)*100)}%"></i></div><small>${esc(it.etapa||'Começando…')}</small>`:''}${it.st==='erro'?`<small style="color:var(--bad)">${esc(it.erro||'')}</small>`:''}${it.qc&&it.st==='pronto'?`<small style="color:#30d158">${esc(it.qc)}</small>`:''}
   <div class="up-bt">${bts}</div></div></div>`}
 async function capaItem(el,it){if(!['pronto','agendado','enviado'].includes(it.st))return;let u=FILA.urls[it.id];
@@ -2553,7 +2560,7 @@ function desenharItem(it){const el=$('up-lista').querySelector(`[data-id="${CSS.
  const n=document.createElement('div');n.innerHTML=htmlItem(it);const novo=n.firstElementChild;el.replaceWith(novo);capaItem(novo,it);contarUp()}
 function contarUp(){const L=fila();$('up-n1').textContent=L.filter(x=>NA_ABA.prod.includes(x.st)).length||'';$('up-n2').textContent=L.filter(x=>x.st==='pronto').length||'';$('up-n3').textContent=L.filter(x=>NA_ABA.ag.includes(x.st)).length||'';
  const n=L.filter(x=>x.st==='ideia'||x.st==='erro').length;$('up-tudo').disabled=FILA.rodando||!n;$('up-tudo').textContent=FILA.rodando?'Produzindo…':'▶ Produzir tudo'+(n?' ('+n+')':'');
- $('up-acoes').hidden=FILA.ab!=='prod';$('up-f').hidden=FILA.ab!=='prod';$('up-info').textContent=FILA.ab==='prod'?(CX.ok_yp?'Upload direto no canal ligado.':'Sem canal ligado: os vídeos ficam prontos para baixar.'):''}
+ $('up-acoes').hidden=FILA.ab!=='prod';$('up-dica').hidden=FILA.ab!=='prod';$('up-acoes2').hidden=FILA.ab!=='fila'||!L.some(x=>x.st==='pronto');$('up-f').hidden=FILA.ab!=='prod';$('up-info').textContent=FILA.ab==='prod'?(CX.ok_yp?'Upload direto no canal ligado.':'Sem canal ligado: os vídeos ficam prontos para baixar.'):''}
 function renderFila(){const L=fila().filter(x=>NA_ABA[FILA.ab].includes(x.st));
  $('up-lista').innerHTML=L.map(htmlItem).join('')||`<div class="vazio">${FILA.ab==='prod'?'Adicione um tema acima ou toque em <b>Produzir</b> numa ideia em Caçar.':FILA.ab==='fila'?'Os vídeos prontos aparecem aqui com thumb, título e SEO.':'Nada agendado ainda.'}</div>`;
  L.forEach(it=>capaItem($('up-lista').querySelector(`[data-id="${CSS.escape(it.id)}"]`),it));contarUp()}
@@ -2568,7 +2575,8 @@ async function thumbItem(it,MOD){const cv=document.createElement('canvas');const
 async function produzirItem(id){let it=itemFila(id);if(!it)return;const c=canalDe(it.canal),M=UMBRA.modelos;
  const mid=(c&&c.modelo)||modeloPara(it.tema)||'ese_moletom',MOD=M.PORID[mid]||M.MODELOS[0],pre=UMBRA.extras.PRESETS[MOD.preset]||{},MO=M.opcoes(MOD.id),curto=it.ref&&it.ref.fmt?it.ref.fmt==='shorts':(!c||c.fmt!=='longo');
  mudarItem(id,{st:'produzindo',prog:0.02,etapa:'Escrevendo o roteiro…',erro:''});
- try{const rot=await roteiroPara(MOD.id,it.tema,curto,c&&c.tom,it.ref);
+ try{let rot=it.serie&&!(cfg().key&&cfg().model)?UMBRA.escritor.roteiro(M.titulo(MOD.id,it.tema),{longo:!curto,minutos:3,semente:it.serie.n*7}):await roteiroPara(MOD.id,it.serie?`${it.tema} (parte ${it.serie.n} de ${it.serie.total})`:it.tema,curto,c&&c.tom,it.ref);
+  if(it.serie)rot=roteiroSerie(rot,it.serie);
   const r=await UMBRA.gerarVideo({roteiro:rot,formato:curto?'shorts':'longo',estilo:pre.estilo,tema:pre.tema,cenario:MO.cenario||pre.cenario||null,elenco:MO.elenco,legenda:pre.legenda||'pro',vinheta:pre.vinheta,grao:!!pre.grao,serie:pre.serie,cta:true,
    particulas:pre.particulas!==false,semMusica:true,molde:(c&&c.molde)||'neutro',qualidade:(c&&c.q)||QPAD,eleven:c&&c.voz&&CX.el?{chave:CX.el,vozId:c.voz}:null,marca:c?c.nome:(CX.ytCanal||''),cancelado:()=>FILA.cancel},
    (etapa,k)=>{const L=fila(),i=L.findIndex(x=>x.id===id);if(i<0)return;L[i].prog=0.08+0.8*(k||0);L[i].etapa=etapa+(k>0&&k<1?' · '+Math.round(k*100)+'%':'');salvarFila(L);desenharItem(L[i])});
@@ -2576,6 +2584,7 @@ async function produzirItem(id){let it=itemFila(id);if(!it)return;const c=canalD
   let pac=null;if(cfg().key&&cfg().model){try{pac=await seoIA(M.titulo(MOD.id,it.tema),rot,MOD.nicho)}catch(e){}}
   if(!pac)pac=seoOffline(M.titulo(MOD.id,it.tema),rot,MOD.nicho);
   if(c&&c.prod)pac.descricao=`👉 ${c.prod}\n\n`+pac.descricao;
+  if(it.serie)pac.titulo=(pac.titulo.replace(/\s*\|\s*parte.*$/i,'').slice(0,84)+` | Parte ${it.serie.n}`).trim();
   it=itemFila(id);it.seo=pac;const v=await thumbItem(it,MOD);
   mudarItem(id,{st:'pronto',prog:1,etapa:'',seo:pac,thumbV:v,modelo:MOD.id,qc:r.qualidade&&r.qualidade.resumo,dur:r.duracao,mb:+(r.blob.size/1e6).toFixed(1),feito:Date.now()});addProject('c',pac.titulo||it.tema);
  }catch(err){const m=String(err&&err.message||err);mudarItem(id,{st:m==='cancelado'?'ideia':'erro',prog:0,etapa:'',erro:m==='cancelado'?'':m})}}
@@ -2591,7 +2600,7 @@ $('up-lista').onclick=async e=>{const a=e.target.closest('[data-a]'),el=e.target
  else if(ac==='parar'){FILA.cancel=true;toast('Parando…')}
  else if(ac==='del'){salvarFila(fila().filter(x=>x.id!==id));IDB.del('v'+id);IDB.del('t'+id);renderFila()}
  else if(ac==='ver'){const b=await videoItem(id);if(!b){toast('O vídeo não está mais neste aparelho.','err');return}if(GV.url)URL.revokeObjectURL(GV.url);GV.url=URL.createObjectURL(b);exV.dataset.fila='1';exV.src=GV.url;exV.muted=false;exV.play().catch(()=>{});$('exv').querySelector('.nav').innerHTML='';$('exv').classList.add('on')}
- else if(ac==='thumb'){const MOD=UMBRA.modelos.PORID[it.modelo]||UMBRA.modelos.MODELOS[0];it.thumbV=((it.thumbV||0)+1)%8;const v=await thumbItem(it,MOD);mudarItem(id,{thumbV:v});toast('Thumb: '+UMBRA.arte.ESTILOS_CAPA[v])}
+ else if(ac==='thumb'){abrirThumbs(id)}
  else if(ac==='seo'){SE.id=id;const s=it.seo||{};$('se-t').value=s.titulo||it.tema;$('se-d').value=s.descricao||'';$('se-g').value=(s.tags||[]).join(', ');$('se-q').value=it.quando?new Date(new Date(it.quando)-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):'';seN();$('se').classList.add('on')}
  else if(ac==='baixar'){const b=await videoItem(id);if(!b)return;const nome='UMBRA '+((it.seo&&it.seo.titulo)||it.tema).replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,40).trim()+'.mp4';const u=await salvarVideo(b,nome);toast(u?'✓ Salvo em Documentos › UMBRA':'✓ Download iniciado','ok')}
  else if(ac==='abrir'){window.open('https://youtu.be/'+it.yt,'_blank')}
@@ -2777,6 +2786,33 @@ async function painelReal(){try{const L=await analyticsReal();if(!L||!L.length)r
   box.innerHTML=`<b>📡 Seu canal, dados reais do YouTube</b><div class="pn-rk"><div><small>Views ${per} d</small><span>${nfmt(v)}</span></div><div><small>Inscritos ganhos</small><span>${sb>=0?'+':''}${nfmt(sb)}</span></div><div><small>Receita (YouTube)</small><span>${temRec?'US$ '+(rc>=100?Math.round(rc).toLocaleString('pt-BR'):rc.toFixed(2)):'—'}</span></div></div>${temRec?'':'<small class="pn-dica">Para ver a receita real, gere o Refresh token com o escopo <b>yt-analytics-monetary.readonly</b>.</small>'}`;
   grafico(serieDe(P,per));return true}catch(e){const box=$('pn-real');if(box)box.remove();if(e===403)toast('Para o painel real, gere o Refresh token com os escopos do YouTube Analytics (veja Configurações › YouTube).','err');return false}}
 function serieDe(P,per){const m={};P.forEach(x=>m[x.d]=x.views);const out=[];for(let i=per-1;i>=0;i--){const k=new Date(Date.now()-i*864e5).toISOString().slice(0,10);out.push({k,v:m[k]||0,ok:k in m})}return out}
+
+/* ===== Série automática: Parte 1, 2 e 3 com gancho de continuação ===== */
+$('up-serie').onclick=()=>{const t=$('up-t').value.trim();if(!t||/youtu/.test(t)){$('up-t').focus();toast('Escreva o tema da série.','err');return}
+ const cn=$('up-canal').value,L=fila(),sid=uid(),n=3;for(let i=n;i>=1;i--)L.unshift({id:uid(),tema:t,canal:cn,st:'ideia',prog:0,etapa:'',criado:Date.now()+i,serie:{id:sid,n:i,total:n}});
+ salvarFila(L);$('up-t').value='';FILA.ab='prod';abaUp();toast('✓ Série de 3 partes na Produção','ok')};
+function roteiroSerie(rot,sr){const fr=rot.split(/(?<=[.!?…])\s+/).filter(Boolean);
+ const fim=sr.n<sr.total?['Mas o pior ainda estava por vir.','E o que aconteceu depois ninguém esperava.','Só que essa história ainda não acabou.'][sr.n%3]+` A parte ${sr.n+1} já está no canal.`:'E foi assim que essa história terminou. Comenta: qual parte foi a melhor?';
+ if(fr.length>3)fr[fr.length-1]=fim;else fr.push(fim);return `Parte ${sr.n}. `+fr.join(' ')}
+/* ===== Agendar tudo: distribui os prontos nos horários de pico ===== */
+$('up-ag').onclick=async()=>{const L=fila(),prontos=L.filter(x=>x.st==='pronto').sort((a,b)=>(a.criado||0)-(b.criado||0));if(!prontos.length)return;
+ const por=+$('up-freq').value,H=[[19],[12,19],[9,13,19]][por-1],agora=new Date();let d=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()+1),k=0;
+ prontos.forEach(it=>{const q=new Date(d.getFullYear(),d.getMonth(),d.getDate(),H[k%por],0,0);it.quando=q.toISOString();k++;if(k%por===0)d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)});
+ salvarFila(L);renderFila();
+ if(!CX.ok_yp){toast(`📅 ${prontos.length} vídeo(s) com data marcada. Ligue o YouTube em Configurações para enviar agendado.`,'ok');return}
+ const bt=$('up-ag');bt.disabled=true;let ok=0;
+ for(const it of prontos){bt.textContent=`Enviando ${ok+1}/${prontos.length}…`;try{const b=await videoItem(it.id);if(!b)continue;const yid=await ytEnviar(b,{titulo:it.seo.titulo,descricao:it.seo.descricao,tags:it.seo.tags||[]},it.quando);
+  try{const tok=await ytToken(),tb=await IDB.get('t'+it.id);if(tb)await webFetch('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId='+yid,{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'image/png'},body:tb})}catch(e){}
+  mudarItem(it.id,{st:'agendado',yt:yid});ok++}catch(e){toast(String(e&&e.message||e),'err');break}}
+ bt.disabled=false;bt.textContent='📅 Agendar tudo';if(ok)toast(`✓ ${ok} vídeo(s) agendados no YouTube`,'ok')};
+/* ===== Escolher thumb entre as 8 versões ===== */
+const TB={id:null};
+async function abrirThumbs(id){const it=itemFila(id);if(!it)return;TB.id=id;const MOD=UMBRA.modelos.PORID[it.modelo]||UMBRA.modelos.MODELOS[0],g=$('tb-grid');
+ g.innerHTML=UMBRA.arte.ESTILOS_CAPA.map((n,i)=>`<button type="button" data-v="${i}" class="${(it.thumbV||0)===i?'on':''}"><canvas></canvas><span>${esc(n)}</span></button>`).join('');$('tb').classList.add('on');
+ const txt=(it.seo&&it.seo.thumb)||textoThumb((it.seo&&it.seo.titulo)||it.tema);
+ for(const b of g.querySelectorAll('button')){await new Promise(r=>requestAnimationFrame(r));try{UMBRA.arte.capa(b.querySelector('canvas'),{titulo:txt,nicho:nichoArte(MOD.id),variacao:+b.dataset.v,personagem:MOD.personagem,escala:0.3})}catch(e){}}}
+$('tb-grid').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b||!TB.id)return;const it=itemFila(TB.id),MOD=UMBRA.modelos.PORID[it.modelo]||UMBRA.modelos.MODELOS[0];it.thumbV=+b.dataset.v;await thumbItem(it,MOD);mudarItem(TB.id,{thumbV:it.thumbV});$('tb').classList.remove('on');toast('✓ Thumb: '+UMBRA.arte.ESTILOS_CAPA[it.thumbV],'ok')};
+$('tb-x').onclick=()=>$('tb').classList.remove('on');
 window.UMBRA_APP={CX,GV,MD,YT,buscarYT,abrirYT,abrirModelo,fecharMd,show};
 }
 </script>

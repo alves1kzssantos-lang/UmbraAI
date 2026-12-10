@@ -221,7 +221,7 @@
 
   /* ================= VERSUS ================= */
   function escreveVersus(X, c, o) {
-    const m = X.split(/\s+(?:vs\.?|versus|x|contra)\s+/i), A = (m[0] || 'o primeiro').trim(), B = (m[1] || 'o segundo').replace(/[?.!]$/, '').trim();
+    const m = X.split(/\s+(?:vs\.?|versus|x|contra)\s+/i), A = (m[0] || 'o primeiro').trim(), B = (m[1] || 'o segundo').replace(/:.*$/, '').replace(/[?.!]$/, '').trim();
     const rounds = c.embaralha([['velocidade', 'Quem chega primeiro?'], ['força', 'Quem aguenta mais pressão?'], ['inteligência', 'Quem pensa mais rápido?'], ['resistência', 'Quem dura mais tempo?'], ['custo', 'Quem sai mais barato?'], ['estratégia', 'Quem joga melhor quando tudo dá errado?']]).slice(0, o.longo ? 6 : 3);
     const out = [`${cap(A)} contra ${B}. Quem vence de verdade?`];
     let pa = 0, pb = 0;
@@ -313,7 +313,8 @@
   /* ---------- títulos e ideias ---------- */
   const PADROES = {
     ese: ['E se {a}?'], niveis: ['Sua vida em cada nível de {n}'], dias: ['Sobrevivi {d} dias {l}', '{d} dias {l}: quanto tempo você aguentaria?'],
-    misterio: ['O mistério {m} que ninguém explica', 'O caso {m} que a polícia nunca resolveu'], virada: ['Como ele {v}', 'Ele {v} em dois anos'], dinheiro: ['{p}'], lista: ['{q} coisas que você não sabia sobre {t}'], terror: ['Ninguém volta {lt}'],
+    misterio: ['O mistério {m} que ninguém explica', 'O caso {m} que a polícia nunca resolveu', 'Ninguém sabe o que aconteceu {ml}'],
+    versus: ['{vs}: quem ganha?'], historia: ['Ele passou {tp} {lg}. Olha o que aconteceu', 'A noite em que tudo mudou {lg}'], virada: ['Como ele {v}', 'Ele {v} em dois anos'], dinheiro: ['{p}'], lista: ['{q} coisas que você não sabia sobre {t}'], terror: ['Ninguém volta {lt}'],
   };
   const BANCO = {
     a: ['a internet acabasse amanhã', 'você ganhasse um milhão hoje', 'a Lua desaparecesse', 'você não dormisse por 30 dias', 'o dinheiro deixasse de existir', 'você fosse invisível por um dia', 'a gravidade sumisse por 5 segundos', 'o Brasil fosse uma ilha', 'os oceanos secassem', 'você vivesse 200 anos', 'a energia acabasse no mundo inteiro', 'as abelhas sumissem'],
@@ -321,12 +322,15 @@
     m: ['da casa abandonada', 'do avião desaparecido', 'da cidade que sumiu do mapa', 'da luz no céu', 'do cofre vazio', 'do farol apagado'], v: ['saiu do zero e ficou milionário', 'transformou 100 reais em um império', 'construiu um negócio vendendo na rua', 'ficou rico com uma ideia simples'],
     p: ['Quem parece rico x quem é rico', 'O erro que deixa a classe média pobre', 'Por que quem ganha na loteria perde tudo', 'Rico de chinelo, pobre de carro novo'], q: ['3', '5', '7'], t: ['aviões', 'o espaço', 'o corpo humano', 'o oceano', 'animais', 'o sono', 'o Brasil'],
     lt: ['desse castelo abandonado', 'dessa estrada à meia noite', 'desse hospital fechado', 'dessa floresta'],
+    ml: ['naquele hospital', 'dentro da prisão', 'no cassino às 3 da manhã', 'na mansão do milionário', 'no último vagão do metrô', 'no fundo do mar'],
+    vs: ['Leão vs tigre', 'Pobre esperto vs rico preguiçoso', 'Celular de 2010 vs celular de hoje', 'Brasil de 1990 vs Brasil de hoje', 'Tubarão vs orca', 'Gorila vs urso', 'CLT vs empreendedor'],
+    tp: ['30 dias', 'uma noite', '1 ano', '24 horas'], lg: ['numa prisão', 'num hospital abandonado', 'num cassino', 'numa mansão vazia', 'no metrô', 'numa ilha deserta'],
   };
   function ideias(nicho, n = 12, semente = 0) {
     const c = ctx(hash(String(nicho) + semente)), s = semAc(nicho || '');
     let tipos = Object.keys(PADROES);
-    if (/e se|ese/.test(s)) tipos = ['ese']; else if (/dinheiro|grana|financ|rico/.test(s)) tipos = ['dinheiro', 'virada', 'niveis']; else if (/mist|crime|dark/.test(s)) tipos = ['misterio', 'terror'];
-    else if (/terror|medo/.test(s)) tipos = ['terror', 'misterio']; else if (/sobreviv/.test(s)) tipos = ['dias']; else if (/curios|ciencia|fato/.test(s)) tipos = ['lista', 'ese']; else if (/nivel|niveis/.test(s)) tipos = ['niveis'];
+    if (/e se|ese/.test(s)) tipos = ['ese']; else if (/dinheiro|grana|financ|rico/.test(s)) tipos = ['dinheiro', 'virada', 'niveis']; else if (/mist|crime|dark/.test(s)) tipos = ['misterio', 'terror', 'historia'];
+    else if (/terror|medo/.test(s)) tipos = ['terror', 'misterio']; else if (/sobreviv/.test(s)) tipos = ['dias']; else if (/curios|ciencia|fato/.test(s)) tipos = ['lista', 'ese']; else if (/nivel|niveis/.test(s)) tipos = ['niveis']; else if (/versus|vs|quem ganha/.test(s)) tipos = ['versus'];
     const out = new Set(); let g = 0;
     while (out.size < n && g++ < 200) { const t = c.pick(tipos), p = c.pick(PADROES[t]); out.add(cap(p.replace(/\{(\w+)\}/g, (m, k) => c.pick(BANCO[k] || ['']))).replace(/\s+/g, ' ')); }
     return [...out];

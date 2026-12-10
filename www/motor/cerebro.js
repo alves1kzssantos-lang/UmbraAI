@@ -37,6 +37,14 @@
     [/disse|falou|perguntou|respondeu|conversa|socio|parceir|chefe|cliente/, 'conversa', null, 'fade in'],
   ];
   const CENARIOS = [
+    [/hospital|m[eé]dic|enferm|cirurg|uti\b|doen[çc]a|paciente/, 'hospital'],
+    [/pris[aã]o|cadeia|pres[oa]\b|cela|penitenci|deten/, 'prisao'],
+    [/cassino|aposta|bet\b|roleta|jogo de azar|loteria|ca[çc]a.n[ií]quel/, 'cassino'],
+    [/fundo do mar|submarin|mergulh|tubar[aã]o|peixe|coral|abismo/, 'fundo_mar'],
+    [/mans[aã]o|pal[aá]cio|herdeir|milion[aá]ri|bilion[aá]ri|luxo/, 'mansao'],
+    [/estrada|rodovia|carro|dirigi|viagem de carro|caminhoneiro|acidente/, 'estrada'],
+    [/metr[oô]|trem|esta[çc][aã]o|vag[aã]o/, 'metro'],
+    [/escola|sala de aula|professor|aluno|prova|faculdade|estud/, 'sala_aula'],
     [/futebol|estadio|\bgol\b|jogador|campeonato|olheiro|chuteira|clube|torcida/, 'estadio'],
     [/zombie|zumbi|apocalip|infectad|morto.vivo/, 'cidade_zumbi'],
     [/beach|island|playa|isla|praia|ilha|mar\b|oceano|naufrag|areia/, 'praia'],

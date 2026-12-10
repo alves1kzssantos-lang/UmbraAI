@@ -7,7 +7,7 @@
  */
 (function (U) {
   'use strict';
-  const ALT = ['cidade', 'casa', 'escritorio', 'floresta', 'praia', 'noite', 'neve', 'deserto'];
+  const ALT = ['cidade', 'casa', 'escritorio', 'floresta', 'praia', 'noite', 'hospital', 'metro', 'mansao', 'estrada', 'sala_aula', 'deserto'];
 
   function plano(cenas, o = {}) {
     const rel = { ok: [], corrigido: [], aviso: [] }, n = cenas.length, shorts = o.formato !== 'longo';

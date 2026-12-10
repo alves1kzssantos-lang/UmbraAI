@@ -7,7 +7,7 @@
 (function (U) {
   'use strict';
   const PI = Math.PI, sin = Math.sin, cos = Math.cos;
-  const LISTA = { neutro: 'Neutro', dinamico: 'Dinâmico', colagem: 'Colagem', sticker: 'Sticker', aurora: 'Aurora Glass', '3d': '3D' };
+  const LISTA = { neutro: 'Neutro', colagem: 'Colagem', aurora: 'Aurora Glass', '3d': '3D' }; // Dinâmico (roxo) e Sticker (laranja) saíram
   const DESC = { neutro: 'A cena em tela cheia.', dinamico: 'Raios girando e a cena dentro de um círculo dourado.', colagem: 'Recortes de papel, fita adesiva e letras de jornal.',
     sticker: 'Cartão com borda branca, sombra e fundo meio-tom.', aurora: 'Cartão de vidro sobre uma aurora que se mexe.', '3d': 'Cartão em perspectiva girando devagar.' };
   /** legenda fica em cima nos moldes de cartão */
