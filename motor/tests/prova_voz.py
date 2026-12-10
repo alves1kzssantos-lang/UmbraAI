@@ -22,7 +22,7 @@ for v in ["pm_alex", "pf_dora", "pm_santa"]:
     audio = np.concatenate([sf.read(wav.replace(".wav", f"_{i}.wav"))[0] for i in range(len(FRASES))])
     sf.write(wav, audio, 24000)
     gasto = time.time() - t0
-    segs, _ = w.transcribe(wav, language="pt")
+    segs, _ = w.transcribe(narracao.audio_16k(wav), language="pt")
     txt = " ".join(s.text for s in segs).strip()
     sim = difflib.SequenceMatcher(None, narracao._norm(" ".join(FRASES)), narracao._norm(txt)).ratio()
     print(f"[{v}] {dur:.1f}s de áudio em {gasto:.1f}s (x{dur / gasto:.1f} tempo real) | Whisper ouviu: «{txt}» | acerto {sim:.0%}")

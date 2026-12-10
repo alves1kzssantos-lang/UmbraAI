@@ -16,7 +16,7 @@ const CASOS = process.argv.includes('--um') ? [['ese_moletom', 'neutro', 'E se a
   ['sobrevivencia', '3d', 'Sobrevivi 100 dias numa ilha deserta'],
 ];
 (async () => {
-  const srv = http.createServer((q, r) => { const f = path.join(WWW, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(WWW) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
+  const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = u === '/_teste.html' ? path.join(__dirname, 'pagina_teste.html') : path.join(WWW, u); if ((!f.startsWith(WWW) && !f.endsWith('pagina_teste.html')) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
   const porta = srv.address().port, b = await chromium.launch(), p = await b.newPage(), erros = [];
   p.on('pageerror', e => erros.push(e.message));
   await p.goto(`http://localhost:${porta}/_teste.html`); await p.waitForTimeout(800);

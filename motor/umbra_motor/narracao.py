@@ -98,6 +98,13 @@ def _norm(p):
     return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", p.lower()).encode("ascii", "ignore").decode())
 
 
+def audio_16k(arq):
+    """Decodifica qualquer áudio com o ffmpeg para float32 mono 16 kHz (o que o Whisper espera), sem depender do PyAV."""
+    import numpy as np
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", arq, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.float32)
+
+
 def _cortes_whisper(wav, textos, modelo=None):
     """faster-whisper (MIT, CPU): acha o tempo de cada palavra e corta exatamente entre uma fala e a próxima.
     Devolve [(fim_da_fala, inicio_da_proxima), ...] ou [] se não estiver instalado / não conseguir alinhar."""
@@ -107,7 +114,7 @@ def _cortes_whisper(wav, textos, modelo=None):
         return []
     try:
         m = WhisperModel(modelo or os.environ.get("UMBRA_WHISPER", "small"), device="cpu", compute_type="int8")
-        segs, _ = m.transcribe(wav, language="pt", word_timestamps=True, vad_filter=True)
+        segs, _ = m.transcribe(audio_16k(wav), language="pt", word_timestamps=True, vad_filter=True)
         pal = [(_norm(w.word), w.start, w.end) for s in segs for w in (s.words or []) if _norm(w.word)]
     except Exception as e:
         print("Whisper falhou, usando pausas:", e)
