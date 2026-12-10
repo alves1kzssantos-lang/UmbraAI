@@ -769,6 +769,7 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
   <label for="cn-nome">Nome do canal</label><input id="cn-nome" required maxlength="40" placeholder="Ex.: E Se? Brasil">
   <div class="md-row"><div><label for="cn-handle">@ no YouTube</label><input id="cn-handle" placeholder="@seucanal" autocomplete="off"></div><div><label for="cn-fmt">Formato</label><select id="cn-fmt"><option value="shorts">Shorts 9:16</option><option value="longo">Longo 16:9</option></select></div></div>
   <label for="cn-mod">Personagem e nicho</label><select id="cn-mod"></select>
+  <label for="cn-dim">Visual</label><select id="cn-dim"><option value="2d">2D cartoon</option><option value="3d">3D (ECLIPSE X1 · 3D)</option></select>
   <label for="cn-tom">Tom da narração</label><select id="cn-tom"><option>Curioso e rápido</option><option>Sombrio e misterioso</option><option>Engraçado e irônico</option><option>Sério, de documentário</option><option>Motivacional</option><option>Tenso, de suspense</option></select>
   <label>Molde de edição</label><div class="molde-row" id="cn-molde"></div>
   <label for="cn-thumb">Estilo da thumbnail</label><select id="cn-thumb"></select>
@@ -859,7 +860,7 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
    <p class="note" id="gv-voz-n"></p>
    <label for="gv-q">Qualidade</label><select id="gv-q"><option value="1080">Full HD 1080p</option><option value="1080-60">Full HD 60 fps (ultra fluido)</option><option value="1440">2K QHD (máxima nitidez)</option><option value="720">HD 720p (mais rápido)</option></select>
    <div class="chk"><label><input type="checkbox" id="gv-cta" checked> Cartão final "Inscreva-se"</label><label><input type="checkbox" id="gv-grao"> Grão de filme</label></div>
-   <div class="chk"><label><input type="checkbox" id="gv-int"> Short interativo: o público escolhe A ou B</label><label><input type="checkbox" id="gv-leglongo"> Legenda também no vídeo longo</label></div>
+   <div class="chk"><label><input type="checkbox" id="gv-3d"> <b>3D</b> · cenários e personagens em 3D (ECLIPSE X1 · 3D)</label><label><input type="checkbox" id="gv-int"> Short interativo: o público escolhe A ou B</label><label><input type="checkbox" id="gv-leglongo"> Legenda também no vídeo longo</label></div>
    <label class="gv-auto"><input type="checkbox" id="gv-auto" checked><span><b>Piloto automático</b><small>Faz a thumb, o título e o SEO, e posta no seu canal quando a publicação estiver conectada.</small></span></label>
    <button class="go" type="button" id="gv-go" style="margin-top:16px">Gerar vídeo</button>
   </div>
@@ -1071,7 +1072,7 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
  <form class="es-tema" id="es-f">
   <textarea id="es-t" rows="2" placeholder="Tema do vídeo. Ex.: E se a internet acabasse amanhã?"></textarea>
   <div class="es-tema-b">
-   <div class="seg" id="es-fmt" role="tablist"><button type="button" data-f="shorts" class="on">Shorts</button><button type="button" data-f="longo">Longo</button></div>
+   <div class="seg" id="es-fmt" role="tablist"><button type="button" data-f="shorts" class="on">Shorts</button><button type="button" data-f="longo">Longo</button></div><div class="seg" id="es-dim"><button type="button" data-d="2d" class="on">2D</button><button type="button" data-d="3d">3D</button></div>
    <select id="es-mod" aria-label="Personagem e mundo"></select>
    <button class="go" id="es-esc">Escrever cenas</button>
   </div>
@@ -1393,7 +1394,7 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
 </main>
 </div>
 
-<script src="lib/jszip.min.js"></script><script src="lib/mp4-muxer.js"></script>
+<script src="lib/jszip.min.js"></script><script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js"}}</script><script src="lib/mp4-muxer.js"></script>
 <script src="motor/tela.js"></script><script src="motor/efeitos.js"></script><script src="motor/boneco.js"></script><script src="motor/personagem.js"></script><script src="motor/skins.js"></script>
 <script src="motor/cenarios.js"></script><script src="motor/cenarios2.js"></script><script src="motor/objetos.js"></script><script src="motor/cerebro.js"></script><script src="motor/itens.js"></script><script src="motor/cena.js"></script>
 <script src="motor/som.js"></script><script src="motor/voz.js"></script><script src="motor/exportar.js"></script><script src="motor/extras.js"></script><script src="motor/qualidade.js"></script><script src="motor/estudio.js"></script>
@@ -2107,7 +2108,7 @@ $('gv-go').onclick=async()=>{acordado(true);setTimeout(()=>{const f=()=>{if($('g
  const pre=UMBRA.extras.PRESETS[gvPreset]||{};ouvir.pause();
  const MO=GV.modelo?UMBRA.modelos.opcoes(GV.modelo):{};
  const rotFinal=$('gv-int').checked&&GV.fmt==='shorts'?await roteiroInterativo():scenes.map(x=>x.nar).join(' ');
- try{const r=await UMBRA.gerarVideo({roteiro:rotFinal,legendaLongo:$('gv-leglongo').checked,formato:GV.fmt,estilo:$('gv-est').value,tema:pre.tema,cenario:MO.cenario||pre.cenario||null,elenco:GV.elenco||MO.elenco,cenarioFixo:$('gv-cen').value||null,
+ try{const r=await UMBRA.gerarVideo({roteiro:rotFinal,legendaLongo:$('gv-leglongo').checked,formato:GV.fmt,estilo:$('gv-3d').checked?'3d':$('gv-est').value,tema:pre.tema,cenario:MO.cenario||pre.cenario||null,elenco:GV.elenco||MO.elenco,cenarioFixo:$('gv-cen').value||null,
    legenda:$('gv-leg').value,vinheta:pre.vinheta,grao:$('gv-grao').checked,serie:pre.serie,cta:$('gv-cta').checked,particulas:pre.particulas===false?false:true,
    trilha:$('gv-tri').value||null,semMusica:!$('gv-tri').value,molde:GV.molde||'neutro',qualidade:$('gv-q').value,eleven:$('gv-voz').value&&CX.el?{chave:CX.el,vozId:$('gv-voz').value}:null,
    marca:CX.ytCanal||'',previa:$('gv-pv'),cancelado:()=>GV.cancel},(etapa,k,resta)=>{
@@ -2511,14 +2512,14 @@ function abrirCanal(id){const c=id?canalDe(id):{nome:'',handle:'',fmt:'shorts',m
  $('cn-tt').textContent=id?'Editar canal':'Novo canal';$('cn-del').hidden=!id;
  $('cn-mod').innerHTML=UMBRA.modelos.MODELOS.map(m=>`<option value="${m.id}">${esc(m.nome)} · ${esc(m.nicho)}</option>`).join('');
  $('cn-thumb').innerHTML=UMBRA.arte.ESTILOS_CAPA.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
- $('cn-nome').value=c.nome;$('cn-handle').value=c.handle||'';$('cn-fmt').value=c.fmt||'shorts';$('cn-mod').value=c.modelo;$('cn-tom').value=c.tom;$('cn-thumb').value=c.thumb;$('cn-q').value=c.q||'1080';$('cn-rpm').value=c.rpm||'';$('cn-voz').value=c.voz||'';$('cn-prod').value=c.prod||'';
+ $('cn-nome').value=c.nome;$('cn-dim').value=c.dim||'2d';$('cn-handle').value=c.handle||'';$('cn-fmt').value=c.fmt||'shorts';$('cn-mod').value=c.modelo;$('cn-tom').value=c.tom;$('cn-thumb').value=c.thumb;$('cn-q').value=c.q||'1080';$('cn-rpm').value=c.rpm||'';$('cn-voz').value=c.voz||'';$('cn-prod').value=c.prod||'';
  const box=$('cn-molde');box.innerHTML=Object.entries(UMBRA.moldes.LISTA).map(([k,n])=>`<button type="button" class="molde molde-t${CN.molde===k?' on':''}" data-m="${k}" aria-pressed="${CN.molde===k}"><span class="mt-ic mt-${k}"></span><span>${esc(n)}</span></button>`).join('');
  box.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;CN.molde=b.dataset.m;box.querySelectorAll('.molde').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})};
  $('cn').classList.add('on');cnPrevia()}
 ['cn-mod','cn-thumb'].forEach(i=>$(i).addEventListener('change',cnPrevia));
 $('cn-x').onclick=()=>$('cn').classList.remove('on');
 $('cn-f').onsubmit=e=>{e.preventDefault();const L=canais(),h=$('cn-handle').value.trim();
- const c={id:CN.id||uid(),nome:$('cn-nome').value.trim(),handle:h&&!h.startsWith('@')?'@'+h:h,fmt:$('cn-fmt').value,modelo:$('cn-mod').value,tom:$('cn-tom').value,molde:CN.molde,thumb:+$('cn-thumb').value,q:$('cn-q').value,rpm:$('cn-rpm').value.replace(',','.'),voz:$('cn-voz').value.trim(),prod:$('cn-prod').value.trim()};
+ const c={id:CN.id||uid(),dim:$('cn-dim').value,nome:$('cn-nome').value.trim(),handle:h&&!h.startsWith('@')?'@'+h:h,fmt:$('cn-fmt').value,modelo:$('cn-mod').value,tom:$('cn-tom').value,molde:CN.molde,thumb:+$('cn-thumb').value,q:$('cn-q').value,rpm:$('cn-rpm').value.replace(',','.'),voz:$('cn-voz').value.trim(),prod:$('cn-prod').value.trim()};
  const i=L.findIndex(x=>x.id===c.id);if(i>=0)L[i]=c;else L.push(c);store.set('canais',L);$('cn').classList.remove('on');renderCanais();opcoesCanal();toast('✓ Canal salvo','ok')};
 $('cn-del').onclick=()=>{if($('cn-del').dataset.conf!=='1'){$('cn-del').dataset.conf='1';$('cn-del').textContent='Toque de novo para excluir';setTimeout(()=>{$('cn-del').dataset.conf='';$('cn-del').textContent='Excluir canal'},3000);return}
  store.set('canais',canais().filter(c=>c.id!==CN.id));$('cn').classList.remove('on');renderCanais();opcoesCanal();toast('Canal excluído')};
@@ -2631,7 +2632,7 @@ async function produzirItem(id){let it=itemFila(id);if(!it)return;const c=canalD
  mudarItem(id,{st:'produzindo',prog:0.02,etapa:'Escrevendo o roteiro…',erro:''});
  try{let rot=it.ref&&it.ref.t&&!it.serie&&!(cfg().key&&cfg().model)?UMBRA.escritor.roteiro(M.titulo(MOD.id,it.tema),{longo:!curto,minutos:it.ref.seg?Math.max(2,Math.round(it.ref.seg/60)):3,alvoSeg:it.ref.seg||0,semente:Date.now()%9973}):it.serie&&!(cfg().key&&cfg().model)?UMBRA.escritor.roteiro(M.titulo(MOD.id,it.tema),{longo:!curto,minutos:3,semente:it.serie.n*7}):await roteiroPara(MOD.id,it.serie?`${it.tema} (parte ${it.serie.n} de ${it.serie.total})`:it.tema,curto,c&&c.tom,it.ref);
   if(it.serie)rot=roteiroSerie(rot,it.serie);
-  const r=await UMBRA.gerarVideo({roteiro:rot,formato:curto?'shorts':'longo',estilo:pre.estilo,tema:pre.tema,cenario:MO.cenario||pre.cenario||null,elenco:MO.elenco,legenda:pre.legenda||'pro',vinheta:pre.vinheta,grao:!!pre.grao,serie:pre.serie,cta:true,
+  const r=await UMBRA.gerarVideo({roteiro:rot,formato:curto?'shorts':'longo',estilo:c&&c.dim==='3d'?'3d':pre.estilo,tema:pre.tema,cenario:MO.cenario||pre.cenario||null,elenco:MO.elenco,legenda:pre.legenda||'pro',vinheta:pre.vinheta,grao:!!pre.grao,serie:pre.serie,cta:true,
    particulas:pre.particulas!==false,semMusica:true,molde:(c&&c.molde)||'neutro',qualidade:(c&&c.q)||QPAD,eleven:c&&c.voz&&CX.el?{chave:CX.el,vozId:c.voz}:null,marca:c?c.nome:(CX.ytCanal||''),cancelado:()=>FILA.cancel},
    (etapa,k)=>{const L=fila(),i=L.findIndex(x=>x.id===id);if(i<0)return;L[i].prog=0.08+0.8*(k||0);L[i].etapa=etapa+(k>0&&k<1?' · '+Math.round(k*100)+'%':'');salvarFila(L);desenharItem(L[i])});
   await IDB.put('v'+id,r.blob);mudarItem(id,{prog:0.92,etapa:'Título, SEO e thumbnail…'});
@@ -2811,9 +2812,9 @@ function esOpcoes(){if($('es-mod').options.length)return;const M=UMBRA.modelos;
  $('es-molde').innerHTML=Object.entries(UMBRA.moldes.LISTA).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
  $('es-q').innerHTML=Object.entries(UMBRA.anima.QUALIDADES).map(([k,q])=>`<option value="${k}">${esc(q.nome)}</option>`).join('');$('es-q').value=QPAD}
 /* exportar */
-$('es-go').onclick=async()=>{if(!ES.cen)return;if(!UMBRA.exportar.suportado()){toast('Este aparelho não gera vídeo. Atualize o "Android System WebView".','err');return}
+$('es-go').onclick=async()=>{if(!ES.cen)return;ES._estilo3d=ES.d3;if(!UMBRA.exportar.suportado()){toast('Este aparelho não gera vídeo. Atualize o "Android System WebView".','err');return}
  if(ES.tocando)$('es-play').click();const {MOD,pre,MO}=esPre(),bt=$('es-go');bt.disabled=true;$('es-prog').hidden=false;$('es-fim').hidden=true;acordado(true);
- try{const r=await UMBRA.gerarVideo({cenas:ES.base,ajustes:ES.aj,roteiro:ES.base.map(c=>c.texto).join(' '),formato:ES.fmt,estilo:pre.estilo,tema:pre.tema,cenario:MO.cenario||pre.cenario||null,elenco:MO.elenco,legenda:pre.legenda||'pro',vinheta:pre.vinheta,grao:!!pre.grao,serie:pre.serie,cta:true,
+ try{const r=await UMBRA.gerarVideo({cenas:ES.base,ajustes:ES.aj,roteiro:ES.base.map(c=>c.texto).join(' '),formato:ES.fmt,estilo:ES.d3?'3d':pre.estilo,tema:pre.tema,cenario:MO.cenario||pre.cenario||null,elenco:MO.elenco,legenda:pre.legenda||'pro',vinheta:pre.vinheta,grao:!!pre.grao,serie:pre.serie,cta:true,
    particulas:pre.particulas!==false,semMusica:true,molde:$('es-molde').value,qualidade:$('es-q').value,marca:CX.ytCanal||''},(etapa,k,resta)=>{$('es-bar').style.width=Math.round((k||0)*100)+'%';$('es-st').textContent=etapa+(k>0&&k<1?' · '+Math.round(k*100)+'%':'')+(resta?` · falta ~${Math.ceil(resta)} s`:'')});
   ES.blob=r.blob;ES.nome='UMBRA '+ES.tema.replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,40).trim()+'.mp4';ES.seo=seoOffline(UMBRA.modelos.titulo(MOD.id,ES.tema),ES.base.map(c=>c.texto).join(' '),MOD.nicho);
   $('es-info').textContent=`${Math.floor(r.duracao/60)}:${String(Math.round(r.duracao%60)).padStart(2,'0')} · ${r.largura}x${r.altura} · ${r.fps} fps · ${(r.blob.size/1e6).toFixed(1)} MB`;
@@ -2900,9 +2901,15 @@ function igRender(){const el=!!CX.ok_el,yt=!!CX.ok_yt,yp=!!CX.ok_yp;
 AO_ABRIR.integ=()=>{igRender();if(CX.el){igConta();igVozes()}igCanal()};
 /* Painel: aviso para ligar o canal quando não há dados reais */
 {const f=AO_ABRIR.painel;AO_ABRIR.painel=()=>{f();let a=$('pn-ligar');if(!CX.ok_yp){if(!a){a=document.createElement('button');a.id='pn-ligar';a.type='button';a.className='pn-ligar';a.dataset.go='integ';a.innerHTML='<b>📡 Ligue seu canal</b><span>Veja views, inscritos e receita reais do YouTube aqui. Toque para conectar.</span>';a.onclick=()=>show('integ');$('pn-kpis').before(a)}}else if(a)a.remove()}}
+
+/* Estúdio: estilo 2D ou 3D (ECLIPSE X1 · 3D) */
+ES.d3=false;$('es-dim').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;ES.d3=b.dataset.d==='3d';$('es-dim').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+ if(ES.d3&&window.UMBRA.tres)UMBRA.tres.carregar();if(ES.base){esMontar();esTimeline();esDesenha()}};
+{const m0=esMontar;esMontar=function(){const c=m0();if(ES.d3&&UMBRA.tres)c.forEach(x=>{x._3d=true});return c}}
 window.UMBRA_APP={CX,GV,MD,YT,buscarYT,abrirYT,abrirModelo,fecharMd,show};
 }
 </script>
 
+<script type="module" src="motor/tres.js"></script>
 </body>
 </html>

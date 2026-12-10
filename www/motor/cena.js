@@ -116,6 +116,10 @@
   }
 
   function desenharCena(ctx, tema, cena, tempo, W, H, shorts) {
+    if (cena._3d && U.tres && [undefined, null, 'boneco_objeto', 'titulo', 'conversa', 'travessia'].includes(cena.layout)) { // ECLIPSE X1 · 3D
+      try { const cv = U.tres.quadro(cena, tempo, W, H, shorts, ctx.c.canvas.width, ctx.c.canvas.height); ctx.c.save(); ctx.c.setTransform(1, 0, 0, 1, 0, 0); ctx.c.drawImage(cv, 0, 0); ctx.c.restore(); return; }
+      catch (e) { console.warn('3D falhou, seguindo em 2D', e); cena._3d = false; }
+    }
     let s = shorts ? 1.25 : 1, chao = H * (shorts ? 0.6 : 0.76);
     const lado = cena.lado || 1;
     const fundo = cena._cenario && U.cenarios.CATALOGO[cena._cenario];

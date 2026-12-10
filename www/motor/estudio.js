@@ -58,7 +58,10 @@
       voz = r.buffer;
     }
     const serie = o.serie === true ? { dia: 1, total: 100, barras: { fome: 0.62, sede: 0.35, energia: 0.8 } } : o.serie;
-    U.cena.aplicarEstilo(cenas, { estilo: o.estilo || 'cartoon', cenario: o.cenarioFixo || null, cenarioPadrao: o.cenario || null, elenco: o.elenco || ['heroi', 'amigo'], dia: serie && serie.dia, totalDias: serie && serie.total, barras: serie && serie.barras });
+    const tres = o.estilo === '3d';
+    if (tres) { for (let i = 0; i < 40 && !U.tres; i++) await new Promise(r => setTimeout(r, 100)); if (U.tres) await U.tres.carregar(); }
+    U.cena.aplicarEstilo(cenas, { estilo: tres ? 'cartoon' : (o.estilo || 'cartoon'), cenario: o.cenarioFixo || null, cenarioPadrao: o.cenario || null, elenco: o.elenco || ['heroi', 'amigo'], dia: serie && serie.dia, totalDias: serie && serie.total, barras: serie && serie.barras });
+    if (tres && U.tres) cenas.forEach(c => { c._3d = true; });
     if (Array.isArray(o.ajustes)) U.cena.ajustar(cenas, voz ? o.ajustes.map(a => a && { ...a, duracao: undefined }) : o.ajustes); // com voz, a duração vem da narração
     cenas.forEach(c => { if (c.layout === 'decisao') { c._semLegenda = true; if (!voz) c.duracao = Math.max(c.duracao, 4.2); } });
     const qc = U.qualidade ? U.qualidade.plano(cenas, { formato: shorts ? 'shorts' : 'longo', mundo: Array.isArray(o.cenario) ? o.cenario : null, editado: Array.isArray(o.cenas) }) : null, qm = U.qualidade ? U.qualidade.monitor() : null;
