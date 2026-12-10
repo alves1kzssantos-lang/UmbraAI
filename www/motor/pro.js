@@ -22,6 +22,7 @@
     encolher: { tronco: 0, cabeca: 8, ba: -40, aa: -95, bb: 40, ab: 95, pa: -9, ja: 0, pb: 9, jb: 0 },
     mao_queixo: { tronco: -2, cabeca: 10, ba: -12, aa: 70, bb: 22, ab: 150, pa: -8, ja: 0, pb: 10, jb: 0 },
   });
+  U.personagem.CALCAS.laranja = [0.95, 0.5, 0.14];
   Object.assign(U.boneco.EMOCAO_POR_POSE, { acenando: 'feliz', maos_cintura: 'feliz', encolher: 'pensando', mao_queixo: 'pensando' });
   const animOriginal = U.boneco.pose_animada;
   U.boneco.pose_animada = function (nome, tempo, energia = 1) {
@@ -129,6 +130,37 @@
     ctx.restore(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.8); ctx.stroke(); ctx.restore();
   }
 
+  /** roupas além do moletom: terno, jaleco, farda, presidiário, vestido */
+  function roupaEspecial(ctx, traje, s, h, cor, lw, tr) {
+    const linha = (pts, w, c) => { ctx.move_to(...pts[0]); pts.slice(1).forEach(p => ctx.line_to(...p)); ctx.set_source_rgb(...c); ctx.set_line_width(w); ctx.set_line_cap(1); ctx.set_line_join(1); ctx.stroke(); };
+    const camisa = tr.camisa || [0.97, 0.97, 0.98];
+    if (traje === 'terno' || traje === 'jaleco') {
+      ctx.move_to(-20 * s, -h + 2 * s); ctx.line_to(0, -h * 0.45); ctx.line_to(20 * s, -h + 2 * s); ctx.close_path(); ctx.set_source_rgb(...(traje === 'jaleco' ? (tr.camisa || [0.35, 0.55, 0.85]) : camisa)); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.7); ctx.stroke();
+      if (traje === 'terno') { ctx.move_to(0, -h + 10 * s); ctx.line_to(-7 * s, -h + 18 * s); ctx.line_to(-5 * s, -h * 0.5); ctx.line_to(0, -h * 0.44); ctx.line_to(5 * s, -h * 0.5); ctx.line_to(7 * s, -h + 18 * s); ctx.close_path(); ctx.set_source_rgb(...(tr.gravata || [0.8, 0.12, 0.16])); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.6); ctx.stroke(); }
+      linha([[-20 * s, -h + 2 * s], [-30 * s, -h * 0.6], [0, -h * 0.4]], lw * 0.8, K); linha([[20 * s, -h + 2 * s], [30 * s, -h * 0.6], [0, -h * 0.4]], lw * 0.8, K);
+      for (const yy of [-h * 0.32, -h * 0.18]) { ctx.arc(4 * s, yy, 3.5 * s, 0, 2 * PI); ctx.set_source_rgb(...K); ctx.fill(); }
+      if (traje === 'jaleco') { U.util.rrect(ctx, -38 * s, -h * 0.62, 18 * s, 20 * s, 3 * s); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.6); ctx.stroke(); linha([[-34 * s, -h * 0.66], [-34 * s, -h * 0.56]], 3 * s, [0.2, 0.4, 0.9]); }
+    } else if (traje === 'farda') {
+      ctx.save(); ctx.translate(-24 * s, -h * 0.62); ctx.move_to(0, -10 * s); for (let i = 1; i <= 10; i++) { const a = -PI / 2 + i * PI / 5, rr2 = i % 2 ? 4.5 * s : 11 * s; ctx.line_to(cos(a) * rr2, sin(a) * rr2); } ctx.close_path(); ctx.set_source_rgb(1, 0.82, 0.15); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.5); ctx.stroke(); ctx.restore();
+      U.util.rrect(ctx, -50 * s, -14 * s, 100 * s, 12 * s, 3 * s); ctx.set_source_rgb(0.1, 0.1, 0.12); ctx.fill(); U.util.rrect(ctx, -8 * s, -16 * s, 16 * s, 16 * s, 3 * s); ctx.set_source_rgb(0.85, 0.75, 0.3); ctx.fill();
+      ctx.move_to(-30 * s, -h + 6 * s); ctx.curve_to(-16 * s, -h + 26 * s, 16 * s, -h + 26 * s, 30 * s, -h + 6 * s); ctx.set_source_rgb(...escurece(cor, 0.3)); ctx.set_line_width(7 * s); ctx.stroke();
+    } else if (traje === 'presidiario') {
+      U.util.rrect(ctx, -27 * s, -h * 0.5, 54 * s, 22 * s, 4 * s); ctx.set_source_rgb(1, 1, 1); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.5); ctx.stroke();
+      ctx.select_font_face('Inter', 0, 1); ctx.set_font_size(13 * s); ctx.set_source_rgb(...K); ctx.move_to(-21 * s, -h * 0.5 + 15.5 * s); ctx.show_text(tr.numero || '0471');
+      ctx.move_to(-28 * s, -h + 6 * s); ctx.curve_to(-14 * s, -h + 22 * s, 14 * s, -h + 22 * s, 28 * s, -h + 6 * s); ctx.set_source_rgb(...escurece(cor, 0.3)); ctx.set_line_width(7 * s); ctx.stroke();
+    } else if (traje === 'vestido') {
+      ctx.move_to(-28 * s, -h + 6 * s); ctx.curve_to(-14 * s, -h + 24 * s, 14 * s, -h + 24 * s, 28 * s, -h + 6 * s); ctx.set_source_rgb(...clareia(cor, 0.25)); ctx.set_line_width(6 * s); ctx.stroke();
+      U.util.rrect(ctx, -46 * s, -h * 0.4, 92 * s, 10 * s, 4 * s); ctx.set_source_rgb(...escurece(cor, 0.25)); ctx.fill();
+    }
+  }
+  /** barba, bigode ou cavanhaque */
+  function pelos(ctx, cx, cy, r, tipo, cor, lw) {
+    const pinta = () => { ctx.set_source_rgb(...cor); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.6); ctx.stroke(); };
+    if (tipo === 'barba') { ctx.move_to(cx - r * 0.82, cy + r * 0.2); ctx.curve_to(cx - r * 0.7, cy + r * 1.1, cx + r * 0.7, cy + r * 1.1, cx + r * 0.82, cy + r * 0.2); ctx.curve_to(cx + r * 0.5, cy + r * 0.62, cx - r * 0.5, cy + r * 0.62, cx - r * 0.82, cy + r * 0.2); ctx.close_path(); pinta(); }
+    if (tipo === 'cavanhaque') { ctx.move_to(cx - r * 0.18, cy + r * 0.7); ctx.curve_to(cx - r * 0.15, cy + r * 0.98, cx + r * 0.15, cy + r * 0.98, cx + r * 0.18, cy + r * 0.7); ctx.close_path(); pinta(); }
+    if (tipo === 'bigode' || tipo === 'barba' || tipo === 'cavanhaque') { ctx.move_to(cx, cy + r * 0.38); ctx.curve_to(cx - r * 0.12, cy + r * 0.32, cx - r * 0.34, cy + r * 0.38, cx - r * 0.38, cy + r * 0.5); ctx.curve_to(cx - r * 0.2, cy + r * 0.46, cx - r * 0.08, cy + r * 0.47, cx, cy + r * 0.44); ctx.curve_to(cx + r * 0.08, cy + r * 0.47, cx + r * 0.2, cy + r * 0.46, cx + r * 0.38, cy + r * 0.5); ctx.curve_to(cx + r * 0.34, cy + r * 0.38, cx + r * 0.12, cy + r * 0.32, cx, cy + r * 0.38); ctx.close_path(); pinta(); }
+  }
+
   /* ---------- o personagem ---------- */
   function pro(ctx, x, y, s, pose, tr, em, ol, fa) {
     // braço levantado não passa na frente da cabeça grande (proporção chibi)
@@ -150,6 +182,7 @@
     // pernas
     const perna = p => { tubo(ctx, p, 19 * s, calca, lw, true); tenis(ctx, p[2], s, ol || 1, sola, lw); };
     perna(E.pA); perna(E.pB);
+    if (tr.traje === 'vestido') { ctx.save(); ctx.translate(x, y); ctx.rotate(E.t); ctx.move_to(-46 * s, 0); ctx.curve_to(-60 * s, 40 * s, -66 * s, 70 * s, -70 * s, 92 * s); ctx.line_to(70 * s, 92 * s); ctx.curve_to(66 * s, 70 * s, 60 * s, 40 * s, 46 * s, 0); ctx.close_path(); ctx.set_source_rgb(...ROUPA(tr)); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw); ctx.stroke(); ctx.restore(); }
     // tronco: moletom com sombra lateral, barra e bolso
     ctx.save(); ctx.translate(x, y); ctx.rotate(E.t); const h = 112 * s;
     const corpo = () => { ctx.move_to(-36 * s, -h + 4 * s); ctx.curve_to(-52 * s, -h * 0.55, -50 * s, -10 * s, -44 * s, 10 * s); ctx.line_to(44 * s, 10 * s); ctx.curve_to(50 * s, -10 * s, 52 * s, -h * 0.55, 36 * s, -h + 4 * s); ctx.curve_to(18 * s, -h - 6 * s, -18 * s, -h - 6 * s, -36 * s, -h + 4 * s); ctx.close_path(); };
@@ -160,10 +193,13 @@
     U.util.rrect(ctx, -50 * s, -2 * s, 100 * s, 14 * s, 3 * s); ctx.set_source_rgb(...escurece(cor, 0.18)); ctx.fill(); // barra
     ctx.restore();
     corpo(); ctx.set_source_rgb(...K); ctx.set_line_width(lw); ctx.stroke();
-    U.util.rrect(ctx, -24 * s, -h * 0.38, 48 * s, 26 * s, 9 * s); ctx.set_source_rgb(...escurece(cor, 0.1)); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.7); ctx.stroke(); // bolso
-    ctx.move_to(-30 * s, -h + 6 * s); ctx.curve_to(-16 * s, -h + 28 * s, 16 * s, -h + 28 * s, 30 * s, -h + 6 * s); ctx.set_source_rgb(...escurece(cor, 0.25)); ctx.set_line_width(8 * s); ctx.stroke(); // gola
-    const bal = sin(t * 3 + x) * 2 * s;
-    for (const l of [-1, 1]) { ctx.move_to(l * 10 * s, -h + 22 * s); ctx.line_to(l * 12 * s + bal, -h * 0.55); ctx.set_source_rgb(...K); ctx.set_line_width(5.5 * s); ctx.stroke(); ctx.move_to(l * 10 * s, -h + 22 * s); ctx.line_to(l * 12 * s + bal, -h * 0.55); ctx.set_source_rgb(0.97, 0.97, 0.97); ctx.set_line_width(2.6 * s); ctx.stroke(); }
+    const traje = tr.traje || 'moletom';
+    if (traje === 'moletom') {
+      U.util.rrect(ctx, -24 * s, -h * 0.38, 48 * s, 26 * s, 9 * s); ctx.set_source_rgb(...escurece(cor, 0.1)); ctx.fill_preserve(); ctx.set_source_rgb(...K); ctx.set_line_width(lw * 0.7); ctx.stroke(); // bolso
+      ctx.move_to(-30 * s, -h + 6 * s); ctx.curve_to(-16 * s, -h + 28 * s, 16 * s, -h + 28 * s, 30 * s, -h + 6 * s); ctx.set_source_rgb(...escurece(cor, 0.25)); ctx.set_line_width(8 * s); ctx.stroke(); // gola
+      const bal = sin(t * 3 + x) * 2 * s;
+      for (const l of [-1, 1]) { ctx.move_to(l * 10 * s, -h + 22 * s); ctx.line_to(l * 12 * s + bal, -h * 0.55); ctx.set_source_rgb(...K); ctx.set_line_width(5.5 * s); ctx.stroke(); ctx.move_to(l * 10 * s, -h + 22 * s); ctx.line_to(l * 12 * s + bal, -h * 0.55); ctx.set_source_rgb(0.97, 0.97, 0.97); ctx.set_line_width(2.6 * s); ctx.stroke(); }
+    } else roupaEspecial(ctx, traje, s, h, cor, lw, tr);
     ctx.restore();
     // cabeça
     const [cx, cy] = E.centro, r = 64 * s * 1.1, ox = (ol || 0) * r * 0.1;
@@ -196,6 +232,7 @@
       ctx.save(); ctx.translate(ex, ey - r * sobe + (em === 'pensando' && d > 0 ? -r * 0.05 : 0)); ctx.rotate(inc); U.util.rrect(ctx, -r * 0.19, -r * 0.045, r * 0.38, r * 0.09, r * 0.045); ctx.restore(); ctx.set_source_rgb(...escurece(corCab, 0.2)); ctx.fill();
     }
     boca(ctx, cx + ox, cy + r * 0.52, r, em, fa, t, lw);
+    if (tr.barba) pelos(ctx, cx + ox, cy, r, tr.barba, corCab, lw);
     if (!semCab) cabelo(ctx, cx, cy, r, estiloCab, corCab, lw, t, true);
     else U.personagem.topo(ctx, cx, cy, r, s, ac, tr.cor_acessorio || [0.86, 0.15, 0.15], ol);
     if (ac === 'fones') U.personagem.topo(ctx, cx, cy, r, s, ac, tr.cor_acessorio || [0.6, 0.3, 0.9], ol);
@@ -203,6 +240,7 @@
     if (ac === 'capacete') { ctx.arc(cx, cy, r * 1.32, 0, 2 * PI); ctx.set_source_rgba(0.55, 0.8, 1, 0.16); ctx.fill(); ctx.arc(cx, cy, r * 1.32, 0, 2 * PI); ctx.set_source_rgb(0.92, 0.93, 0.96); ctx.set_line_width(10 * s); ctx.stroke(); }
     // braço da frente
     braco(E.bB);
+    if (U._segura && U._seguraOn && U.itens) { const m = E.bB[2], img = U.itens.adesivo(U.itens.emoji(U._segura)), l = 92 * s; ctx.save(); ctx.translate(m[0], m[1] - 18 * s); ctx.rotate(-0.15); ctx.c.drawImage(img, -l / 2, -l / 2, l, l); ctx.restore(); }
   }
   U.skins.SKINS.pro = pro; U.skins.NOMES.pro = 'Cartoon PRO';
 
@@ -211,6 +249,26 @@
     streamer: 'franja', demonio: 'raspado', ninja: 'raspado', milionario: 'topete', anime: 'topete', empresaria: 'coque', lucas: 'topete', ana: 'longo', davi: 'cacheado', vovo: 'raspado' };
   Object.entries(U.personagem.ELENCO).forEach(([k, t]) => {
     if (t.estilo === 'tinta' || t.estilo === 'cabecudo') { t.estilo = 'pro'; t.cab = t.cab || CABS[k] || 'topete'; if (!t.cabelo && t.cor_acessorio && t.estilo === 'pro' && (t.acessorio || 'nenhum') === 'nenhum') t.cabelo = t.cor_acessorio; }
+  });
+  // elenco novo: profissões e tipos que mais aparecem em histórias de canal dark
+  const P = [[0.99, 0.88, 0.74], [0.96, 0.8, 0.64], [0.84, 0.62, 0.45], [0.62, 0.42, 0.29], [0.45, 0.3, 0.21]];
+  Object.assign(U.personagem.ELENCO, {
+    medico: { estilo: 'pro', traje: 'jaleco', roupa: [0.97, 0.97, 0.98], camisa: [0.35, 0.6, 0.85], calca: 'cinza', pele: P[1], cab: 'raspado', cabelo: [0.3, 0.2, 0.12], acessorio: 'oculos', nome: 'Dr. Paulo' },
+    medica: { estilo: 'pro', traje: 'jaleco', roupa: [0.97, 0.97, 0.98], camisa: [0.85, 0.35, 0.5], calca: 'jeans', pele: P[3], cab: 'coque', cabelo: [0.12, 0.08, 0.06], nome: 'Dra. Lúcia' },
+    policial: { estilo: 'pro', traje: 'farda', roupa: [0.14, 0.2, 0.36], calca: 'preta', pele: P[2], cab: 'raspado', cabelo: [0.1, 0.08, 0.06], barba: 'bigode', nome: 'Sargento Silva' },
+    policial2: { estilo: 'pro', traje: 'farda', roupa: [0.14, 0.2, 0.36], calca: 'preta', pele: P[0], cab: 'coque', cabelo: [0.55, 0.32, 0.12], nome: 'Cabo Rita' },
+    presidiario: { estilo: 'pro', traje: 'presidiario', roupa: [1, 0.5, 0.12], calca: 'laranja', pele: P[2], cab: 'raspado', cabelo: [0.1, 0.08, 0.06], barba: 'barba', numero: '0471', nome: 'Detento 0471' },
+    presidiario2: { estilo: 'pro', traje: 'presidiario', roupa: [1, 0.5, 0.12], calca: 'laranja', pele: P[0], cab: 'franja', cabelo: [0.2, 0.15, 0.1], numero: '1123', nome: 'Detento 1123' },
+    advogado: { estilo: 'pro', traje: 'terno', roupa: [0.16, 0.18, 0.24], gravata: [0.15, 0.3, 0.7], calca: 'preta', pele: P[1], cab: 'topete', cabelo: [0.25, 0.18, 0.1], nome: 'Dr. Mendes' },
+    ceo: { estilo: 'pro', traje: 'terno', roupa: [0.1, 0.1, 0.12], gravata: [0.8, 0.12, 0.16], calca: 'preta', pele: P[0], cab: 'topete', cabelo: [0.12, 0.1, 0.1], barba: 'cavanhaque', nome: 'CEO' },
+    empresaria2: { estilo: 'pro', traje: 'terno', roupa: [0.6, 0.1, 0.2], gravata: [0.97, 0.97, 0.98], calca: 'preta', pele: P[4], cab: 'longo', cabelo: [0.08, 0.06, 0.05], nome: 'Doutora Vera' },
+    noiva: { estilo: 'pro', traje: 'vestido', roupa: [0.98, 0.98, 1], calca: 'branca', pele: P[1], cab: 'longo', cabelo: [0.55, 0.35, 0.15], nome: 'Noiva' },
+    festa: { estilo: 'pro', traje: 'vestido', roupa: [0.85, 0.15, 0.35], calca: 'preta', pele: P[3], cab: 'cacheado', cabelo: [0.1, 0.07, 0.05], nome: 'Bia' },
+    vovo_barba: { estilo: 'pro', roupa: 'bege', calca: 'marrom', pele: P[1], cab: 'raspado', cabelo: [0.88, 0.88, 0.9], barba: 'barba', nome: 'Seu Antônio' },
+    lenhador: { estilo: 'pro', roupa: [0.75, 0.15, 0.15], calca: 'jeans', pele: P[2], cab: 'raspado', cabelo: [0.35, 0.2, 0.08], barba: 'barba', nome: 'Jorge' },
+    gamer2: { estilo: 'pro', roupa: [0.15, 0.85, 0.5], calca: 'preta', pele: P[0], cab: 'franja', cabelo: [0.2, 0.5, 1], acessorio: 'fones', cor_acessorio: [0.1, 0.1, 0.12], nome: 'Kaio' },
+    bombeiro: { estilo: 'pro', traje: 'farda', roupa: [0.75, 0.12, 0.1], calca: 'preta', pele: P[2], cab: 'raspado', cabelo: [0.1, 0.08, 0.06], barba: 'bigode', nome: 'Bombeiro Léo' },
+    professor: { estilo: 'pro', traje: 'terno', roupa: [0.55, 0.42, 0.28], gravata: [0.2, 0.35, 0.2], calca: 'bege', pele: P[1], cab: 'raspado', cabelo: [0.7, 0.7, 0.72], acessorio: 'oculos', barba: 'bigode', nome: 'Professor Hélio' },
   });
   // os arquétipos do roteirista (arq_*) também
   Object.entries(U.personagem.ELENCO).forEach(([k, t]) => { if (/^arq_/.test(k) && t.estilo === 'cabecudo') { t.estilo = 'pro'; t.cab = 'topete'; } });

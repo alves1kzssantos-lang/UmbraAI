@@ -307,6 +307,10 @@
         frases = frases.slice(0, -1).concat([c2.pick(['E isso é só o começo.', 'Mas tem mais.', 'Agora vem a parte que pouca gente conhece.', 'E aqui a história vira.'])], mais, frases.slice(-1)); k++;
       }
     }
+    if (!o.longo && o.alvoSeg > 8) { // mesma duração do vídeo de referência (≈ 2,85 palavras por segundo)
+      const max = Math.round(o.alvoSeg * 2.85); let n = frases.join(' ').split(' ').length;
+      while (n > max && frases.length > 4) { frases.splice(frases.length - 2, 1); n = frases.join(' ').split(' ').length; }
+    }
     return frases.map(f => limpa(f)).filter(Boolean).map(f => /[.!?…]$/.test(f) ? f : f + '.').join(' ');
   }
 

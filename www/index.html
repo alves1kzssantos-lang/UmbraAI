@@ -722,6 +722,19 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
 .ecx-lg{flex:none;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 62% 40%,#000 0 34%,transparent 35%),radial-gradient(circle,#b9adff 0 40%,#5b3fe0 60%,transparent 72%);box-shadow:0 0 40px rgba(124,99,245,.55);animation:ecx 6s linear infinite}
 @keyframes ecx{to{filter:hue-rotate(40deg)}}
 .ecx-mod{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.ecx-mod span{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:12px;color:#8b8b93}.ecx-mod b{display:block;color:#fff;font-size:13px;margin-bottom:1px}
+.ig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.ig{background:var(--p1);border:1px solid var(--line);border-radius:24px;padding:18px}.ig.lig{border-color:rgba(48,209,88,.35)}
+.ig header{display:flex;gap:12px;align-items:center;margin-bottom:14px}.ig header b{font-size:18px;display:block}.ig header small{color:var(--mute);font-size:12.5px}.ig header small.ok{color:#30d158}
+.ig-lg{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:800 17px Inter;flex:none}.ig-lg.el{background:#f2f2f2;color:#000}.ig-lg.yt{background:#ff0033;color:#fff}
+.ig-dica{font-size:12px;color:var(--mute);margin:4px 0 10px;line-height:1.45}.ig-dica b{color:#d1d1d6}
+.ig-passo{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px}.ig-passo>span{width:24px;height:24px;border-radius:50%;background:var(--p3);display:grid;place-items:center;font:700 12px Inter;flex:none}.ig-passo b{display:block;font-size:14px}.ig-passo small{color:var(--mute);font-size:12px}
+.ig-conta,.ig-canal{background:var(--p2);border-radius:16px;padding:12px;margin-bottom:12px}.ig-ct{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}.ig-conta small{color:var(--mute);font-size:12px;display:block;margin-top:6px}
+.ig-canal{display:flex;gap:12px;align-items:center}.ig-canal img{width:52px;height:52px;border-radius:50%;flex:none}.ig-canal b{display:block}.ig-canal small{color:var(--mute);font-size:12px;display:block}.ig-canal em{font-style:normal;font-size:12px;color:#30d158}
+.ig-vozes{margin-top:16px}.ig-vh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.ig-vh small{color:var(--mute)}
+.ig-vl{display:grid;gap:6px;max-height:320px;overflow-y:auto}.ig-v{display:flex;gap:10px;align-items:center;background:var(--p2);border:1.5px solid transparent;border-radius:14px;padding:8px}.ig-v.on{border-color:#fff}
+.ig-v span{flex:1;min-width:0}.ig-v b{display:block;font-size:13.5px}.ig-v small{color:var(--mute);font-size:11.5px}
+.ig-play{width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:#000;flex:none}.ig-usar{border:1px solid var(--line);background:none;color:#fff;border-radius:10px;padding:7px 11px;font:600 12px Inter}.ig-v.on .ig-usar{background:#fff;color:#000}
+.pn-ligar{display:block;width:100%;text-align:left;background:linear-gradient(120deg,rgba(255,0,51,.16),rgba(18,18,22,.9));border:1px solid rgba(255,0,51,.3);border-radius:20px;padding:14px 16px;color:#fff;margin-bottom:14px}.pn-ligar b{display:block;font-size:15px}.pn-ligar span{color:#c7c7cc;font-size:13px}
 /* ===== Refinamento visual (mais respiro, menos borda) ===== */
 :root{--p1:#0b0b0d;--p2:#141417;--p3:#1d1d21;--line:rgba(255,255,255,.065)}
 .head{margin-bottom:26px}.head h1{letter-spacing:-.04em}
@@ -923,6 +936,7 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
   <button data-v="canais"><svg><use href="#i-tv"/></svg><span class="lbl">Canais e moldes</span></button>
   <button data-v="upload"><svg><use href="#i-up"/></svg><span class="lbl">Upload</span></button>
   <button data-v="painel"><svg><use href="#i-graf"/></svg><span class="lbl">Painel</span></button>
+  <button data-v="integ"><svg><use href="#i-yt"/></svg><span class="lbl">ElevenLabs e YouTube</span></button>
   <button data-v="growth"><svg><use href="#i-star"/></svg><span class="lbl">Crescimento</span></button>
   <button data-v="motores"><svg><use href="#i-gear"/></svg><span class="lbl">Motor ECLIPSE X1</span></button>
   <div class="grp">Conta</div>
@@ -1088,6 +1102,37 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
     <div class="es-fim-b"><button class="btn" type="button" id="es-ver">▶ Assistir</button><button class="btn" type="button" id="es-salvar">Salvar no celular</button><button class="btn" type="button" id="es-fila">Mandar pra fila</button></div>
    </div>
   </div>
+ </div>
+</section>
+
+
+<!-- INTEGRAÇÕES: só ElevenLabs e YouTube, ligados ao Painel -->
+<section class="view" id="v-integ" hidden>
+ <div class="head"><div><h1>Integrações</h1><p class="sub">Duas conexões e pronto: a voz da ElevenLabs nos vídeos e o seu canal do YouTube no Painel e na publicação.</p></div></div>
+ <div class="ig-grid">
+  <article class="ig" id="ig-el">
+   <header><span class="ig-lg el">11</span><div><b>ElevenLabs</b><small id="ig-el-st">Não conectado</small></div></header>
+   <div class="ig-conta" id="ig-el-conta" hidden></div>
+   <label for="ig-el-key">Chave da API</label><input id="ig-el-key" type="password" autocomplete="off" placeholder="sk_…">
+   <p class="ig-dica">elevenlabs.io › Configurações › API Keys › Criar chave. Cole aqui.</p>
+   <button class="go" type="button" id="ig-el-ok">Conectar ElevenLabs</button>
+   <div class="ig-vozes" id="ig-vozes" hidden><div class="ig-vh"><b>Voz padrão dos vídeos</b><small>Toque ▶ para ouvir</small></div><div class="ig-vl" id="ig-vl"></div></div>
+  </article>
+  <article class="ig" id="ig-yt">
+   <header><span class="ig-lg yt">▶</span><div><b>YouTube</b><small id="ig-yt-st">Não conectado</small></div></header>
+   <div class="ig-canal" id="ig-canal" hidden></div>
+   <div class="ig-passo"><span>1</span><div><b>Ler o YouTube</b><small>Caçar ideias, recriar de link e Painel por @</small></div></div>
+   <label for="ig-yt-key">Chave da API do YouTube</label><input id="ig-yt-key" type="password" autocomplete="off" placeholder="AIza…">
+   <label for="ig-yt-canal">Seu canal (@)</label><input id="ig-yt-canal" autocomplete="off" placeholder="@seucanal">
+   <button class="btn" type="button" id="ig-yt-ok" style="width:100%">Conectar leitura</button>
+   <div class="ig-passo"><span>2</span><div><b>Publicar e dados reais</b><small>Upload, agendamento, thumb e o Painel com views, inscritos e receita reais</small></div></div>
+   <label for="ig-yp-id">Client ID (OAuth)</label><input id="ig-yp-id" autocomplete="off" placeholder="…apps.googleusercontent.com">
+   <label for="ig-yp-sec">Client Secret</label><input id="ig-yp-sec" type="password" autocomplete="off">
+   <label for="ig-yp-ref">Refresh token</label><input id="ig-yp-ref" type="password" autocomplete="off">
+   <p class="ig-dica">No OAuth Playground marque <b>youtube</b>, <b>youtube.upload</b>, <b>yt-analytics.readonly</b> e <b>yt-analytics-monetary.readonly</b>. O passo a passo completo está em Configurações › YouTube.</p>
+   <button class="go" type="button" id="ig-yp-ok">Conectar canal</button>
+   <button class="btn" type="button" data-go="painel" style="width:100%;margin-top:8px">Abrir o Painel ›</button>
+  </article>
  </div>
 </section>
 
@@ -1350,7 +1395,7 @@ body:not(.pronto) #login .lbox,body:not(.pronto) .app{opacity:0;transform:scale(
 
 <script src="lib/jszip.min.js"></script><script src="lib/mp4-muxer.js"></script>
 <script src="motor/tela.js"></script><script src="motor/efeitos.js"></script><script src="motor/boneco.js"></script><script src="motor/personagem.js"></script><script src="motor/skins.js"></script>
-<script src="motor/cenarios.js"></script><script src="motor/cenarios2.js"></script><script src="motor/objetos.js"></script><script src="motor/cerebro.js"></script><script src="motor/cena.js"></script>
+<script src="motor/cenarios.js"></script><script src="motor/cenarios2.js"></script><script src="motor/objetos.js"></script><script src="motor/cerebro.js"></script><script src="motor/itens.js"></script><script src="motor/cena.js"></script>
 <script src="motor/som.js"></script><script src="motor/voz.js"></script><script src="motor/exportar.js"></script><script src="motor/extras.js"></script><script src="motor/qualidade.js"></script><script src="motor/estudio.js"></script>
 <script src="motor/pro.js"></script><script src="motor/m_anima.js"></script><script src="motor/m_real.js"></script>
 <script src="motor/m_impacto.js"></script>
@@ -1366,7 +1411,7 @@ const PROV={claude:'https://api.anthropic.com/v1',coarena:'https://coarena.ai/ap
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('umbra-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('umbra-'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- navigation ---------- */
-const V=['home','creative','ideas','youtube','growth','motores','templates','projects','plans','admin','settings','cacar','canais','upload','painel','estudio'];
+const V=['home','creative','ideas','youtube','growth','motores','templates','projects','plans','admin','settings','cacar','canais','upload','painel','estudio','integ'];
 function show(v){V.forEach(k=>$('v-'+k).hidden=k!==v);
  document.querySelectorAll('#nav [data-v],#tabs [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  $('app').classList.remove('open');document.querySelector('main').scrollTop=0;
@@ -2531,12 +2576,15 @@ const fila=()=>store.get('fila',[]);
 function salvarFila(L){store.set('fila',L)}
 function itemFila(id){return fila().find(x=>x.id===id)}
 function mudarItem(id,patch){const L=fila(),i=L.findIndex(x=>x.id===id);if(i<0)return;Object.assign(L[i],patch);salvarFila(L);desenharItem(L[i])}
-function adicionarFila(tema,canalId,ref){const L=fila();L.unshift({id:uid(),tema:tema.trim(),canal:canalId||'',st:'ideia',prog:0,etapa:'',criado:Date.now(),ref:ref?{t:ref.t,x:ref.x||0,desc:(ref.desc||'').slice(0,300),th:ref.th||'',canal:ref.canal||'',views:ref.views||0,fmt:ref.fmt||'',link:ref.link||(ref.id?'https://youtu.be/'+ref.id:'')}:null});salvarFila(L);renderFila()}
+function adicionarFila(tema,canalId,ref){const L=fila();L.unshift({id:uid(),tema:tema.trim(),canal:canalId||'',st:'ideia',prog:0,etapa:'',criado:Date.now(),ref:ref?{t:ref.t,x:ref.x||0,desc:(ref.desc||'').slice(0,300),th:ref.th||'',canal:ref.canal||'',views:ref.views||0,fmt:ref.fmt||'',seg:ref.seg||0,link:ref.link||(ref.id?'https://youtu.be/'+ref.id:'')}:null});salvarFila(L);renderFila()}
 /* link de vídeo famoso → referência (título, canal, thumb, formato) */
 async function infoVideo(id,link){
  if(ytChave()){try{const v=(await detalhesYT([id]))[0];if(v)return{id,t:v.t,canal:v.canal,th:v.th,seg:v.seg,views:v.views,desc:(v.desc||'').slice(0,300),fmt:v.seg&&v.seg<=75?'shorts':'longo',link}}catch(e){}}
  try{const r=await webFetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));const j=await r.json();
   return{id,t:j.title,canal:j.author_name,th:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',desc:'',fmt:/shorts\//.test(link)||j.height>j.width?'shorts':'longo',link}}catch(e){}
+ try{const r=await webFetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));const j=await r.json();if(j.title)return{id,t:j.title,canal:j.author_name||'',th:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',desc:'',fmt:/shorts\//.test(link)?'shorts':'longo',link}}catch(e){}
+ try{const r=await webFetch('https://www.youtube.com/watch?v='+id,{headers:{'Accept-Language':'pt-BR'}});const h=await r.text();const m=h.match(/<meta property="og:title" content="([^"]+)"/)||h.match(/<title>([^<]+?)(?: - YouTube)?<\/title>/);
+  const seg=+((h.match(/"lengthSeconds":"(\d+)"/)||[])[1]||0);if(m){const t=m[1].replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'");return{id,t,canal:((h.match(/"ownerChannelName":"([^"]+)"/)||[])[1]||''),th:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',desc:'',seg,fmt:/shorts\//.test(link)||(seg&&seg<=75)?'shorts':'longo',link}}}catch(e){}
  return{id,t:'',canal:'',th:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',fmt:/shorts\//.test(link)?'shorts':'longo',link}}
 $('up-f').onsubmit=async e=>{e.preventDefault();const t=$('up-t').value.trim();if(!t){$('up-t').focus();return}const cn=$('up-canal').value;store.set('ultCanal',cn);
  const links=[...t.matchAll(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/g)];
@@ -2544,7 +2592,7 @@ $('up-f').onsubmit=async e=>{e.preventDefault();const t=$('up-t').value.trim();i
  $('up-add').disabled=true;$('up-add').textContent='Lendo…';let ok=0;
  try{for(const m of links){const ref=await infoVideo(m[1],m[0]);if(!ref.t){toast('Não consegui ler um dos links.','err');continue}adicionarFila(ref.t,cn,ref);ok++}}
  finally{$('up-add').disabled=false;$('up-add').textContent='Adicionar'}
- if(ok){$('up-t').value='';FILA.ab='prod';abaUp();toast(ok>1?`✓ ${ok} vídeos para recriar`:'✓ Vídeo para recriar adicionado','ok')}};
+ if(ok){$('up-t').value='';FILA.ab='prod';abaUp();toast(ok>1?`✓ ${ok} vídeos: recriando agora`:'✓ Recriando o vídeo agora…','ok');if(!FILA.rodando)produzirTudo()}};
 const NA_ABA={prod:['ideia','produzindo','erro'],fila:['pronto'],ag:['agendado','enviado']};
 function abaUp(){$('up-aba').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===FILA.ab));renderFila()}
 $('up-aba').onclick=e=>{const b=e.target.closest('button');if(b){FILA.ab=b.dataset.t;abaUp()}};
@@ -2574,13 +2622,14 @@ async function roteiroPara(mid,tema,curto,tom,ref){const M=UMBRA.modelos,RT=UMBR
  if(MOD&&MOD.roteirista){if(ia&&curto){try{return await ask(RT.pedidoShort(tit)+extra,null,{system:RT.SISTEMA,max:1500})}catch(e){console.warn(e)}}return RT.offline(tit,curto?'short':'longo')}
  if(ia){try{const c=parseScenes(await ask(M.prompt(mid,tema,curto?'45 segundos':'3 minutos')+extra));if(c&&c.length)return c.map(x=>x.nar).join(' ')}catch(e){console.warn(e)}}
  return (await pacoteIdeia(tit,curto?0.75:3,'','')).rot}
-async function thumbItem(it,MOD){const cv=document.createElement('canvas');const c=canalDe(it.canal),v=it.thumbV!=null?it.thumbV:c&&c.thumb>=0?c.thumb:Math.floor(Math.random()*8);
+function estiloDoTitulo(t){t=(t||'').toLowerCase();return /\bvs\b|versus| x /.test(t)?3:/dia 1|antes|depois|sem .* com|de .* a /.test(t)?6:/\d/.test(t)?5:/\?/.test(t)?2:0}
+async function thumbItem(it,MOD){const cv=document.createElement('canvas');const c=canalDe(it.canal),v=it.thumbV!=null?it.thumbV:it.ref&&it.ref.t?estiloDoTitulo(it.ref.t):c&&c.thumb>=0?c.thumb:Math.floor(Math.random()*8);
  UMBRA.arte.capa(cv,{titulo:(it.seo&&it.seo.thumb)||textoThumb((it.seo&&it.seo.titulo)||it.tema),nicho:nichoArte(MOD.id),variacao:v,personagem:MOD.personagem});
  const b=await UMBRA.arte.png(cv);await IDB.put('t'+it.id,b);if(FILA.urls[it.id])URL.revokeObjectURL(FILA.urls[it.id]);delete FILA.urls[it.id];return v}
 async function produzirItem(id){let it=itemFila(id);if(!it)return;const c=canalDe(it.canal),M=UMBRA.modelos;
  const mid=(c&&c.modelo)||modeloPara(it.tema)||'ese_moletom',MOD=M.PORID[mid]||M.MODELOS[0],pre=UMBRA.extras.PRESETS[MOD.preset]||{},MO=M.opcoes(MOD.id),curto=it.ref&&it.ref.fmt?it.ref.fmt==='shorts':(!c||c.fmt!=='longo');
  mudarItem(id,{st:'produzindo',prog:0.02,etapa:'Escrevendo o roteiro…',erro:''});
- try{let rot=it.serie&&!(cfg().key&&cfg().model)?UMBRA.escritor.roteiro(M.titulo(MOD.id,it.tema),{longo:!curto,minutos:3,semente:it.serie.n*7}):await roteiroPara(MOD.id,it.serie?`${it.tema} (parte ${it.serie.n} de ${it.serie.total})`:it.tema,curto,c&&c.tom,it.ref);
+ try{let rot=it.ref&&it.ref.t&&!it.serie&&!(cfg().key&&cfg().model)?UMBRA.escritor.roteiro(M.titulo(MOD.id,it.tema),{longo:!curto,minutos:it.ref.seg?Math.max(2,Math.round(it.ref.seg/60)):3,alvoSeg:it.ref.seg||0,semente:Date.now()%9973}):it.serie&&!(cfg().key&&cfg().model)?UMBRA.escritor.roteiro(M.titulo(MOD.id,it.tema),{longo:!curto,minutos:3,semente:it.serie.n*7}):await roteiroPara(MOD.id,it.serie?`${it.tema} (parte ${it.serie.n} de ${it.serie.total})`:it.tema,curto,c&&c.tom,it.ref);
   if(it.serie)rot=roteiroSerie(rot,it.serie);
   const r=await UMBRA.gerarVideo({roteiro:rot,formato:curto?'shorts':'longo',estilo:pre.estilo,tema:pre.tema,cenario:MO.cenario||pre.cenario||null,elenco:MO.elenco,legenda:pre.legenda||'pro',vinheta:pre.vinheta,grao:!!pre.grao,serie:pre.serie,cta:true,
    particulas:pre.particulas!==false,semMusica:true,molde:(c&&c.molde)||'neutro',qualidade:(c&&c.q)||QPAD,eleven:c&&c.voz&&CX.el?{chave:CX.el,vozId:c.voz}:null,marca:c?c.nome:(CX.ytCanal||''),cancelado:()=>FILA.cancel},
@@ -2818,6 +2867,39 @@ async function abrirThumbs(id){const it=itemFila(id);if(!it)return;TB.id=id;cons
  for(const b of g.querySelectorAll('button')){await new Promise(r=>requestAnimationFrame(r));try{UMBRA.arte.capa(b.querySelector('canvas'),{titulo:txt,nicho:nichoArte(MOD.id),variacao:+b.dataset.v,personagem:MOD.personagem,escala:0.3})}catch(e){}}}
 $('tb-grid').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b||!TB.id)return;const it=itemFila(TB.id),MOD=UMBRA.modelos.PORID[it.modelo]||UMBRA.modelos.MODELOS[0];it.thumbV=+b.dataset.v;await thumbItem(it,MOD);mudarItem(TB.id,{thumbV:it.thumbV});$('tb').classList.remove('on');toast('✓ Thumb: '+UMBRA.arte.ESTILOS_CAPA[it.thumbV],'ok')};
 $('tb-x').onclick=()=>$('tb').classList.remove('on');
+
+/* ===== INTEGRAÇÕES (ElevenLabs + YouTube) — usa os mesmos testes e o mesmo CX das Configurações ===== */
+async function igConectar(k,campos,bt){Object.entries(campos).forEach(([id,v])=>{const el=$(id);if(el)el.value=v});bt.disabled=true;const txt=bt.textContent;bt.textContent='Conectando…';
+ try{const r=await TESTES[k]();CX['ok_'+k]=r;store.set('cx',CX);try{cxLoad()}catch(e){}toast('✓ '+r,'ok');return r}
+ catch(err){delete CX['ok_'+k];store.set('cx',CX);toast(typeof err==='string'?err:'Sem internet ou serviço fora do ar.','err');return null}
+ finally{bt.disabled=false;bt.textContent=txt;igRender()}}
+$('ig-el-ok').onclick=async()=>{const k=$('ig-el-key').value.trim()||CX.el||'';if(!k){$('ig-el-key').focus();return}if(await igConectar('el',{'el-key':k},$('ig-el-ok'))){GV.vozes=null;igVozes()}};
+$('ig-yt-ok').onclick=()=>igConectar('yt',{'yt-key':$('ig-yt-key').value.trim()||CX.yt||'','yt-canal':$('ig-yt-canal').value.trim()},$('ig-yt-ok'));
+$('ig-yp-ok').onclick=()=>igConectar('yp',{'yp-id':$('ig-yp-id').value.trim(),'yp-sec':$('ig-yp-sec').value.trim(),'yp-ref':$('ig-yp-ref').value.trim()},$('ig-yp-ok')).then(r=>{if(r)igCanal()});
+let igAudio=null;
+async function igVozes(){if(!CX.el)return;const box=$('ig-vozes'),l=$('ig-vl');box.hidden=false;l.innerHTML='<small style="color:var(--mute)">Carregando vozes…</small>';
+ try{const j=await getJ('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':CX.el}});const sel=store.get('vozEl',UMBRA.voz.VOZ_PADRAO);
+  const L=(j.voices||[]).sort((a,b)=>(/pt|portug|brazil/i.test(JSON.stringify(b.labels||{})+b.name)?1:0)-(/pt|portug|brazil/i.test(JSON.stringify(a.labels||{})+a.name)?1:0));
+  l.innerHTML=L.slice(0,40).map(v=>`<div class="ig-v${v.voice_id===sel?' on':''}" data-id="${esc(v.voice_id)}"><button type="button" class="ig-play" data-p="${esc(/^https:\/\//.test(v.preview_url||'')?v.preview_url:'')}" aria-label="Ouvir ${esc(v.name)}">▶</button><span><b>${esc(v.name)}</b><small>${esc([v.labels&&v.labels.gender,v.labels&&v.labels.accent,v.labels&&v.labels.age].filter(Boolean).join(' · ')||v.category||'')}</small></span><button type="button" class="ig-usar">${v.voice_id===sel?'Padrão':'Usar'}</button></div>`).join('')||'<small>Nenhuma voz na conta.</small>'}
+ catch(e){l.innerHTML='<small style="color:var(--bad)">Não consegui listar as vozes.</small>'}}
+$('ig-vl').onclick=e=>{const p=e.target.closest('.ig-play'),u=e.target.closest('.ig-usar'),row=e.target.closest('.ig-v');if(!row)return;
+ if(p){if(igAudio){igAudio.pause();igAudio=null}if(p.dataset.p){igAudio=new Audio(p.dataset.p);igAudio.play().catch(()=>{})}return}
+ if(u){store.set('vozEl',row.dataset.id);GV.vozes=null;$('ig-vl').querySelectorAll('.ig-v').forEach(x=>{x.classList.toggle('on',x===row);x.querySelector('.ig-usar').textContent=x===row?'Padrão':'Usar'});toast('✓ Voz padrão escolhida','ok')}};
+async function igConta(){if(!CX.el)return;try{const j=await getJ('https://api.elevenlabs.io/v1/user/subscription',{headers:{'xi-api-key':CX.el}});const usado=j.character_count||0,lim=j.character_limit||1,pct=Math.min(100,Math.round(usado/lim*100));
+ $('ig-el-conta').hidden=false;$('ig-el-conta').innerHTML=`<div class="ig-ct"><span>Plano <b>${esc(j.tier||'—')}</b></span><span>${nfmt(lim-usado)} caracteres livres</span></div><div class="up-bar"><i style="width:${pct}%"></i></div><small>≈ ${Math.floor((lim-usado)/900)} Shorts narrados neste mês</small>`}catch(e){}}
+async function igCanal(){const box=$('ig-canal');try{let c=null;
+ if(CX.ok_yp){const tok=await ytToken(),r=await webFetch('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true',{headers:{Authorization:'Bearer '+tok}});const j=await r.json();c=(j.items||[])[0]}
+ else if(CX.yt&&CX.ytCanal){const j=await getJ('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&forHandle='+encodeURIComponent(CX.ytCanal)+'&key='+CX.yt);c=(j.items||[])[0]}
+ if(!c){box.hidden=true;return}const th=c.snippet.thumbnails&&(c.snippet.thumbnails.medium||c.snippet.thumbnails.default);
+ box.hidden=false;box.innerHTML=`${th&&/^https:\/\//.test(th.url)?`<img src="${esc(th.url)}" alt="">`:''}<div><b>${esc(c.snippet.title)}</b><small>${nfmt(+c.statistics.subscriberCount||0)} inscritos · ${nfmt(+c.statistics.viewCount||0)} views · ${nfmt(+c.statistics.videoCount||0)} vídeos</small><em>${CX.ok_yp?'✓ Publicação e dados reais ligados':'Só leitura — ligue o passo 2 para publicar'}</em></div>`}catch(e){box.hidden=true}}
+function igRender(){const el=!!CX.ok_el,yt=!!CX.ok_yt,yp=!!CX.ok_yp;
+ $('ig-el-st').textContent=el?'✓ Conectado':'Não conectado';$('ig-el-st').className=el?'ok':'';$('ig-el').classList.toggle('lig',el);
+ $('ig-yt-st').textContent=yp?'✓ Canal conectado (publicação e dados reais)':yt?'✓ Leitura conectada':'Não conectado';$('ig-yt-st').className=yt||yp?'ok':'';$('ig-yt').classList.toggle('lig',yt||yp);
+ $('ig-el-ok').textContent=el?'Reconectar':'Conectar ElevenLabs';$('ig-yp-ok').textContent=yp?'Reconectar canal':'Conectar canal';
+ if(CX.ytCanal&&!$('ig-yt-canal').value)$('ig-yt-canal').value=CX.ytCanal}
+AO_ABRIR.integ=()=>{igRender();if(CX.el){igConta();igVozes()}igCanal()};
+/* Painel: aviso para ligar o canal quando não há dados reais */
+{const f=AO_ABRIR.painel;AO_ABRIR.painel=()=>{f();let a=$('pn-ligar');if(!CX.ok_yp){if(!a){a=document.createElement('button');a.id='pn-ligar';a.type='button';a.className='pn-ligar';a.dataset.go='integ';a.innerHTML='<b>📡 Ligue seu canal</b><span>Veja views, inscritos e receita reais do YouTube aqui. Toque para conectar.</span>';a.onclick=()=>show('integ');$('pn-kpis').before(a)}}else if(a)a.remove()}}
 window.UMBRA_APP={CX,GV,MD,YT,buscarYT,abrirYT,abrirModelo,fecharMd,show};
 }
 </script>

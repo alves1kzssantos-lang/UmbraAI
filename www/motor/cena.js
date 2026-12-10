@@ -69,8 +69,10 @@
     ctx.set_source_rgba(...(traje ? [0, 0, 0] : tema.tinta), traje ? 0.18 : 0.12);
     ctx.save(); ctx.translate(x, chao + 6 * s); ctx.scale(1, 0.18); ctx.arc(0, 0, 70 * s, 0, 2 * PI); ctx.restore(); ctx.fill();
     if (espelho) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
+    U._seguraOn = !!falando;
     if (traje) U.personagem.desenhar(ctx, x, y, s, pose, traje, emocao, espelho ? -olhar : olhar, fala);
     else U.boneco.desenhar(ctx, x, y, s, pose, tema.tinta, emocao, espelho ? -olhar : olhar, fala, 9, tema.papel);
+    U._seguraOn = false;
     ctx.restore();
   }
 
@@ -217,7 +219,9 @@
     if (U.impacto) { const [tx, ty] = U.impacto.tremor(cena, tempo); if (tx || ty) ctx.translate(tx, ty); } // Motor 2: tremor no impacto
     if (U.extras) U.extras.tremor(ctx, cena, tempo, opcoes);
     U._legPro = !!opcoes && opcoes.legenda !== false && (opcoes.legenda === 'pro' || opcoes._pro); U._t = tempo + (cena._inicio || 0);
+    U._segura = cena.segura || null;
     desenharCena(ctx, tema, cena, tempo, W, H, shorts);
+    U._segura = null;
     if (U.extras) U.extras.particulas(ctx, cena, tempo, W, H, opcoes);
     ctx.restore(); ctx.alpha(1);
     if (U.impacto) U.impacto.visual(ctx, cena, tempo, W, H); // Motor 2: clarão e raio junto com o som
