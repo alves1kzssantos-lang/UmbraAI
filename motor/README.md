@@ -9,7 +9,7 @@ Motor em Python que transforma um roteiro em vídeo animado com bonecos palito 2
 - **Voz offline** (`voz.py`): narração neural com Piper, grátis.
 - **Formatos**: longo 1920x1080 e Shorts 1080x1920. **Temas**: papel, umbra, lousa.
 - **Estilo cartoon** (`personagem.py`): cabeça preta brilhante, olhos grandes, roupa e acessório (bandana, boné, chapéu, gorro, óculos). Elenco pronto: herói, amigo, sábio, cientista, aventureira, vilão.
-- **Cenários** (`cenarios.py`): praia/ilha, cidade, cidade zumbi, noite, floresta, neve, deserto, casa, escritório, espaço, com modo noite e HUD "DIA 07 / 100" com barras de fome, sede e energia.
+- **Cenários** (`cenarios.py`): praia/ilha, cidade, cidade zumbi, noite, floresta, neve, deserto, casa, escritório, espaço, fundo do mar, montanha, caverna, céu e escola. Inclui modo noite e HUD "DIA 07 / 100" com barras de fome, sede e energia.
 - **Séries** (`series.py`): plano "Dia 1 ao Dia 100" com 10 fórmulas de gancho, roteiro de cada dia e 3 Shorts por episódio. Português, inglês e espanhol.
 - **Kit do canal** (`kit.py`): sugestões de nome, avatar, banner com área segura e capas com título grande e círculo vermelho.
 - **E-book** (`ebook.py`): guia da série em PDF com a marca UMBRA.

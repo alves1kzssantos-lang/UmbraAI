@@ -121,6 +121,7 @@ INCOMPATIVEIS = {
 OBJETO_PADRAO = {
     "fundo_mar": "peixe", "estadio": "bola", "espaco": "globo", "cidade": "predio",
     "escritorio": "predio", "ceu": "aviao", "escola": "livro", "floresta": "madeira",
+    "caverna": "lampada",
 }
 
 # --- descrições em inglês para gerador de imagem/vídeo (campo "prompt_visual") ---
@@ -128,7 +129,8 @@ CENARIO_DESC = {
     "estadio": "a packed football stadium", "cidade_zumbi": "a ruined city overrun by zombies",
     "fundo_mar": "deep under the ocean, blue water, light rays, bubbles, coral and fish",
     "praia": "a tropical beach with sand and waves", "neve": "a snowy frozen landscape",
-    "deserto": "a vast sandy desert with dunes", "caverna": "a dark cave", "montanha": "a tall rocky mountain",
+    "deserto": "a vast sandy desert with dunes", "caverna": "a dark cave with stalactites and glowing crystals",
+    "montanha": "a tall rocky mountain",
     "floresta": "a dense forest", "espaco": "outer space with stars and planets", "ceu": "the sky above the clouds",
     "escola": "a classroom", "casa": "a cozy home interior", "escritorio": "a modern office",
     "cidade": "a busy city street",
