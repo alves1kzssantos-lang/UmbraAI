@@ -13,6 +13,9 @@
     t -= 2.625 / d; return n * t * t + 0.984375;
   }
   const elastic = t => { t = clamp(t); if (t === 0 || t === 1) return t; return 2 ** (-10 * t) * Math.sin((t * 10 - 0.75) * (2 * Math.PI) / 3) + 1; };
+  const spring = (t, rigidez = 12, amortecimento = 4.5) => 1 - Math.exp(-amortecimento * clamp(t)) * Math.cos(rigidez * clamp(t));
+  const pulse = (tempo, freq = 2.2, amp = 0.06) => 1 + amp * (0.5 + 0.5 * Math.sin(tempo * freq * 2 * Math.PI));
+  const stagger = (i, t_global, atraso = 0.08, dur = 0.45) => clamp((t_global - i * atraso) / dur);
 
   /** Entradas: devolvem [alpha, dx, dy, escala]. */
   function entrada(nome, t, distancia = 140) {
@@ -21,6 +24,7 @@
       case 'slide in': { const k = ease_out(t); return [k, (1 - k) * distancia, 0, 1]; }
       case 'pop in': return [clamp(t * 3), 0, 0, Math.max(0.001, overshoot(t))];
       case 'scale up': return [ease_out(t), 0, 0, 0.8 + 0.2 * ease_out(t)];
+      case 'blur in': { const k = ease_out(t); return [k, 0, 0, 1.08 - 0.08 * k]; }
       case 'bounce': return [clamp(t * 4), 0, -(1 - bounce(t)) * distancia * 2, 1];
       case 'elastic': return [clamp(t * 3), 0, 0, Math.max(0.001, elastic(t))];
       default: return [1, 0, 0, 1];
@@ -28,6 +32,7 @@
   }
   const typewriter = (s, t) => s.slice(0, Math.floor(s.length * clamp(t)));
   const count_up = (v, t) => v * ease_out(t);
+  const text_swap = (words, tempo, intervalo = 1) => words.length ? words[Math.floor(tempo / intervalo) % words.length] : '';
 
   /** Mantém o formato do número original (1889, 3,5 ou 8.000.000). */
   function formatar_numero(v, modelo) {
@@ -43,5 +48,5 @@
     const k = dt / dur;
     return 1 + forca * (1 - ease_out(k)) * Math.min(1, k * 8);
   }
-  U.fx = { clamp, ease_in_out, ease_out, overshoot, bounce, elastic, entrada, typewriter, count_up, formatar_numero, punch_zoom, bar_grow: ease_out };
+  U.fx = { clamp, ease_in_out, ease_out, overshoot, bounce, elastic, spring, pulse, stagger, entrada, typewriter, count_up, text_swap, formatar_numero, punch_zoom, bar_grow: ease_out };
 })(window.UMBRA = window.UMBRA || {});

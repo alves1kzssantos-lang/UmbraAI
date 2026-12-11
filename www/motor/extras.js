@@ -1,6 +1,6 @@
 /**
  * UMBRA Motor 3 — tudo o que foi acrescentado ao motor original:
- *  - 6 cenários novos (montanha, fundo do mar, castelo, laboratório, escola, tempestade);
+ *  - 8 cenários novos (montanha, fundo do mar, caverna, céu, castelo, laboratório, escola, tempestade);
  *  - 9 objetos novos (foguete, coroa, diamante, cofre, carro, avião, cadeado, livro, microfone)
  *    e versões novas, mais detalhadas, do celular e do dinheiro;
  *  - partículas (confete, chuva com relâmpago, faíscas, poeira de luz), vinheta, grão de filme e tremor de câmera;
@@ -107,6 +107,51 @@
     for (let i = 0; i < W; i += 110) { ctx.rectangle(i, H * 0.74, 2, H * 0.26); ctx.set_source_rgba(0, 0, 0, 0.12); ctx.fill(); }
     return H * 0.84;
   }
+  function caverna(ctx, W, H, tempo) {
+    const k = Math.max(W, H) / 1920, chao = H * 0.8;
+    gradV(ctx, 0, 0, W, H, [0.1, 0.09, 0.15], [0.23, 0.16, 0.23]);
+    for (let i = 0, x = -30 * k; x < W; i++) {
+      const w = (65 + (i * 47) % 70) * k, h = (110 + (i * 73) % 155) * k;
+      ctx.move_to(x, 0); ctx.line_to(x + w, 0); ctx.line_to(x + w / 2, h); ctx.close_path();
+      ctx.set_source_rgb(0.22, 0.18, 0.27); ctx.fill(); x += w * 0.85;
+    }
+    ctx.rectangle(0, chao, W, H - chao); ctx.set_source_rgb(0.17, 0.14, 0.21); ctx.fill();
+    for (let i = 0, x = 0; x < W; i++) {
+      const w = (60 + (i * 37) % 60) * k, h = (55 + (i * 53) % 95) * k;
+      ctx.move_to(x, chao); ctx.line_to(x + w, chao); ctx.line_to(x + w / 2, chao - h); ctx.close_path();
+      ctx.set_source_rgb(0.25, 0.2, 0.3); ctx.fill(); x += w + 60 * k;
+    }
+    for (const [xr, yr] of [[0.18, 0.68], [0.76, 0.72], [0.9, 0.61]]) {
+      const x = W * xr, y = H * yr, glow = ctx.radial(x, y, 0, x, y, 110 * k);
+      glow.add_color_stop_rgba(0, 0.35, 0.8, 1, 0.38); glow.add_color_stop_rgba(1, 0.35, 0.8, 1, 0);
+      ctx.arc(x, y, 110 * k, 0, 2 * PI); ctx.set_source(glow); ctx.fill();
+      ctx.move_to(x - 20 * k, chao); ctx.line_to(x, y - 75 * k); ctx.line_to(x + 20 * k, chao); ctx.close_path();
+      ctx.set_source_rgb(0.4, 0.78, 0.94); ctx.fill();
+    }
+    return chao + 15 * k;
+  }
+  function ceu(ctx, W, H, tempo) {
+    const k = Math.max(W, H) / 1920, chao = H * 0.88;
+    gradV(ctx, 0, 0, W, H, [0.24, 0.56, 0.95], [0.78, 0.9, 1]);
+    const sx = W * 0.78, sy = H * 0.16, sr = H * 0.06;
+    ctx.arc(sx, sy, sr, 0, 2 * PI); ctx.set_source_rgb(1, 0.92, 0.65); ctx.fill();
+    for (let i = 0; i < 4; i++) {
+      const x = (W * (0.12 + i * 0.24) + tempo * (12 + i * 5) * k) % (W + 300 * k) - 150 * k;
+      const y = H * (0.18 + (i % 2) * 0.16) + Math.sin(tempo * 0.5 + i) * 8 * k;
+      for (const [dx, dy, r] of [[0, 0, 42], [42, -18, 48], [88, 0, 40], [45, 12, 38]]) {
+        ctx.arc(x + dx * k, y + dy * k, r * k, 0, 2 * PI);
+      }
+      ctx.set_source_rgba(0.98, 0.99, 1, 0.92); ctx.fill();
+    }
+    for (const [y, color] of [[0.83, [0.88, 0.94, 1]], [0.87, [0.97, 0.99, 1]]]) {
+      for (let i = -1; i < W / (110 * k) + 2; i++) {
+        ctx.arc(i * 110 * k + y * 90, H * y, 78 * k, 0, 2 * PI);
+      }
+      ctx.set_source_rgb(...color); ctx.fill();
+    }
+    ctx.rectangle(0, chao, W, H - chao); ctx.set_source_rgb(0.95, 0.98, 1); ctx.fill();
+    return chao;
+  }
   function tempestade(ctx, W, H, tempo, rnd) {
     const f = U.cenarios.CATALOGO.noite(ctx, W, H, tempo, rnd);
     ctx.set_source_rgba(0.05, 0.07, 0.12, 0.45); ctx.paint();
@@ -120,8 +165,8 @@
     }
     return f;
   }
-  Object.assign(U.cenarios.CATALOGO, { montanha, fundo_mar, castelo, laboratorio, escola, tempestade });
-  Object.assign(U.cenarios.NOMES, { montanha: 'Montanha', fundo_mar: 'Fundo do mar', castelo: 'Castelo medieval', laboratorio: 'Laboratório', escola: 'Escola', tempestade: 'Tempestade' });
+  Object.assign(U.cenarios.CATALOGO, { montanha, fundo_mar, caverna, ceu, castelo, laboratorio, escola, tempestade });
+  Object.assign(U.cenarios.NOMES, { montanha: 'Montanha', fundo_mar: 'Fundo do mar', caverna: 'Caverna', ceu: 'Céu', castelo: 'Castelo medieval', laboratorio: 'Laboratório', escola: 'Escola', tempestade: 'Tempestade' });
 
   // ======================= OBJETOS NOVOS E MELHORADOS =======================
   const contorno = (ctx, tema, cor) => { ctx.set_source_rgb(...cor); ctx.fill_preserve(); ctx.set_source_rgb(...tema.tinta); ctx.stroke(); };
@@ -264,6 +309,8 @@
   U.cerebro.CENARIOS.unshift(
     [/tempestade|furacao|trovao|relampago|tornado/, 'tempestade'],
     [/fundo do mar|submarin|mergulh|tubarao|abismo|titanic/, 'fundo_mar'],
+    [/caverna|gruta|tunel subterraneo/, 'caverna'],
+    [/ceu|nuvens|voando|acima das nuvens/, 'ceu'],
     [/montanha|everest|escalad|alpinis|cordilheira/, 'montanha'],
     [/castelo|medieval|cavaleiro|reino|\brei\b|rainha|imperio/, 'castelo'],
     [/laborat|cientista|experimento|quimic|virus|vacina/, 'laboratorio'],

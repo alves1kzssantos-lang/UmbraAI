@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import umbra_motor  # noqa: E402
-from umbra_motor import narracao, voz  # noqa: E402
+from umbra_motor import cenarios, cerebro, narracao, voz  # noqa: E402
 
 PESADOS = {"render", "html_render", "thumb", "kit", "fabrica", "canal", "ebook", "__main__"}  # precisam de cairo/ffmpeg
 
@@ -43,3 +43,23 @@ def test_escolha_de_voz_respeita_provedor(monkeypatch):
     assert voz.kokoro_disponivel() is False
     m = voz.achar_modelo()
     assert m is None or not str(m).startswith("kokoro:")
+
+
+def test_todos_cenarios_detectados_tem_renderizador():
+    import cairo
+
+    assert cerebro.CENARIOS_VALIDOS <= cenarios.CATALOGO.keys()
+    exemplos = {
+        "fundo_mar": "Os peixes nadam no fundo do mar.",
+        "montanha": "A equipe começa a escalada da montanha.",
+        "caverna": "Entramos numa caverna escura.",
+        "ceu": "O avião sobe acima das nuvens no céu.",
+        "escola": "O professor começa a aula na escola.",
+    }
+    for nome, frase in exemplos.items():
+        assert cerebro.detectar_cenario(frase) == nome
+        desenhar = cenarios.CATALOGO[nome]
+        for width, height in ((320, 240), (180, 320)):
+            surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)
+            chao = desenhar(cairo.Context(surface), width, height, 1.25, None)
+            assert 0 < chao <= height
