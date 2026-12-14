@@ -1129,6 +1129,10 @@ main::before{background:radial-gradient(closest-side,rgba(124,58,237,.1),transpa
   <button data-v="estudio"><svg><use href="#i-video"/></svg><span class="lbl">Estúdio</span></button>
   <button data-v="templates"><svg><use href="#i-grid"/></svg><span class="lbl">Modelos animados</span></button>
   <button data-v="projects"><svg><use href="#i-folder"/></svg><span class="lbl">Meus projetos</span></button>
+  <div class="grp">Studio novo</div>
+  <button type="button" data-studio="virais"><svg><use href="#i-star"/></svg><span class="lbl">Vídeos virais</span></button>
+  <button type="button" data-studio="drone"><svg><use href="#i-home"/></svg><span class="lbl">Imóvel estilo drone</span></button>
+  <button type="button" data-studio="editor"><svg><use href="#i-video"/></svg><span class="lbl">Editor profissional</span></button>
   <div class="grp">Ideias</div>
   <button data-v="cacar"><svg><use href="#i-alvo"/></svg><span class="lbl">Caçar ideias</span></button>
   <button data-v="youtube"><svg><use href="#i-yt"/></svg><span class="lbl">YouTube</span></button>
@@ -1170,6 +1174,9 @@ main::before{background:radial-gradient(closest-side,rgba(124,58,237,.1),transpa
   <div class="qc-bar"><div class="qc-fmt" id="qc-fmt"><button type="button" data-d="45 segundos" class="on">Shorts</button><button type="button" data-d="3 min">Longo</button></div><button class="qc-go" id="qc-go">Criar vídeo <span>→</span></button></div>
  </form>
  <div class="atalhos">
+  <button type="button" data-studio="virais"><i style="--c:#a78bfa"><svg><use href="#i-star"/></svg></i><b>Vídeos virais</b><small>Mentalista, roleta e mais</small></button>
+  <button type="button" data-studio="drone"><i style="--c:#fbbf24"><svg><use href="#i-home"/></svg></i><b>Imóvel drone</b><small>Foto vira voo em 3D</small></button>
+  <button type="button" data-studio="editor"><i style="--c:#38bdf8"><svg><use href="#i-video"/></svg></i><b>Editor</b><small>Cortes, textos e música</small></button>
   <button data-go="cacar"><i style="--c:#5eead4"><svg><use href="#i-alvo"/></svg></i><b>Caçar ideias</b><small>Outliers do YouTube</small></button>
   <button data-go="canais"><i style="--c:#a78bfa"><svg><use href="#i-tv"/></svg></i><b>Canais</b><small>Molde de cada canal</small></button>
   <button data-go="upload"><i style="--c:#fb7185"><svg><use href="#i-up"/></svg></i><b>Upload</b><small>Produzir e postar</small></button>
@@ -1645,6 +1652,7 @@ function show(v){V.forEach(k=>$('v-'+k).hidden=k!==v);
  store.set('v',v);}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+document.querySelectorAll('[data-studio]').forEach(b=>b.onclick=()=>{location.href='studio.html#'+b.dataset.studio});
 const openMenu=()=>{if(matchMedia('(max-width:760px)').matches)$('app').classList.toggle('open')};
 $('brand').onclick=openMenu;$('topo-menu').onclick=openMenu;$('tab-mais').onclick=()=>$('app').classList.toggle('open');$('tog').onclick=openMenu;$('scrim').onclick=()=>$('app').classList.remove('open');
 const hr=new Date().getHours();document.querySelector('#v-home h1').textContent=hr<12?'Bom dia.':hr<18?'Boa tarde.':'Boa noite.';

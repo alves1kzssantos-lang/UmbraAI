@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>UMBRA Studio de Vídeo</title>
+<meta name="claude:search" content="Estúdio de vídeo da UMBRA AI, todo em preto com roxo. Cria vídeos virais prontos (mentalista, roleta de terror, portas, quiz), transforma a foto de um imóvel em vídeo estilo drone e tem um editor com linha do tempo, cortes, textos, legendas, música, transições e filtros. Parece um app de edição de celular como CapCut.">
+<link rel="stylesheet" href="studio/studio.css">
+</head>
+<body>
+<header class="topo">
+ <a class="volta" href="index.html" aria-label="Voltar para a UMBRA">
+  <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><defs><linearGradient id="lua" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><circle cx="16" cy="16" r="12" fill="url(#lua)"/><circle cx="21" cy="12" r="10" fill="#000"/></svg>
+  <b>umbra</b><small>Studio</small>
+ </a>
+ <button class="ic" id="bt-cfg" type="button" aria-label="Voz e qualidade"><svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+</header>
+
+<main>
+ <section class="aba" id="t-virais"></section>
+ <section class="aba" id="t-drone" hidden></section>
+ <section class="aba" id="t-editor" hidden></section>
+ <section class="aba" id="t-meus" hidden></section>
+</main>
+
+<nav class="tabs" id="tabs" aria-label="Seções">
+ <button type="button" data-t="virais" class="on"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>Virais</button>
+ <button type="button" data-t="drone"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Imóvel</button>
+ <button type="button" data-t="editor"><svg viewBox="0 0 24 24"><path d="M6 3v18M18 3v18M3 8h6M15 8h6M3 16h6M15 16h6"/></svg>Editor</button>
+ <button type="button" data-t="meus"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3V9Z"/></svg>Meus vídeos</button>
+</nav>
+
+<div class="folha" id="cfg" hidden>
+ <div class="folha-in">
+  <div class="folha-topo"><b>Voz e qualidade</b><button class="ic" type="button" data-fechar aria-label="Fechar">✕</button></div>
+  <label>Narração</label>
+  <div class="seg" id="cfg-voz">
+   <button type="button" data-v="auto">Automática</button><button type="button" data-v="eleven">ElevenLabs</button><button type="button" data-v="gratis">Voz grátis</button><button type="button" data-v="nenhuma">Sem voz</button>
+  </div>
+  <p class="muted" id="cfg-voz-nota"></p>
+  <label for="cfg-vozid">Voz da ElevenLabs</label>
+  <select id="cfg-vozid"><option value="pNInz6obpgDQGcFmaJgB">Adam (padrão)</option></select>
+  <label>Qualidade do vídeo</label>
+  <div class="seg" id="cfg-q"><button type="button" data-v="1080-60">1080p 60fps</button><button type="button" data-v="1080-30">1080p 30fps</button><button type="button" data-v="720-30">720p rápido</button></div>
+  <p class="muted">A chave da ElevenLabs é a sua, colocada em ElevenLabs e YouTube no app. Ela fica só neste celular.</p>
+ </div>
+</div>
+
+<div class="gerando" id="ger" hidden>
+ <div class="ger-in">
+  <div class="ger-orb"><i></i><i></i><i></i></div>
+  <b id="ger-t">Gerando</b>
+  <p id="ger-e">Preparando</p>
+  <div class="ger-bar"><i id="ger-b"></i></div>
+  <button type="button" class="btn" id="ger-x">Cancelar</button>
+ </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="lib/mp4-muxer.js"></script>
+<script src="motor/exportar.js"></script>
+<script src="studio/base.js"></script>
+<script src="studio/virais.js"></script>
+<script src="studio/drone.js"></script>
+<script src="studio/editor.js"></script>
+<script src="studio/app.js"></script>
+</body>
+</html>

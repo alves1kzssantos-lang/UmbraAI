@@ -49,7 +49,7 @@
     for (let i = 0; i < o.quadros; i++) {
       if (erro) throw erro;
       if (o.cancelado && o.cancelado()) { ve.close(); throw new Error('cancelado'); }
-      o.desenhar(i);
+      const pr = o.desenhar(i); if (pr && pr.then) await pr;
       const f = new VideoFrame(canvas, { timestamp: Math.round(i * passo), duration: Math.round(passo) });
       ve.encode(f, { keyFrame: i % (fps * 2) === 0 });
       f.close();
