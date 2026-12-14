@@ -14,15 +14,36 @@
     { gancho: 'Duvido você não cair nessa.', passos: ['Pense numa verdura.', 'Agora pense num número de um a cinco.', 'Fala o número em voz alta, rápido.'], revela: 'Cenoura e o número três. Acertei?', grande: 'CENOURA', sub: 'e o número 3' },
   ];
   const MONSTROS = {
-    palhaco: { nome: 'Palhaço', cor: '#ef4444', hist: [['O palhaço sorri no fim do corredor.', 'Você ouve uma risada baixinha atrás da porta.', 'As luzes da casa começam a piscar.', 'Os passos dele estão cada vez mais perto.', 'Ele já sabe onde você está.'], ['Um balão vermelho aparece na sua janela.', 'Ninguém da sua rua comprou aquele balão.', 'Uma música de circo começa a tocar sozinha.', 'Ele está subindo a escada agora.', 'Não olhe para trás.']] },
-    boneca: { nome: 'Boneca', cor: '#f472b6', hist: [['A boneca estava na estante quando você dormiu.', 'Quando você acordou, ela estava na sua cama.', 'Os olhos dela seguem você pelo quarto.', 'À meia-noite ela pisca pela primeira vez.', 'E agora ela quer brincar.'], ['Alguém deixou uma boneca na sua porta.', 'Ela tem o seu nome bordado no vestido.', 'Você jogou ela no lixo.', 'Mas hoje cedo ela estava de volta no sofá.', 'Sorrindo para você.']] },
-    lobisomem: { nome: 'Lobisomem', cor: '#a16207', hist: [['A lua cheia apareceu mais cedo hoje.', 'Os cachorros da rua pararam de latir.', 'Algo arranha a parede de fora da casa.', 'Você ouve um uivo bem embaixo da sua janela.', 'Ele sentiu o seu cheiro.']] },
-    vampiro: { nome: 'Vampiro', cor: '#b91c1c', hist: [['Um homem pálido bate na sua porta à meia-noite.', 'Ele pede para entrar, bem educado.', 'Você percebe que ele não aparece no espelho.', 'Você falou que sim sem pensar.', 'Agora ele está na sua sala.']] },
-    zumbi: { nome: 'Zumbi', cor: '#65a30d', hist: [['O rádio avisa: fiquem dentro de casa.', 'Lá fora, alguém anda torto pela calçada.', 'Ele para e vira a cabeça na sua direção.', 'Depois dele vêm outros dez.', 'E a sua porta não tem tranca.']] },
-    fantasma: { nome: 'Fantasma', cor: '#93c5fd', hist: [['A temperatura do quarto caiu de repente.', 'A sua respiração vira fumaça.', 'Uma voz sussurra o seu nome no escuro.', 'A porta do armário abre sozinha.', 'Tem alguém olhando de dentro dele.']] },
-    sombra: { nome: 'Homem-sombra', cor: '#7c3aed', hist: [['Você acorda às três da manhã e não consegue se mexer.', 'No canto do quarto tem uma sombra alta.', 'Ela não tem rosto, só dois olhos brilhando.', 'A cada piscada ela chega mais perto.', 'Ela está do lado da sua cama.']] },
-    mumia: { nome: 'Múmia', cor: '#d6d3d1', hist: [['O museu fechou e você ficou lá dentro.', 'Um sarcófago antigo começou a tremer.', 'A tampa de pedra caiu no chão.', 'Uma mão enrolada em faixas saiu lá de dentro.', 'E agora ela está procurando você.']] },
+    palhaco: { g: 'o', nome: 'Palhaço', cor: '#ef4444', hist: [['O palhaço sorri no fim do corredor.', 'Você ouve uma risada baixinha atrás da porta.', 'As luzes da casa começam a piscar.', 'Os passos dele estão cada vez mais perto.', 'Ele já sabe onde você está.'], ['Um balão vermelho aparece na sua janela.', 'Ninguém da sua rua comprou aquele balão.', 'Uma música de circo começa a tocar sozinha.', 'Ele está subindo a escada agora.', 'Não olhe para trás.']] },
+    boneca: { g: 'a', nome: 'Boneca', cor: '#f472b6', hist: [['A boneca estava na estante quando você dormiu.', 'Quando você acordou, ela estava na sua cama.', 'Os olhos dela seguem você pelo quarto.', 'À meia-noite ela pisca pela primeira vez.', 'E agora ela quer brincar.'], ['Alguém deixou uma boneca na sua porta.', 'Ela tem o seu nome bordado no vestido.', 'Você jogou ela no lixo.', 'Mas hoje cedo ela estava de volta no sofá.', 'Sorrindo para você.']] },
+    lobisomem: { g: 'o', nome: 'Lobisomem', cor: '#a16207', hist: [['A lua cheia apareceu mais cedo hoje.', 'Os cachorros da rua pararam de latir.', 'Algo arranha a parede de fora da casa.', 'Você ouve um uivo bem embaixo da sua janela.', 'Ele sentiu o seu cheiro.']] },
+    vampiro: { g: 'o', nome: 'Vampiro', cor: '#b91c1c', hist: [['Um homem pálido bate na sua porta à meia-noite.', 'Ele pede para entrar, bem educado.', 'Você percebe que ele não aparece no espelho.', 'Você falou que sim sem pensar.', 'Agora ele está na sua sala.']] },
+    zumbi: { g: 'o', nome: 'Zumbi', cor: '#65a30d', hist: [['O rádio avisa: fiquem dentro de casa.', 'Lá fora, alguém anda torto pela calçada.', 'Ele para e vira a cabeça na sua direção.', 'Depois dele vêm outros dez.', 'E a sua porta não tem tranca.']] },
+    fantasma: { g: 'o', nome: 'Fantasma', cor: '#93c5fd', hist: [['A temperatura do quarto caiu de repente.', 'A sua respiração vira fumaça.', 'Uma voz sussurra o seu nome no escuro.', 'A porta do armário abre sozinha.', 'Tem alguém olhando de dentro dele.']] },
+    sombra: { g: 'o', nome: 'Homem-sombra', cor: '#7c3aed', hist: [['Você acorda às três da manhã e não consegue se mexer.', 'No canto do quarto tem uma sombra alta.', 'Ela não tem rosto, só dois olhos brilhando.', 'A cada piscada ela chega mais perto.', 'Ela está do lado da sua cama.']] },
+    mumia: { g: 'a', nome: 'Múmia', cor: '#d6d3d1', hist: [['O museu fechou e você ficou lá dentro.', 'Um sarcófago antigo começou a tremer.', 'A tampa de pedra caiu no chão.', 'Uma mão enrolada em faixas saiu lá de dentro.', 'E agora ela está procurando você.']] },
+    mascarado: { g: 'o', nome: 'Mascarado do Lago', cor: '#e5e7eb', hist: [['O acampamento à beira do lago estava vazio.', 'Na água parada, uma máscara de madeira boiava.', 'Atrás das árvores, um galho estalou.', 'A lanterna piscou e apagou.', 'Ele saiu do lago e veio andando devagar.']] },
+    sorriso: { g: 'a', nome: 'Menina do Sorriso', cor: '#fda4af', hist: [['Chegou uma mensagem de um número sem nome.', 'Era só uma foto: uma menina sorrindo demais.', 'Você apagou. A foto voltou.', 'Agora o sorriso dela está maior.', 'E a última foto foi tirada da sua janela.']] },
+    espantalho: { g: 'o', nome: 'Espantalho', cor: '#f59e0b', hist: [['Na fazenda do seu avô tem um espantalho velho.', 'Hoje ele estava virado para a casa.', 'De noite, o milharal começou a balançar sem vento.', 'O poste do espantalho amanheceu vazio.', 'Tem palha no corredor da sua casa.']] },
   };
+  /* personagens que o usuário adiciona (nome + imagem), guardados neste celular */
+  const MEUS_K = 'umbra-roleta-meus', ROLETA_K = 'umbra-roleta-cfg';
+  const lerJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  let MEUS = lerJ(MEUS_K, []); const IMGS = {};
+  const roletaCfg = () => lerJ(ROLETA_K, { so: false, menino: true });
+  function guardarMeus() { try { localStorage.setItem(MEUS_K, JSON.stringify(MEUS)); return true; } catch (e) { US.app.toast('Sem espaço para guardar mais personagens.', true); return false; } }
+  /** dados de um personagem da roleta: dos que vêm no app ou dos do usuário (id começa com u:) */
+  function info(id) {
+    if (String(id).startsWith('u:')) { const p = MEUS.find(x => 'u:' + x.id === id); return p ? { g: p.g || 'o', nome: p.nome, cor: '#ef4444', hist: p.hist && p.hist.length ? [p.hist] : [], meu: p } : { ...MONSTROS.sombra }; }
+    return MONSTROS[id] || MONSTROS.sombra;
+  }
+  function imagemDe(p) { if (!IMGS[p.id]) { const im = new Image(); im.src = p.img; IMGS[p.id] = im; } return IMGS[p.id]; }
+  const art = M => (M.g === 'a' ? 'a' : 'o');
+  const MENINOS = ['Pedrinho', 'Chico', 'Joãozinho', 'Lucas', 'Davi'];
+  function historiaMenino(r, M) {
+    const n = US.pick(r, MENINOS), q = `${art(M)} ${M.nome}`;
+    return [`O ${n} estava sozinho em casa naquela noite.`, `No jornal, avisaram que ${q} foi vist${art(M)} no bairro.`, 'De repente, a luz do corredor apagou.', 'Alguém bateu três vezes na porta.', `O ${n} olhou pelo olho mágico. Era ${q}.`];
+  }
   const PORTAS = [
     { gancho: 'Escolha uma porta e veja o seu destino.', abre: ['Porta um: um baú cheio de ouro. Você ficou rico.', 'Porta dois: um leão com fome. Boa sorte.', 'Porta três: uma passagem para qualquer país do mundo, de graça.'], cores: ['#fbbf24', '#ef4444', '#38bdf8'], icones: ['ouro', 'leao', 'aviao'] },
     { gancho: 'Só uma dessas portas te salva.', abre: ['Porta um: um quarto cheio de aranhas.', 'Porta dois: a saída. Você está livre.', 'Porta três: um quarto que enche de água.'], cores: ['#a3e635', '#34d399', '#3b82f6'], icones: ['aranha', 'saida', 'agua'] },
@@ -81,9 +102,11 @@
     {
       id: 'roleta', nome: 'Roleta de terror', desc: 'Gira, sorteia um monstro e conta a história', cor: '#ef4444', legenda: 'tremor',
       roteiro(r) {
-        const ids = US.embaralhar(r, Object.keys(MONSTROS)).slice(0, 8), alvo = ids[Math.floor(r() * ids.length)], M = MONSTROS[alvo], hist = US.pick(r, M.hist);
+        const cfg = roletaCfg(), meus = MEUS.map(p => 'u:' + p.id), so = cfg.so && meus.length >= 2;
+        const ids = US.embaralhar(r, (so ? US.embaralhar(r, meus) : [...US.embaralhar(r, meus).slice(0, 4), ...US.embaralhar(r, Object.keys(MONSTROS))]).slice(0, 8));
+        const alvo = ids[Math.floor(r() * ids.length)], M = info(alvo), hist = !M.hist.length || (cfg.menino !== false && r() < 0.5) ? historiaMenino(r, M) : US.pick(r, M.hist);
         const segs = [seg('Gire a roleta do terror. O monstro que sair vai atrás de você hoje.', 'roleta0', { pausa: 0.2 }), seg('', 'gira', { pausa: 5.2, sons: [{ nome: 'whoosh', em: 0 }] }),
-          seg(`Você tirou o ${M.nome}.`, 'saiu', { pausa: 0.5, sons: [{ nome: 'boom', em: 0 }, { nome: 'grito', em: 0.15 }] })];
+          seg(`Você tirou ${art(M)} ${M.nome}.`, 'saiu', { pausa: 0.5, sons: [{ nome: 'boom', em: 0 }, { nome: 'grito', em: 0.15 }] })];
         hist.forEach((h, i) => segs.push(seg(h, 'historia', { k: i, total: hist.length, pausa: 0.5, sons: i === 0 ? [{ nome: 'drone', em: 0 }] : [{ nome: i % 2 ? 'passos' : 'coracao', em: 0 }] })));
         segs.push(seg('', 'susto', { pausa: 1.2, sons: [{ nome: 'grito', em: 0 }, { nome: 'boom', em: 0 }] }));
         segs.push(seg('Qual monstro saiu para você? Comenta e gira de novo.', 'fim', { pausa: 1.2 }));
@@ -160,7 +183,8 @@
 
   /* monstro estilizado (silhueta + olhos) */
   function monstro(ctx, id, x, y, tam, brilho = 1, t = 0) {
-    const M = MONSTROS[id] || MONSTROS.sombra; ctx.save(); ctx.translate(x, y); const s = tam / 100;
+    const M = info(id); if (M.meu) return desenharMeu(ctx, M, x, y, tam, brilho, t);
+    ctx.save(); ctx.translate(x, y); const s = tam / 100;
     ctx.scale(s, s); ctx.fillStyle = '#050507'; ctx.strokeStyle = M.cor; ctx.lineWidth = 3;
     ctx.shadowColor = M.cor; ctx.shadowBlur = 25 * brilho;
     ctx.beginPath();
@@ -170,15 +194,29 @@
     else if (id === 'fantasma') { ctx.moveTo(-45, 60); ctx.lineTo(-45, -10); ctx.arc(0, -10, 45, Math.PI, 0); ctx.lineTo(45, 60); for (let i = 0; i < 4; i++) ctx.quadraticCurveTo(45 - i * 22.5 - 11, 60 + (i % 2 ? -14 : 14) + Math.sin(t * 4 + i) * 5, 45 - (i + 1) * 22.5, 60); ctx.closePath(); }
     else if (id === 'mumia') { ctx.ellipse(0, -5, 40, 52, 0, 0, TAU); }
     else if (id === 'boneca') { ctx.arc(0, -15, 40, 0, TAU); ctx.moveTo(-40, -25); ctx.quadraticCurveTo(-65, 30, -40, 55); ctx.moveTo(40, -25); ctx.quadraticCurveTo(65, 30, 40, 55); }
+    else if (id === 'mascarado') { ctx.ellipse(0, -5, 40, 56, 0, 0, TAU); }
+    else if (id === 'sorriso') { ctx.arc(0, -20, 36, 0, TAU); ctx.moveTo(-36, -20); ctx.lineTo(-48, 70); ctx.lineTo(48, 70); ctx.lineTo(36, -20); }
+    else if (id === 'espantalho') { ctx.moveTo(-50, -45); ctx.lineTo(0, -95); ctx.lineTo(50, -45); ctx.closePath(); ctx.moveTo(32, -10); ctx.arc(0, -10, 32, 0, TAU); ctx.moveTo(-75, 20); ctx.lineTo(75, 20); ctx.lineTo(75, 32); ctx.lineTo(-75, 32); ctx.closePath(); }
     else if (id === 'zumbi') { ctx.moveTo(-40, 50); ctx.lineTo(-44, -30); ctx.quadraticCurveTo(-10, -70, 30, -50); ctx.lineTo(46, -10); ctx.lineTo(38, 50); ctx.closePath(); }
     else { ctx.ellipse(0, 0, 38, 62, 0, 0, TAU); }
     ctx.fill(); ctx.stroke();
+    if (id === 'mascarado') { ctx.fillStyle = M.cor; ctx.shadowBlur = 0; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.ellipse(0, -5, 34, 50, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = '#050507'; for (const [dx, dy] of [[-18, 8], [18, 8], [0, 22], [-10, 32], [10, 32], [0, -38]]) { ctx.beginPath(); ctx.arc(dx, dy, 3, 0, TAU); ctx.fill(); } }
+    if (id === 'sorriso') { ctx.strokeStyle = M.cor; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -16, 24, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); }
     if (id === 'mumia') { ctx.lineWidth = 2; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(-40, i * 14); ctx.lineTo(40, i * 14 + 8); ctx.stroke(); } }
     const pisca = (Math.sin(t * 1.7) > 0.96) ? 0.15 : 1, olho = id === 'boneca' ? '#e0f2fe' : id === 'fantasma' ? '#0b1220' : M.cor;
     ctx.shadowBlur = 30 * brilho; ctx.fillStyle = id === 'fantasma' ? '#0b1220' : olho;
     for (const dx of [-15, 15]) { ctx.beginPath(); ctx.ellipse(dx, -18, id === 'boneca' ? 10 : 8, (id === 'boneca' ? 10 : 6) * pisca, 0, 0, TAU); ctx.fill(); }
     if (id === 'palhaco' || id === 'vampiro' || id === 'lobisomem') { ctx.strokeStyle = M.cor; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 8, 20, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); if (id !== 'palhaco') { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-8, 26); ctx.lineTo(-4, 36); ctx.lineTo(0, 26); ctx.moveTo(8, 26); ctx.lineTo(4, 36); ctx.lineTo(0, 26); ctx.fill(); } }
     ctx.restore();
+  }
+  /** personagem do usuário: a foto num círculo com brilho vermelho */
+  function desenharMeu(ctx, M, x, y, tam, brilho, t) {
+    const r = tam * 0.5, im = imagemDe(M.meu); ctx.save(); ctx.translate(x, y);
+    ctx.shadowColor = M.cor; ctx.shadowBlur = 25 * brilho * tam / 100; ctx.fillStyle = '#050507'; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.94, 0, TAU); ctx.clip();
+    if (im && im.complete && im.naturalWidth) { const k = Math.max(r * 2 / im.naturalWidth, r * 2 / im.naturalHeight); ctx.filter = 'contrast(1.15) saturate(.85)'; ctx.drawImage(im, -im.naturalWidth * k / 2, -im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k); ctx.filter = 'none'; }
+    const v = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(60,0,0,.65)'); ctx.fillStyle = v; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore();
+    ctx.strokeStyle = M.cor; ctx.lineWidth = Math.max(2, r * 0.06) * (0.8 + 0.2 * Math.sin(t * 3)); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); ctx.restore();
   }
   function bolaCristal(ctx, x, y, raio, t, cor) {
     ctx.save(); const g = ctx.createRadialGradient(x - raio * 0.3, y - raio * 0.35, raio * 0.1, x, y, raio); g.addColorStop(0, '#fff'); g.addColorStop(0.25, cor); g.addColorStop(1, '#0b0620'); ctx.fillStyle = g; ctx.shadowColor = cor; ctx.shadowBlur = raio * 0.6; ctx.beginPath(); ctx.arc(x, y, raio, 0, TAU); ctx.fill();
@@ -195,7 +233,7 @@
       ctx.save(); ctx.rotate(i * fatia); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, raio, -fatia / 2, fatia / 2); ctx.closePath();
       ctx.fillStyle = i % 2 ? '#150307' : '#2a0a0e'; ctx.fill(); ctx.strokeStyle = 'rgba(239,68,68,.55)'; ctx.lineWidth = raio * 0.012; ctx.stroke();
       ctx.translate(raio * 0.64, 0); ctx.rotate(Math.PI / 2); monstro(ctx, id, 0, 0, raio * 0.36, 0.7, t + i);
-      ctx.fillStyle = '#fee2e2'; ctx.font = `700 ${raio * 0.075}px Inter, system-ui`; ctx.textAlign = 'center'; ctx.fillText(MONSTROS[id].nome.toUpperCase(), 0, raio * 0.3);
+      ctx.fillStyle = '#fee2e2'; ctx.font = `700 ${raio * 0.075}px Inter, system-ui`; ctx.textAlign = 'center'; ctx.fillText(info(id).nome.toUpperCase().slice(0, 18), 0, raio * 0.3);
       ctx.restore();
     });
     ctx.restore();
@@ -256,7 +294,7 @@
         const cy = H * (vert ? 0.42 : 0.5), raio = Math.min(W, H) * (vert ? 0.38 : 0.36);
         roda(ctx, W / 2, cy, raio, ids, (s.cena === 'roleta0' ? Math.sin(t) * 0.05 - Math.PI / 2 : kg * final), t);
         if (s.cena === 'roleta0') titulo(ctx, W, H, 'Roleta do terror', H * (vert ? 0.1 : 0.08), 96 * k, '#fecaca', P(lt, 0, 0.4));
-        if (s.cena === 'saiu') { ctx.fillStyle = `rgba(0,0,0,${0.7 * P(lt, 0, 0.3)})`; ctx.fillRect(0, 0, W, H); monstro(ctx, pl.R.alvo, W / 2, cy, raio * (0.9 + 0.3 * E.back(P(lt, 0, 0.5))), 1.4, t); titulo(ctx, W, H, MONSTROS[pl.R.alvo].nome, H * (vert ? 0.14 : 0.1), 120 * k, MONSTROS[pl.R.alvo].cor, P(lt, 0, 0.3)); }
+        if (s.cena === 'saiu') { ctx.fillStyle = `rgba(0,0,0,${0.7 * P(lt, 0, 0.3)})`; ctx.fillRect(0, 0, W, H); monstro(ctx, pl.R.alvo, W / 2, cy, raio * (0.9 + 0.3 * E.back(P(lt, 0, 0.5))), 1.4, t); titulo(ctx, W, H, info(pl.R.alvo).nome, H * (vert ? 0.14 : 0.1), 120 * k, info(pl.R.alvo).cor, P(lt, 0, 0.3)); }
       } else {
         // história: o monstro vem chegando
         const hs = pl.R.segs.filter(x => x.cena === 'historia'), h0 = hs[0], hf = hs[hs.length - 1], kk = s.cena === 'historia' ? P(t, h0.ini, hf.fim) : 1;
@@ -267,7 +305,7 @@
         const sc = s.cena === 'susto' ? 3.5 + E.out(P(lt, 0, 0.25)) * 2 : 0.25 + 1.6 * E.in(kk);
         if (s.cena === 'susto') { sx = (Math.random() - 0.5) * 40 * k; sy = (Math.random() - 0.5) * 40 * k; ctx.translate(sx, sy); }
         ctx.globalAlpha = flick; monstro(ctx, pl.R.alvo, W / 2 + Math.sin(t * 1.3) * 20 * k, H * (0.5 + 0.08 * kk), Math.min(W, H) * 0.32 * sc, 1 + kk, t); ctx.globalAlpha = 1;
-        if (s.cena === 'historia') { ctx.fillStyle = '#fca5a5'; ctx.font = `700 ${30 * k}px Inter`; ctx.textAlign = 'center'; ctx.fillText(`${MONSTROS[pl.R.alvo].nome.toUpperCase()} · ${Math.max(1, Math.round((1 - kk) * 50))} METROS DE VOCÊ`, W / 2, H * 0.12); }
+        if (s.cena === 'historia') { ctx.fillStyle = '#fca5a5'; ctx.font = `700 ${30 * k}px Inter`; ctx.textAlign = 'center'; ctx.fillText(`${info(pl.R.alvo).nome.toUpperCase()} · ${Math.max(1, Math.round((1 - kk) * 50))} METROS DE VOCÊ`, W / 2, H * 0.12); }
         if (s.cena === 'fim') titulo(ctx, W, H, 'Gire de novo', H * 0.2, 110 * k, '#fecaca', P(lt, 0, 0.3));
       }
     } else if (m.id === 'portas') {
@@ -339,6 +377,7 @@
           <div class="linha" style="justify-content:center;margin-top:10px"><button class="btn peq" type="button" id="vi-sort">Sortear outro roteiro</button><button class="btn peq" type="button" id="vi-play">Pausar</button></div></div>
         <div class="card">
           <label>Roteiro</label><ol class="vi-rot" id="vi-rot"></ol>
+          <div id="vi-roleta" hidden></div>
           <label>Estilo da legenda</label><div class="chips" id="vi-leg">${US.legendas.ESTILOS.map(e => `<button type="button" data-l="${e.id}">${e.nome}</button>`).join('')}</div>
           <label>Formato</label><div class="seg" id="vi-fmt"><button type="button" data-f="vertical" class="on">Shorts 9:16</button><button type="button" data-f="horizontal">Longo 16:9</button></div>
           <label for="vi-marca">Seu @ no canto (opcional)</label><input id="vi-marca" placeholder="@seucanal" autocapitalize="none">
@@ -346,7 +385,7 @@
           <button class="btn pri cheio" type="button" id="vi-go" style="margin-top:8px">Gerar vídeo</button>
         </div>
       </div>`;
-    const st = document.createElement('style'); st.textContent = '.vi-grade{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.vi-rot{margin:0;padding-left:20px;color:#d1d1d6;font-size:14px;max-height:220px;overflow:auto}.vi-rot li{margin:3px 0}.vi-rot li.p{color:var(--mute);font-style:italic;list-style:none;margin-left:-20px}'; raiz.appendChild(st);
+    const st = document.createElement('style'); st.textContent = '.vi-grade{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.vi-rot{margin:0;padding-left:20px;color:#d1d1d6;font-size:14px;max-height:220px;overflow:auto}.vi-rot li{margin:3px 0}.vi-rot li.p{color:var(--mute);font-style:italic;list-style:none;margin-left:-20px}.vi-meus{display:flex;flex-wrap:wrap;gap:8px}.vi-meu{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border-radius:22px;background:var(--p2);border:1px solid var(--line)}.vi-meu img{width:34px;height:34px;border-radius:50%;object-fit:cover}.vi-meu span{font-size:13px;font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vi-meu button{border:0;background:none;color:var(--mute);width:26px;height:26px;border-radius:50%}.vi-add{border:1px dashed rgba(239,68,68,.6);background:rgba(239,68,68,.08);color:#fecaca;border-radius:22px;padding:8px 14px;font-weight:600}.vi-form{margin-top:10px;padding:12px;border-radius:16px;background:var(--p2);border:1px solid var(--line)}'; raiz.appendChild(st);
     raiz.querySelector('#vi-grade').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; EST.sel = b.dataset.m; EST.semente = US.semente(); EST.legenda = null; atualizar(); $('vi-palco').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
     $('vi-sort').onclick = () => { EST.semente = US.semente(); atualizar(); };
     $('vi-play').onclick = () => { if (EST.play) { EST.play.parar(); EST.play = null; $('vi-play').textContent = 'Tocar'; } else tocar(); };
@@ -354,6 +393,7 @@
     $('vi-fmt').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; EST.formato = b.dataset.f; atualizar(); };
     $('vi-marca').oninput = e => { EST.marca = e.target.value.trim(); };
     $('vi-go').onclick = gerarVideo;
+    $('vi-roleta').onclick = cliqueRoleta;
     miniaturas(raiz); atualizar();
   }
   function marcar() {
@@ -361,8 +401,49 @@
     const leg = EST.legenda || PORID[EST.sel].legenda; document.querySelectorAll('#vi-leg [data-l]').forEach(b => b.classList.toggle('on', b.dataset.l === leg));
     document.querySelectorAll('#vi-fmt [data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === EST.formato));
   }
+  /* ---------- personagens da roleta (ficam salvos neste celular) ---------- */
+  let formAberto = false;
+  const escR = v => String(v).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+  function pintarRoleta() {
+    const el = $('vi-roleta'); if (!el) return; el.hidden = EST.sel !== 'roleta'; if (el.hidden) return;
+    const c = roletaCfg();
+    el.innerHTML = `<label>Personagens da roleta</label>
+      <p class="muted" style="margin-top:0">Vem com ${Object.keys(MONSTROS).length} monstros próprios do app. Adicione os seus com nome e imagem.</p>
+      <div class="vi-meus">${MEUS.map(p => `<div class="vi-meu" data-id="${escR(p.id)}"><img alt="" src="${escR(p.img)}"><span>${escR(p.nome)}</span><button type="button" data-r="tirar" aria-label="Tirar ${escR(p.nome)}">✕</button></div>`).join('')}
+        <button class="vi-add" type="button" data-r="abrir">+ Adicionar</button></div>
+      ${formAberto ? `<div class="vi-form"><input id="vr-nome" maxlength="24" placeholder="Nome do personagem">
+        <div class="seg" id="vr-g" style="margin-top:8px"><button type="button" data-g="o" class="on">Ele (o)</button><button type="button" data-g="a">Ela (a)</button></div>
+        <textarea id="vr-hist" rows="3" maxlength="400" placeholder="História (opcional): uma frase por linha" style="margin-top:8px"></textarea>
+        <input type="file" id="vr-img" accept="image/*" hidden>
+        <div class="linha" style="margin-top:8px"><button class="btn peq pri" type="button" data-r="foto">Escolher imagem e salvar</button><button class="btn peq" type="button" data-r="fechar">Cancelar</button></div>
+        <p class="muted">Personagens de filmes têm dono. Use imagens suas ou que você pode usar.</p></div>` : ''}
+      <div class="chips" style="margin-top:10px"><button type="button" data-r="so" class="${c.so ? 'on' : ''}">Usar só os meus</button><button type="button" data-r="menino" class="${c.menino !== false ? 'on' : ''}">Histórias do menino</button></div>`;
+    if (formAberto) { $('vr-img').onchange = salvarPersonagem; $('vr-g').onclick = e => { const b = e.target.closest('[data-g]'); if (b) $('vr-g').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }; }
+  }
+  function cliqueRoleta(e) {
+    const b = e.target.closest('[data-r]'); if (!b) return; const a = b.dataset.r, c = roletaCfg();
+    if (a === 'abrir') { formAberto = true; pintarRoleta(); const n = $('vr-nome'); if (n) n.focus(); return; }
+    if (a === 'fechar') { formAberto = false; return pintarRoleta(); }
+    if (a === 'foto') { if (!$('vr-nome').value.trim()) return US.app.toast('Escreva o nome do personagem.'); return $('vr-img').click(); }
+    if (a === 'tirar') { const id = b.closest('[data-id]').dataset.id; MEUS = MEUS.filter(p => p.id !== id); delete IMGS[id]; guardarMeus(); if (MEUS.length < 2 && c.so) { c.so = false; try { localStorage.setItem(ROLETA_K, JSON.stringify(c)); } catch (x) { /* ok */ } } return atualizar(); }
+    if (a === 'so') { if (!c.so && MEUS.length < 2) return US.app.toast('Adicione pelo menos 2 personagens para usar só os seus.'); c.so = !c.so; }
+    if (a === 'menino') c.menino = c.menino === false;
+    try { localStorage.setItem(ROLETA_K, JSON.stringify(c)); } catch (x) { /* ok */ }
+    EST.semente = US.semente(); atualizar();
+  }
+  async function salvarPersonagem(e) {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const bm = await createImageBitmap(f), k = Math.min(1, 320 / Math.max(bm.width, bm.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(bm.width * k); cv.height = Math.round(bm.height * k); cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height); if (bm.close) bm.close();
+      const g = ($('vr-g').querySelector('.on') || { dataset: {} }).dataset.g, hist = $('vr-hist').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 8);
+      MEUS.push({ id: 'p' + Date.now().toString(36), nome: $('vr-nome').value.trim().slice(0, 24), g: g || 'o', hist, img: cv.toDataURL('image/jpeg', 0.8) });
+      if (!guardarMeus()) { MEUS.pop(); return; }
+      formAberto = false; US.app.toast('Personagem salvo na roleta.'); EST.semente = US.semente(); atualizar();
+    } catch (x) { US.app.toast('Não consegui abrir essa imagem.', true); }
+  }
   async function atualizar() {
-    marcar(); const m = PORID[EST.sel]; $('vi-h').textContent = m.nome;
+    marcar(); const m = PORID[EST.sel]; $('vi-h').textContent = m.nome; pintarRoleta();
     const pl = EST.pl = await preparar(m, EST.semente);
     $('vi-rot').innerHTML = pl.R.segs.map(s => s.texto ? `<li></li>` : `<li class="p"></li>`).join('');
     [...$('vi-rot').children].forEach((li, i) => { const s = pl.R.segs[i]; li.textContent = s.texto || (s.cena === 'gira' ? '(a roleta gira)' : s.cena === 'suspense' ? '(suspense)' : s.cena === 'susto' ? '(susto final)' : '…'); });
